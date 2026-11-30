@@ -438,6 +438,8 @@ function cutAt(body: Body, cut: number, delta: number, pitch?: number): number {
     }
   }
 
+  anchorAtVertices(body, cut)
+
   // the points to move: those of the solids, taken before any copies are added
   const inSolids = new Set<number>()
   for (const s of solids) for (const id of closure(file, s)) inSolids.add(id)
@@ -468,6 +470,60 @@ function cutAt(body: Body, cut: number, delta: number, pitch?: number): number {
     } else e.set(id, pointBody(moved))
   }
   return removedFaces
+}
+
+/**
+ * A line's point and a plane's location may lie anywhere on the line or plane, also across the cut from the edge or
+ * face they carry (ELGD-BS-KF-120: the end chamfers' slanted lines have their point 900 mm away, before the cut).
+ * Moved by its own position such a point would stay while the edge moves, or move while it stays, and the edge
+ * leaves its line by the length change (OpenCascade then splits the solid). It is replaced by a point at a vertex of
+ * the edge or face, on the line or plane, which moves with it. Lines along the length are left alone (a shift along
+ * themselves does not change them).
+ */
+function anchorAtVertices(body: Body, cut: number) {
+  const e = body.file.entities
+  const k = body.axis
+  const side = (p: Vec3) => Math.sign((p[k] - cut) * body.dir)
+  let nextId = nextIdOf(e)
+  const vertexAt = (v: number) => pointOf(e.get(refs(e.get(v)!)[0]) ?? '')
+  /** a new point at `p` for argument 1 (the point / location) of entity `id` */
+  const anchor = (id: number, p: Vec3) => {
+    const point = nextId++
+    e.set(point, pointBody(p))
+    e.set(id, replaceArg(e.get(id)!, 1, `#${point}`))
+  }
+  for (const f of body.faces) {
+    const vertices: Vec3[] = []
+    for (const b of f.bounds) {
+      const loop = e.get(refs(e.get(b.id)!)[0])!
+      if (typeOf(loop) !== 'EDGE_LOOP') continue
+      for (const oriented of refList(args(loop)[1])) {
+        const edge = refs(e.get(oriented)!).at(-1)!
+        const [v1, v2, curve] = refs(e.get(edge)!)
+        const ends = [v1, v2].map(vertexAt).filter((p) => p != null)
+        vertices.push(...ends)
+        const line = e.get(curve) ?? ''
+        if (typeOf(line) !== 'LINE' || ends.length === 0) continue
+        const d = directionOf(e.get(refs(e.get(refs(line)[1])!)[0])!)
+        const base = pointOf(e.get(refs(line)[0]) ?? '')
+        const sides = new Set(ends.map(side).filter((s) => s !== 0))
+        if (Math.abs(d[k]) / Math.hypot(...d) > PARALLEL || !base || sides.size !== 1 || sides.has(side(base))) continue
+        anchor(curve, ends[0])
+      }
+    }
+    const surface = refs(e.get(f.id)!).at(-1)!
+    const plane = e.get(surface) ?? ''
+    if (typeOf(plane) !== 'PLANE' || vertices.length === 0) continue
+    const placement = refs(plane)[0]
+    const location = pointOf(e.get(refs(e.get(placement)!)[0]) ?? '')
+    const sides = new Set(vertices.map(side).filter((s) => s !== 0))
+    if (!location || sides.size !== 1 || sides.has(side(location))) continue
+    // the placement may be shared: the plane gets its own
+    const own = nextId++
+    e.set(own, e.get(placement)!)
+    e.set(surface, replaceArg(plane, 1, `#${own}`))
+    anchor(own, vertices[0])
+  }
 }
 
 /**

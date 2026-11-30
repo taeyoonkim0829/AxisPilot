@@ -182,6 +182,20 @@ describe('axis stretch', () => {
     expect(r.pitch).toBe(100)
     expect(slot(r.file)).toEqual([-401, -399, -201, -199, -100])
   })
+
+  it('moves the slanted lines of the end chamfers with the end (ELGD-BS-KF-120: their line points lie before the cut)', async () => {
+    // before the fix the chamfer lines stayed while their vertices moved: from about +170 mm OpenCascade split the
+    // profile, its four end screw holes drawn as solids of their own
+    const path = 'data/axes/Festo/Drawings/ELGD/8192304_ELGD-BS-KF-120-1000-0H-10P'
+    const meta = metas[`../../${path}.json`] as { stretch: StretchSpec }
+    const file = parseStep(await text(`${path}.stp`))
+    const before = await meshBox(writeStep(file))
+    for (const delta of [200, 700, -300]) {
+      const box = await meshBox(writeStep(stretchPart(file, meta.stretch, delta).file))
+      expect(box.meshes).toBe(before.meshes)
+      expect(box.parts.filter((p) => !p.name)).toEqual([])
+    }
+  })
 })
 
 describe('drawing files', () => {
