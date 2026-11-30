@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { axes, gearboxes, kits, motors } from '../data'
 import { evaluateAxis } from './axisSelection'
-import { attachKit, evaluateKit, findKits, orderKits } from './kitSelection'
+import { attachKit, evaluateKit, findKits, isDevelopmentKit, orderKits } from './kitSelection'
 import { evaluateDrive, selectMotors } from './motorSelection'
 import { defaultSettings as appDefaults, type Requirements } from './types'
 
@@ -98,9 +98,22 @@ describe('evaluateKit', () => {
   })
 
   it('flags kits without data sheet values instead of guessing', () => {
-    const { result } = evaluate('GD060A060M1A-1000')
+    const { ev, drive } = evaluate('GD060A060M1A-1000')
+    const kit = findKits(ev.axis, drive.motor, null, kits).kits.find((k) => k.product === 'GD060A060M1A-1000')!
+    const bare = { ...kit, transmissibleTorque: null, maxSpeed: null, inertia: null, dataSource: null }
+    const result = evaluateKit(ev, drive, bare, defaultSettings)
     expect(checkOf(result, '키트 전달 토크')).toMatchObject({ status: 'ok', limit: null, note: '키트 데이터 없음 — 확인 필요' })
     expect(result.notes[0].text).toMatch(/데이터시트에 없는 키트/)
+  })
+
+  it('checks a development kit with the data of the standard kit with the same interface codes', () => {
+    const { result } = evaluate('GD060A060M1A-1000')
+    // the standard kit's item for the same interface codes
+    const standard = kits.find((k) => k.product === result.kit.dataSource && k.axisCode === result.kit.axisCode && k.motorCode === result.kit.motorCode)!
+    expect(isDevelopmentKit(result.kit)).toBe(true)
+    expect(isDevelopmentKit(standard)).toBe(false)
+    expect(checkOf(result, '키트 전달 토크').limit).toBe(standard.transmissibleTorque)
+    expect(result.notes.some((n) => n.text.startsWith('개발 키트'))).toBe(true)
   })
 })
 

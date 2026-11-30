@@ -1,4 +1,4 @@
-import { MOTOR_MAX_LABEL, orderKits, type KitEvaluation, type KitMatch, type KitNote, type KitType } from '../calc/kitSelection'
+import { MOTOR_MAX_LABEL, type KitEvaluation, type KitMatch, type KitNote, type KitType } from '../calc/kitSelection'
 import type { Kit } from '../data/types'
 import { useT } from '../i18n'
 import type { Settings } from '../calc/types'
@@ -9,6 +9,8 @@ interface Props {
   match: KitMatch | null
   /** Standard kits of the match, ordered by `orderKits`, with their checks */
   rows: KitEvaluation[]
+  /** SA kits, checked where they carry a standard kit's data */
+  special: KitEvaluation[]
   selectedId: string | null
   onSelect: (id: string) => void
   /** step number: 4 after the gearbox, else 3 */
@@ -21,7 +23,7 @@ const kitTypes = ['all', 'axial', 'parallel'] as const
 
 const typeLabel: Record<KitType, string> = { axial: '직렬', parallel: '병렬' }
 
-export function KitStep({ match, rows, selectedId, onSelect, no, settings, onSettings }: Props) {
+export function KitStep({ match, rows, special, selectedId, onSelect, no, settings, onSettings }: Props) {
   const t = useT()
   const selectedEval = rows.find((e) => e.kit.id === selectedId)
 
@@ -56,7 +58,7 @@ export function KitStep({ match, rows, selectedId, onSelect, no, settings, onSet
         <>
           <KitTable match={match} rows={rows} selectedId={selectedId} onSelect={onSelect} kitType={settings.kitType} />
           {selectedEval && <KitDetail evaluation={selectedEval} />}
-          {match.special.length > 0 && <SpecialKits kits={orderKits(match.special)} />}
+          {special.length > 0 && <SpecialKits rows={special} />}
         </>
       )}
     </section>
@@ -187,7 +189,9 @@ export function KitNotes({ notes }: { notes: KitNote[] }) {
   )
 }
 
-function SpecialKits({ kits }: { kits: Kit[] }) {
+/** SA kits: reference only (made to order), checked with the data of the standard kit of the same name or interface
+ *  codes where there is one */
+function SpecialKits({ rows }: { rows: KitEvaluation[] }) {
   const t = useT()
   return (
     <div className="gearbox-pick">
@@ -196,17 +200,29 @@ function SpecialKits({ kits }: { kits: Kit[] }) {
         <table className="data-table">
           <thead>
             <tr>
+              <th>{t('판정')}</th>
               <th>{t('모델명')}</th>
               <th>{t('프로젝트')}</th>
               <th>{t('제작 대상 모터')}</th>
+              <th>{t('데이터 기준')}</th>
+              <th>{t('전달 토크')}</th>
+              <th>{t('회전수')}</th>
             </tr>
           </thead>
           <tbody>
-            {kits.map((k) => (
+            {rows.map(({ kit: k, status, checks }) => (
               <tr key={k.id}>
+                <td>{k.dataSource ? <StatusBadge status={status} /> : '—'}</td>
                 <td className="model">{k.product}</td>
                 <td>{k.sa?.projectNo ?? '—'}</td>
                 <td>{[k.sa?.motorMaker, k.sa?.motorModel].filter(Boolean).join(' ') || '—'}</td>
+                <td className="model">{k.dataSource ?? t('데이터 없음')}</td>
+                <td>
+                  <Ratio ratio={checks.find((c) => c.label === '키트 전달 토크')?.ratio ?? null} />
+                </td>
+                <td>
+                  <Ratio ratio={checks.find((c) => c.label === '키트 최대 회전수')?.ratio ?? null} warnAt={1} />
+                </td>
               </tr>
             ))}
           </tbody>

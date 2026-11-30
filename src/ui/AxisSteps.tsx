@@ -79,6 +79,7 @@ export function AxisSteps({ sel, req, calcSettings, settings, onSettings, picks,
         no={calcSettings.useGearbox ? 4 : 3}
         match={sel.kitMatch}
         rows={sel.kitEvals}
+        special={sel.specialKitEvals}
         selectedId={sel.selectedKitEval?.kit.id ?? null}
         onSelect={(id) => onPicks({ ...picks, kitId: id })}
         settings={settings}

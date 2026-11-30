@@ -455,6 +455,10 @@ export const en: Record<string, string> = {
   '실효 토크 (키트 포함)': 'RMS torque (incl. kit)',
   '연결키트 관성 포함': 'Includes the mounting kit inertia',
   '가이드 축 설치': 'Guide axis mounting',
+  '데이터 기준': 'Data from',
+  '개발 키트: 키트 데이터는 인터페이스 코드가 같은 표준품 {source}의 값입니다.':
+    'Development kit: the kit data are those of the standard kit {source} with the same interface codes.',
+  '데이터 없음': 'No data',
   '반력 방향': 'Reaction direction',
   '모두': 'Both',
   '반력이 어느 이동을 막는지 고릅니다. 모두: 전진과 후진 모두 (안전 측), 전진: 전진 이동 중에만, 후진: 후진 이동 중에만. 정지 중에도 반력이 걸려 모터가 버팁니다 (모두: 무게와 같은 쪽).':

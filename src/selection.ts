@@ -2,7 +2,7 @@
 // the single-axis screen and each axis of the gantry screen.
 import { selectAxes, type AxisEvaluation } from './calc/axisSelection'
 import { attachController } from './calc/controllerSelection'
-import { attachKit, findKits, withKitInertia, type KitEvaluation, type KitMatch } from './calc/kitSelection'
+import { attachKit, evaluateKit, findKits, orderKits, withKitInertia, type KitEvaluation, type KitMatch } from './calc/kitSelection'
 import { bestOption, evaluateDrive, gearboxOptionsFor, motorListed, selectMotors, type DriveEvaluation } from './calc/motorSelection'
 import { baseParallel, gantryBase, gantryChain, gantryRequirements, provisionalMotorMass, stageOf, withBaseSpacing, type GantryAxis, type GantryInputs, type Stage } from './calc/gantry'
 import type { Requirements, Settings } from './calc/types'
@@ -29,6 +29,8 @@ export interface Selection {
   /** kits checked by attachKit, in list order */
   kitEvals: KitEvaluation[]
   selectedKitEval: KitEvaluation | null
+  /** SA kits of the match, checked like the standard ones where they carry a standard kit's data (`dataSource`) */
+  specialKitEvals: KitEvaluation[]
 }
 
 /** Mounting kit, then Festo drive package: both verdicts fold into the drive option's status. */
@@ -69,7 +71,9 @@ export function computeSelection(req: Requirements, settings: Settings, picks: P
   const selectedKitEval = kitEvals.find((e) => e.kit.id === picks.kitId) ?? listedDrive?.kit ?? null
   // the motor's inertia ratio follows the kit picked
   const selectedDrive = listedDrive && withKitInertia(listedDrive, selectedKitEval)
-  return { axisResults, selectedAxis, gearboxOptions, selectedDrive, kitMatch, kitEvals, selectedKitEval }
+  const specialKitEvals =
+    selectedAxis && listedDrive && kitMatch ? orderKits(kitMatch.special).map((k) => evaluateKit(selectedAxis, listedDrive, k, settings)) : []
+  return { axisResults, selectedAxis, gearboxOptions, selectedDrive, kitMatch, kitEvals, selectedKitEval, specialKitEvals }
 }
 
 /**

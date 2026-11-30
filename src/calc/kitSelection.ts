@@ -115,7 +115,12 @@ export function evaluateKit(axisEval: AxisEvaluation, drive: DriveEvaluation, ki
   if (kit.transmissibleTorque == null) {
     notes.push({ text: 'EAMM-A/EAMM-U 데이터시트에 없는 키트입니다. 전달 토크, 최대 회전수, 관성을 제작사 자료로 확인하세요.' })
   }
-  if (kit.dataSource) notes.push({ text: '키트 데이터는 현행 모델 {source}의 값입니다.', args: { source: kit.dataSource } })
+  if (kit.dataSource)
+    notes.push(
+      isDevelopmentKit(kit)
+        ? { text: '개발 키트: 키트 데이터는 인터페이스 코드가 같은 표준품 {source}의 값입니다.', args: { source: kit.dataSource } }
+        : { text: '키트 데이터는 현행 모델 {source}의 값입니다.', args: { source: kit.dataSource } },
+    )
   if (/-S1(-|$)/.test(kit.product)) {
     notes.push({ text: 'IP65 실링(-S1)은 모터와 플랜지 사이의 방열을 줄입니다. 모터 디레이팅을 확인하세요.' })
   }
@@ -160,15 +165,19 @@ export function withKitInertia(drive: DriveEvaluation, kit: KitEvaluation | null
 export function attachKit(axisEval: AxisEvaluation, drive: DriveEvaluation, all: Kit[], settings: Settings): DriveEvaluation {
   const match = findKits(axisEval.axis, drive.motor, drive.gearbox, all, settings.kitType)
   const evaluated = orderKits(match.kits).map((k) => evaluateKit(axisEval, drive, k, settings))
-  // Prefer a kit the data sheet values could verify over one without data
+  // Prefer a standard kit the data sheet values verify, then a development kit with a standard kit's data, then any
   const passing = evaluated.filter((e) => e.status !== 'fail')
-  const kit = passing.find((e) => e.kit.transmissibleTorque != null) ?? passing[0] ?? evaluated[0] ?? null
+  const hasData = (e: KitEvaluation) => e.kit.transmissibleTorque != null
+  const kit = passing.find((e) => hasData(e) && !isDevelopmentKit(e.kit)) ?? passing.find(hasData) ?? passing[0] ?? evaluated[0] ?? null
   const kitStatus: Status = kit ? kit.status : 'warn'
   const own = withKitInertia(drive, kit)
   return { ...own, kits: evaluated, kit, driveStatus: own.status, status: worstStatus([{ status: own.status }, { status: kitStatus }]) }
 }
 
 /** All kits in one list: axial before parallel, then without inspection window before with one. */
+/** Kits Festo Korea makes to order: every kit that is not an EAMM, and the EAMM …-SA kits */
+export const isDevelopmentKit = (kit: Kit) => kit.special || !kit.product.startsWith('EAMM')
+
 export function orderKits(kits: Kit[]): Kit[] {
   const rank = (k: Kit) => (k.type === 'axial' ? 0 : 2) + (k.window ? 1 : 0)
   return kits.toSorted((a, b) => rank(a) - rank(b))

@@ -10242,13 +10242,14 @@
         "motorMaker": "Mitsubishi",
         "motorModel": "HG-KR053, HG-KR13"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0019,
+      "transmissibleTorque": 0.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 0.09,
+      "length": null,
+      "dataSource": "EAMM-A-V25-40P"
     },
     {
       "id": "EAMM-A-V32-40P-SA3102842KR|V32|40P",
@@ -10266,13 +10267,14 @@
         "motorMaker": "Panasonic",
         "motorModel": "MSMD 100W"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0019,
+      "transmissibleTorque": 1.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 0.11,
+      "length": null,
+      "dataSource": "EAMM-A-V32-40P"
     },
     {
       "id": "EAMM-A-T46-60P-SA3104147KR|T46-80|60P",
@@ -10290,13 +10292,14 @@
         "motorMaker": "Fastech",
         "motorModel": "EzM-60L-A"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "EAMM-A-V32-40P-SA3104256KR|V32|40P",
@@ -10314,13 +10317,14 @@
         "motorMaker": "Omron",
         "motorModel": "R88M-K10030T"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0019,
+      "transmissibleTorque": 1.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 0.11,
+      "length": null,
+      "dataSource": "EAMM-A-V32-40P"
     },
     {
       "id": "EAMM-A-T42-60P-SA3105749KR|T42-60|60P",
@@ -10338,13 +10342,14 @@
         "motorMaker": "Panasonic",
         "motorModel": "MSMD 200W"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "EAMM-A-T42-60P-SA3107001KR|T42-60|60P",
@@ -10362,13 +10367,14 @@
         "motorMaker": "ATG",
         "motorModel": "PGX44-H"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "EAMM-A-T46-60P-SA3108901KR|T46-80|60P",
@@ -10386,13 +10392,14 @@
         "motorMaker": "ATG",
         "motorModel": "PGX62-H"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "EAMM-A-T42-60P-SA3113025KR|T42-60|60P",
@@ -10410,13 +10417,14 @@
         "motorMaker": "Rockwell",
         "motorModel": "MPL-B1520U"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "EAMM-A-T42-40P-SA3115799KR|T42-60|40P",
@@ -10434,13 +10442,14 @@
         "motorMaker": "Panasonic",
         "motorModel": "MSMD 100W"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 7.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.178,
+      "length": null,
+      "dataSource": "EAMM-A-T42-40P"
     },
     {
       "id": "EAMM-A-V25-40P-SA3115804KR|V25|40P",
@@ -10458,13 +10467,14 @@
         "motorMaker": "Panasonic",
         "motorModel": "MSMD 100W"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0019,
+      "transmissibleTorque": 0.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 0.09,
+      "length": null,
+      "dataSource": "EAMM-A-V25-40P"
     },
     {
       "id": "EAMM-A-T46-70A-SA3124777KR|T46-60|70A",
@@ -10482,13 +10492,14 @@
         "motorMaker": "Festo",
         "motorModel": "EMMS-AS-70-S-LS-RRMB"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.574,
+      "length": null,
+      "dataSource": "EAMM-A-T46-70A"
     },
     {
       "id": "EAMM-A-V20-28A-SA3127320KR|V20|28A",
@@ -10506,13 +10517,14 @@
         "motorMaker": "Yaskawa",
         "motorModel": "SGMMV-A3E2A21"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0002,
+      "transmissibleTorque": 0.2,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 0.027,
+      "length": null,
+      "dataSource": "EAMM-A-V20-28A"
     },
     {
       "id": "EAMM-A-T46-40P-SA3128296KR|T46-80|40P",
@@ -10554,13 +10566,14 @@
         "motorMaker": "Yaskawa",
         "motorModel": "SGMJV-02ADA21"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.01,
+      "transmissibleTorque": 1.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 0.21,
+      "length": null,
+      "dataSource": "EAMM-A-V32-60P"
     },
     {
       "id": "EAMM-A-T42-60AA-SA3133242KR|T42-60|60AA",
@@ -10578,13 +10591,14 @@
         "motorMaker": "Mitsubishi",
         "motorModel": "HG-KR053, HG-KR13"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 7.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.315,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60AA"
     },
     {
       "id": "EAMM-A-T46-80PB-SA3133697KR|T46-80|80PB",
@@ -10602,13 +10616,14 @@
         "motorMaker": "Shimpo",
         "motorModel": "VRB-060-3-K3-14BM14"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.079,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.923,
+      "length": null,
+      "dataSource": "EAMM-A-T46-80PB"
     },
     {
       "id": "EAMM-A-V32-58AA-SA3137039KR|V32|58AA",
@@ -10626,13 +10641,14 @@
         "motorMaker": "Festo",
         "motorModel": "EMCA-EC-67-S-1TE-DIO"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0106,
+      "transmissibleTorque": 1.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 1.192,
+      "length": null,
+      "dataSource": "EAMM-A-V32-58AA"
     },
     {
       "id": "EAMM-A-T42-60P-SA3137119KR|T42-60|60P",
@@ -10650,13 +10666,14 @@
         "motorMaker": "JCR",
         "motorModel": "PABR042-020-S2"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "EAMM-A-T42-57A-SA3143085KR|T42-80|57A",
@@ -10674,13 +10691,14 @@
         "motorMaker": "Fastech",
         "motorModel": "EzI-SERVOII-PE-60L-A-BK"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 6,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-57A"
     },
     {
       "id": "EAMM-A-T42-87A-SA3145693KR|T42-60|87A",
@@ -10698,13 +10716,14 @@
         "motorMaker": "ATG",
         "motorModel": "PGX62-H"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.4,
+      "length": null,
+      "dataSource": "EAMM-A-T42-87A"
     },
     {
       "id": "EAMM-A-T46-87A-SA3146939KR|T46-80|87A",
@@ -10722,13 +10741,14 @@
         "motorMaker": "Panasonic",
         "motorModel": "MSMF022L1T2"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.63,
+      "length": null,
+      "dataSource": "EAMM-A-T46-87A"
     },
     {
       "id": "EAMM-A-T46-67A-SA3149155KR|T46-80|67A",
@@ -10770,13 +10790,14 @@
         "motorMaker": "LS산전",
         "motorModel": "mss0451A-10KS"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "EAMM-A-T42-60AA-SA3155389KR|T42-60|60AA",
@@ -10794,13 +10815,14 @@
         "motorMaker": "Panasonic",
         "motorModel": "MSMF 012"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 7.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.315,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60AA"
     },
     {
       "id": "EAMM-A-V20-28A-SA3157569KR|V20|28A",
@@ -10818,13 +10840,14 @@
         "motorMaker": "Fastech",
         "motorModel": "PE-42L-A"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0002,
+      "transmissibleTorque": 0.2,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 0.027,
+      "length": null,
+      "dataSource": "EAMM-A-V20-28A"
     },
     {
       "id": "EAMM-A-T46-57A-SA3159482KR|T46-80|57A",
@@ -10842,13 +10865,14 @@
         "motorMaker": "Festo",
         "motorModel": "EMMS-ST-57"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 6,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.395,
+      "length": null,
+      "dataSource": "EAMM-A-T46-57A"
     },
     {
       "id": "EAMM-A-V25-42AB-SA3160941KR|V25|42AB",
@@ -10866,13 +10890,14 @@
         "motorMaker": "MAXON",
         "motorModel": "449469-EC-I40-70W-A"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0019,
+      "transmissibleTorque": 0.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 0.075,
+      "length": null,
+      "dataSource": "EAMM-A-V25-42AB"
     },
     {
       "id": "EAMM-A-V32-38AA-SA3166140KR|V32|38AA",
@@ -10890,13 +10915,14 @@
         "motorMaker": "MAXON",
         "motorModel": "449469-EC-I40-70W-A"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0018,
+      "transmissibleTorque": 1.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 0.112,
+      "length": null,
+      "dataSource": "EAMM-A-V32-38AA"
     },
     {
       "id": "EAMM-A-T46-90A-SA3171091KR|T46-120|90A",
@@ -10962,13 +10988,14 @@
         "motorMaker": "Yaskawa",
         "motorModel": "SGMJ7-02A (200W) + Key"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.349,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60R"
     },
     {
       "id": "EAMM-A-T46-60P-SA3194247KR|T46-160|60P",
@@ -10986,13 +11013,14 @@
         "motorMaker": "TOSHIBA",
         "motorModel": "VLBSV-ZA04030-B + Key"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "EAMM-A-T46-60PA-SA3194505KR|T46-160|60PA",
@@ -11010,13 +11038,14 @@
         "motorMaker": "Mitsubishi",
         "motorModel": "HG-KR23J"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "EAMM-A-T42-70R-SA3200053KR|T42-60|70R",
@@ -11058,13 +11087,14 @@
         "motorMaker": "Mitsubishi",
         "motorModel": "HG-KR73"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0576,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.581,
+      "length": null,
+      "dataSource": "EAMM-A-T42-80PA"
     },
     {
       "id": "EAMM-A-T46-80PA-SA3201835KR|T46-120|80PA",
@@ -11082,13 +11112,14 @@
         "motorMaker": "Mitsubishi",
         "motorModel": "HG-KR73B"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.075,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.917,
+      "length": null,
+      "dataSource": "EAMM-A-T46-80PA"
     },
     {
       "id": "EAMM-A-T46-60P-SA3208233KR|T46-160|60P",
@@ -11106,13 +11137,14 @@
         "motorMaker": "Rockwell",
         "motorModel": "TLP-A070-040-DJA14A + Key"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "EAMM-A-T46-88A-SA3207945KR|T46-160|88A",
@@ -11154,13 +11186,14 @@
         "motorMaker": "Mitsubishi",
         "motorModel": "HG-KR43K + Key"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "EAMM-A-T46-55A-SA3209945KR|T46-120|55A",
@@ -11322,13 +11355,14 @@
         "motorMaker": "Siemens",
         "motorModel": "1FK2203-4AG11 (Shaft sealing type)"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "EAMM-A-T42-60P-SA3227718KR|T42-60|60P",
@@ -11346,13 +11380,14 @@
         "motorMaker": "Siemens",
         "motorModel": "1FL6034-2AF21"
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "EAMM-A-T46-62G-SA3229477KR|T46-120|62G",
@@ -11394,13 +11429,14 @@
         "motorMaker": null,
         "motorModel": null
       },
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "EAMM-A-T46-90PA-SA3235196KR|T46-120|90PA",
@@ -11437,13 +11473,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 6.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.309,
+      "length": null,
+      "dataSource": "EAMM-A-D32-40R"
     },
     {
       "id": "BF032A060M1B-1000|D32|60PA",
@@ -11494,13 +11531,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 6.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.42,
+      "length": null,
+      "dataSource": "EAMM-A-D32-60RA"
     },
     {
       "id": "BF032A060M2B-1000|D32|60P",
@@ -11513,13 +11551,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 6.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.38,
+      "length": null,
+      "dataSource": "EAMM-A-D32-60P-S1-G2"
     },
     {
       "id": "BF032A040G0E-1000|D32|40G0",
@@ -11589,13 +11628,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.336,
+      "length": null,
+      "dataSource": "EAMM-A-D40-60RA"
     },
     {
       "id": "BF040A060M2B-1000|D40|60P",
@@ -11608,13 +11648,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.34,
+      "length": null,
+      "dataSource": "EAMM-A-D40-60P-G2"
     },
     {
       "id": "BF040A080M2B-1000|D40|80P",
@@ -11779,13 +11820,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.348,
+      "transmissibleTorque": 21,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 6000,
+      "mass": 0.89,
+      "length": null,
+      "dataSource": "EAMM-A-D50-80P-G2"
     },
     {
       "id": "BF050A060G0E-1000|D50|60G0",
@@ -11950,13 +11992,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.348,
+      "transmissibleTorque": 17,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 6000,
+      "mass": 1.04,
+      "length": null,
+      "dataSource": "EAMM-A-D60-80P"
     },
     {
       "id": "BF063A130M2B-1000|D60|130M2",
@@ -12634,13 +12677,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 6.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.29,
+      "length": null,
+      "dataSource": "EAMM-A-S38-60RA-G2"
     },
     {
       "id": "EB070A060M2B-1000|S38|60P",
@@ -12653,13 +12697,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 6.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.29,
+      "length": null,
+      "dataSource": "EAMM-A-S38-60P-G3"
     },
     {
       "id": "EB080A060M1B-1000|S48|60PA",
@@ -12691,13 +12736,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.28,
+      "length": null,
+      "dataSource": "EAMM-A-S48-60RA-G2"
     },
     {
       "id": "EB080A060M2B-1000|S48|60P",
@@ -12710,13 +12756,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.28,
+      "length": null,
+      "dataSource": "EAMM-A-S48-60P-G3"
     },
     {
       "id": "EB120A080M1B-1000|S62|80PA",
@@ -12767,13 +12814,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.348,
+      "transmissibleTorque": 17,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 6000,
+      "mass": 0.97,
+      "length": null,
+      "dataSource": "EAMM-A-S62-80P-G2"
     },
     {
       "id": "EB120A100M1B-1000|S62|100A",
@@ -12786,13 +12834,14 @@
       "window": true,
       "coupling": "Disk",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.348,
+      "transmissibleTorque": 21,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 6000,
+      "mass": 1.25,
+      "length": null,
+      "dataSource": "EAMM-A-S62-100A-G3"
     },
     {
       "id": "EB120A130M1B-1000|S62|130M1",
@@ -15950,13 +15999,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "GT120A060M1A-1000|T46-120|60PA",
@@ -15969,13 +16019,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "GT120A060M1A-1000|T46-160|60PA",
@@ -15988,13 +16039,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "GT120A060M1A-1000|T46-80|60PA",
@@ -16007,13 +16059,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "GT120A060M2A-1000|T46-90|60P",
@@ -16026,13 +16079,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "GT120A060M2A-1000|T46-120|60P",
@@ -16045,13 +16099,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "GT120A060M2A-1000|T46-160|60P",
@@ -16064,13 +16119,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "GT120A060M2A-1000|T46-80|60P",
@@ -16083,13 +16139,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.41,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60P"
     },
     {
       "id": "GT120A080M1A-1000|T46-90|80PA",
@@ -16102,13 +16159,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.075,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.917,
+      "length": null,
+      "dataSource": "EAMM-A-T46-80PA"
     },
     {
       "id": "GT120A080M1A-1000|T46-120|80PA",
@@ -16121,13 +16179,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.075,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.917,
+      "length": null,
+      "dataSource": "EAMM-A-T46-80PA"
     },
     {
       "id": "GT120A080M1A-1000|T46-160|80PA",
@@ -16140,13 +16199,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.075,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.917,
+      "length": null,
+      "dataSource": "EAMM-A-T46-80PA"
     },
     {
       "id": "GT120A080M1A-1000|T46-80|80PA",
@@ -16159,13 +16219,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.075,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.917,
+      "length": null,
+      "dataSource": "EAMM-A-T46-80PA"
     },
     {
       "id": "GT120A080M2A-1000|T46-90|80P",
@@ -16178,13 +16239,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.058,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.84,
+      "length": null,
+      "dataSource": "EAMM-A-T46-80P"
     },
     {
       "id": "GT120A080M2A-1000|T46-120|80P",
@@ -16197,13 +16259,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.058,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.84,
+      "length": null,
+      "dataSource": "EAMM-A-T46-80P"
     },
     {
       "id": "GT120A080M2A-1000|T46-160|80P",
@@ -16216,13 +16279,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.058,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.84,
+      "length": null,
+      "dataSource": "EAMM-A-T46-80P"
     },
     {
       "id": "GT120A080M2A-1000|T46-80|80P",
@@ -16235,13 +16299,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.058,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.84,
+      "length": null,
+      "dataSource": "EAMM-A-T46-80P"
     },
     {
       "id": "GT120A060M2C-1000|T46-90|60RA",
@@ -16254,13 +16319,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.412,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60RA"
     },
     {
       "id": "GT120A060M2C-1000|T46-120|60RA",
@@ -16273,13 +16339,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.412,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60RA"
     },
     {
       "id": "GT120A060M2C-1000|T46-160|60RA",
@@ -16292,13 +16359,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.412,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60RA"
     },
     {
       "id": "GT120A060M2C-1000|T46-80|60RA",
@@ -16311,13 +16379,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.412,
+      "length": null,
+      "dataSource": "EAMM-A-T46-60RA"
     },
     {
       "id": "GD060A060M1A-1000|T42-60|60PA",
@@ -16330,13 +16399,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "GD060A060M1A-1000|T42-100|60PA",
@@ -16349,13 +16419,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "GD060A060M1A-1000|T42-120|60PA",
@@ -16368,13 +16439,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "GD060A060M1A-1000|T42-60C|60PA",
@@ -16387,13 +16459,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "GD060A080M1A-1000|T42-60|80PA",
@@ -16406,13 +16479,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0576,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.581,
+      "length": null,
+      "dataSource": "EAMM-A-T42-80PA"
     },
     {
       "id": "GD060A080M1A-1000|T42-100|80PA",
@@ -16425,13 +16499,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0576,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.581,
+      "length": null,
+      "dataSource": "EAMM-A-T42-80PA"
     },
     {
       "id": "GD060A080M1A-1000|T42-120|80PA",
@@ -16444,13 +16519,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0576,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.581,
+      "length": null,
+      "dataSource": "EAMM-A-T42-80PA"
     },
     {
       "id": "GD060A080M1A-1000|T42-60C|80PA",
@@ -16463,13 +16539,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0576,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.581,
+      "length": null,
+      "dataSource": "EAMM-A-T42-80PA"
     },
     {
       "id": "GD060A060M2A-1000|T42-60|60P",
@@ -16482,13 +16559,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "GD060A060M2A-1000|T42-100|60P",
@@ -16501,13 +16579,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "GD060A060M2A-1000|T42-120|60P",
@@ -16520,13 +16599,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "GD060A060M2A-1000|T42-60C|60P",
@@ -16539,13 +16619,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.032,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.33,
+      "length": null,
+      "dataSource": "EAMM-A-T42-60P"
     },
     {
       "id": "GD060A080M2A-1000|T42-60|80P",
@@ -16558,13 +16639,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.058,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.5,
+      "length": null,
+      "dataSource": "EAMM-A-T42-80P"
     },
     {
       "id": "GD060A080M2A-1000|T42-100|80P",
@@ -16577,13 +16659,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.058,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.5,
+      "length": null,
+      "dataSource": "EAMM-A-T42-80P"
     },
     {
       "id": "GD060A080M2A-1000|T42-120|80P",
@@ -16596,13 +16679,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.058,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.5,
+      "length": null,
+      "dataSource": "EAMM-A-T42-80P"
     },
     {
       "id": "GD060A080M2A-1000|T42-60C|80P",
@@ -16615,13 +16699,14 @@
       "window": true,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.058,
+      "transmissibleTorque": 10,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.5,
+      "length": null,
+      "dataSource": "EAMM-A-T42-80P"
     },
     {
       "id": "GD060A060M2C-1000|T42-60|60RA",
