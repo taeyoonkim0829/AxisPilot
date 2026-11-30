@@ -136,8 +136,8 @@ export interface Settings {
   friction: Record<DriveKind, number>
   /** N, process force opposing the motion (Excel Fc) */
   externalForce: number
-  /** which moves Fc resists: both (like friction, the default), the forward move only or the return only;
-   *  none at standstill */
+  /** which moves Fc resists: both (like friction, the default), the forward move only or the return only; held at
+   *  standstill too (with 모두 the way that adds to the weight) */
   externalForceDirection: ExternalForceDirection
   /** mm, where Fc acts, in the slide frame like the COG (y across, z along the slide normal); x gives a travel force no lever */
   externalForcePoint: { y: number; z: number }

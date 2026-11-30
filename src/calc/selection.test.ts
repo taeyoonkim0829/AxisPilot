@@ -289,8 +289,10 @@ describe('torque calculation', () => {
   })
 
   it('warns on constant-velocity torque above rated', () => {
-    // Process force keeps the constant segment loaded; a long dwell keeps the RMS torque low.
-    const settings = { ...defaultSettings, externalForce: 300, dwellTime: 30 }
+    // Friction of 300 N keeps the constant segment loaded but not the dwell, so a long dwell keeps the RMS torque low
+    // (Fc would be held at standstill too).
+    const mass = evaluateAxis(spindle, baseReq, defaultSettings)!.movingMass
+    const settings = { ...defaultSettings, friction: { spindle: 300 / (mass * G), belt: 0.1 }, dwellTime: 30 }
     const ev = evaluateAxis(spindle, baseReq, settings)!
     const constantTorque = (300 * spindle.spindlePitch!) / 1000 / (2 * Math.PI) / 0.9
     const motor = { ...motors[0], ratedTorque: constantTorque * 0.8, peakTorque: 100 } as Motor
@@ -399,7 +401,7 @@ describe('selection on real data', () => {
     expect(checkOf(500, 'vertical').find((c) => c.label === '로드 횡하중 Fq')!.status).toBe('ok')
   })
 
-  it('external force: resisting both moves, the forward or the return move only, none at standstill', () => {
+  it('external force: resisting both moves, the forward or the return move only, held at standstill', () => {
     const axis: Axis = { ...spindle, noLoadTorque: 0 }
     const base = { ...defaultSettings, friction: { spindle: 0, belt: 0 }, externalForce: 300 }
     // force on the drive while cruising forward / back and while dwelling (sign: + pushes forward)
@@ -408,9 +410,9 @@ describe('selection on real data', () => {
       const cruise = (dir: 1 | -1) => ev.samples.find((s) => s.dir === dir && s.a === 0 && s.v !== 0)!.force
       return { fwd: cruise(1), back: cruise(-1), dwell: ev.samples.find((s) => s.dir === 0 && s.dt > 0)!.force }
     }
-    expect(forces('opposing')).toMatchObject({ fwd: expect.closeTo(300), back: expect.closeTo(-300), dwell: expect.closeTo(0) })
-    expect(forces('forward')).toMatchObject({ fwd: expect.closeTo(300), back: expect.closeTo(0), dwell: expect.closeTo(0) })
-    expect(forces('back')).toMatchObject({ fwd: expect.closeTo(0), back: expect.closeTo(-300), dwell: expect.closeTo(0) })
+    expect(forces('opposing')).toMatchObject({ fwd: expect.closeTo(300), back: expect.closeTo(-300), dwell: expect.closeTo(300) })
+    expect(forces('forward')).toMatchObject({ fwd: expect.closeTo(300), back: expect.closeTo(0), dwell: expect.closeTo(300) })
+    expect(forces('back')).toMatchObject({ fwd: expect.closeTo(0), back: expect.closeTo(-300), dwell: expect.closeTo(-300) })
   })
 
   it('press mode: approach, press move and hold carry the press force, the return does not', () => {

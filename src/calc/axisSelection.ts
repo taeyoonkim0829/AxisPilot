@@ -738,10 +738,13 @@ export function evaluateAxis(
   // Speed-dependent friction torque on top of the no-load torque (ESBF's Mv; raised where Festo's tool takes more)
   const frictionCurve = support ? support.frictionCurve : axis.frictionCurve
   const speedFriction = (v: number) => (frictionCurve ? curveAt(frictionCurve, Math.abs(v)) : 0)
-  // Fc resists both moves (like friction), or the forward / the return move only (a process force while it works)
-  const fcResisting = (sgn: number) => {
+  // Signed Fc the drive works against: it resists both moves (like friction), or the forward / the return move only
+  // (a process force while it works); at standstill it is held, against the forward move with 전진, the return with
+  // 후진, with 모두 the way that adds to the weight (on the safe side)
+  const fcOn = (sgn: number, gravity: number) => {
     const d = settings.externalForceDirection
-    return d === 'opposing' || (d === 'forward' ? sgn > 0 : sgn < 0) ? settings.externalForce : 0
+    const hold = sgn !== 0 ? sgn : d === 'forward' ? 1 : d === 'back' ? -1 : gravity < 0 ? -1 : 1
+    return d === 'opposing' || (d === 'forward' ? hold > 0 : hold < 0) ? hold * settings.externalForce : 0
   }
   const drive =
     (m: number, J: number, noLoad: number, k: number, axesDriven = 1) =>
@@ -749,11 +752,12 @@ export function evaluateAxis(
       // Weight opposes the forward move when it goes up and helps it when it goes down (top-down pressing).
       const gravity = vertical ? (down ? -1 : 1) * m * G : 0
       const sgn = v !== 0 ? Math.sign(v) : dir
-      const resistance = mu * m * G + k * (settings.guideResistance + fcResisting(sgn)) + guideDrag
-      const external = gravity + sgn * resistance + k * load
+      const resistance = mu * m * G + k * settings.guideResistance + guideDrag
+      const held = gravity + k * fcOn(sgn, gravity)
+      const external = held + sgn * resistance + k * load
       // At standstill the no-load torque is still taken, with the weight (Festo's tool counts it in the RMS torque)
       const friction = noLoad + axesDriven * speedFriction(v)
-      const torque = J * 1e-4 * a * toRad + (external * feed) / (2000 * Math.PI) + (sgn || (gravity < 0 ? -1 : 1)) * friction
+      const torque = J * 1e-4 * a * toRad + (external * feed) / (2000 * Math.PI) + (sgn || (held < 0 ? -1 : 1)) * friction
       return { omega: v * toRad, alpha: a * toRad, torque, force: m * a + external }
     }
   const axisDriveAt = drive(mass, inertia, noLoad, share)
