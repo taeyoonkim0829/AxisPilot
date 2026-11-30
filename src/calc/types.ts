@@ -123,6 +123,8 @@ export function verticalForward(req: Requirements): VerticalDirection | null {
   return req.press?.enabled && req.press.direction === 'down' ? 'down' : 'up'
 }
 
+export type ExternalForceDirection = 'opposing' | 'negative' | 'positive'
+
 /** Advanced parameters; defaults follow the Excel calc sheets. */
 export interface Settings {
   /** s, after each move (forward and return), as Festo's sizing tool pauses after every motion step */
@@ -134,6 +136,9 @@ export interface Settings {
   friction: Record<DriveKind, number>
   /** N, process force opposing the motion (Excel Fc) */
   externalForce: number
+  /** how Fc acts: against every move (like friction, the default), or fixed along −X / +X (+X = the forward move),
+   *  then helping the move the other way and held at standstill */
+  externalForceDirection: ExternalForceDirection
   /** mm, where Fc acts, in the slide frame like the COG (y across, z along the slide normal); x gives a travel force no lever */
   externalForcePoint: { y: number; z: number }
   /** N, guide seal resistance (Excel FG) */
@@ -196,6 +201,7 @@ export const defaultSettings: Settings = {
   efficiency: { spindle: 0.9, belt: 0.8 },
   friction: { spindle: 0.05, belt: 0.1 },
   externalForce: 0,
+  externalForceDirection: 'opposing',
   externalForcePoint: { y: 0, z: 0 },
   guideResistance: 0,
   couplingInertia: 0,

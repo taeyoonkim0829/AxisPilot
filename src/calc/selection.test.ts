@@ -8,7 +8,7 @@ import { evaluateDrive, gearboxOptionsFor, gearboxStatus, selectMotors, type Dri
 import { moveProfile } from './motionProfile'
 import { comboInputs, shaftTooShort } from '../ui/comboInputs'
 import { computeSelection, motorList, noPicks, recommendedAxis } from '../selection'
-import { defaultParallel, defaultPress, defaultSettings as appDefaults, verticalForward, worstStatus, type Requirements } from './types'
+import { defaultParallel, defaultPress, defaultSettings as appDefaults, verticalForward, worstStatus, type Requirements, type Settings } from './types'
 
 // every axis and motor filter on (the app's defaults narrow the lists)
 const defaultSettings = { ...appDefaults, families: ['ELGT', 'ELGD', 'EGC', 'EGC-HD', 'ESBF'], drives: ['spindle', 'belt'], supplies: ['ac230', 'ac400', 'dc48'], excludedMotorFamilies: [] } satisfies typeof appDefaults
@@ -397,6 +397,20 @@ describe('selection on real data', () => {
     expect(guided.status).not.toBe('fail')
     expect(checkOf(500).some((c) => c.label === '가이드 하중 비교값 fv')).toBe(false)
     expect(checkOf(500, 'vertical').find((c) => c.label === '로드 횡하중 Fq')!.status).toBe('ok')
+  })
+
+  it('external force: against every move, or fixed along −X / +X (helping the other way, held at standstill)', () => {
+    const axis: Axis = { ...spindle, noLoadTorque: 0 }
+    const base = { ...defaultSettings, friction: { spindle: 0, belt: 0 }, externalForce: 300 }
+    // force on the drive while cruising forward / back and while dwelling (sign: + pushes forward)
+    const forces = (externalForceDirection: Settings['externalForceDirection']) => {
+      const ev = evaluateAxis(axis, baseReq, { ...base, externalForceDirection })!
+      const cruise = (dir: 1 | -1) => ev.samples.find((s) => s.dir === dir && s.a === 0 && s.v !== 0)!.force
+      return { fwd: cruise(1), back: cruise(-1), dwell: ev.samples.find((s) => s.dir === 0 && s.dt > 0)!.force }
+    }
+    expect(forces('opposing')).toMatchObject({ fwd: expect.closeTo(300), back: expect.closeTo(-300), dwell: expect.closeTo(0) })
+    expect(forces('negative')).toMatchObject({ fwd: expect.closeTo(300), back: expect.closeTo(300), dwell: expect.closeTo(300) })
+    expect(forces('positive')).toMatchObject({ fwd: expect.closeTo(-300), back: expect.closeTo(-300), dwell: expect.closeTo(-300) })
   })
 
   it('press mode: approach, press move and hold carry the press force, the return does not', () => {

@@ -29,6 +29,7 @@ import {
   axisDetailInfo,
   guideDetail,
   driveLabel,
+  externalForceDirectionLabel,
   fmt,
   jerkLevelLabel,
   kgf,
@@ -241,7 +242,10 @@ export function Report({ req, settings, axis, drive, kitMatch, kit: kitEval, pro
             // the selected axis's drive only
             ['구동 효율', fmt(settings.efficiency[a.drive])],
             ['마찰 계수', fmt(settings.friction[a.drive])],
-            ['외부 반력 Fc', q(settings.externalForce, 'N')],
+            [
+              '외부 반력 Fc',
+              `${q(settings.externalForce, 'N')}${settings.externalForce > 0 ? ` (${t(externalForceDirectionLabel[settings.externalForceDirection])})` : ''}`,
+            ],
             ...(settings.externalForce > 0
               ? [['Fc 작용점 y / z', `${fmt(settings.externalForcePoint.y)} / ${fmt(settings.externalForcePoint.z)} mm`] as [string, string]]
               : []),

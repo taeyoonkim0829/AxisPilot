@@ -2,7 +2,7 @@ import type { JerkLevel } from '../calc/motionProfile'
 import type { Side } from '../cad/combo'
 import type { AxisEvaluation } from '../calc/axisSelection'
 import type { CableChoice } from '../calc/controllerSelection'
-import type { Status, Supply, VerticalDirection } from '../calc/types'
+import type { ExternalForceDirection, Status, Supply, VerticalDirection } from '../calc/types'
 
 /** Checks and info items of the guide without drive (guide axes, EAGF), shown in their own detail table. */
 const isGuideItem = (axis: AxisEvaluation, label: string) =>
@@ -37,6 +37,7 @@ export function pct(ratio: number | null | undefined): string {
   return `${Math.round(ratio * 100)}%`
 }
 
+export const externalForceDirectionLabel: Record<ExternalForceDirection, string> = { opposing: '이동 방해', negative: '−X 고정', positive: '+X 고정' }
 /** Festo EMS's jerk levels (소프트 / 미디엄 / 하드) */
 export const jerkLevelLabel: Record<JerkLevel, string> = { soft: '소프트', medium: '중간', hard: '하드', custom: '직접 입력' }
 export const statusLabel: Record<Status, string> = { ok: '적합', warn: '주의', fail: '부적합' }

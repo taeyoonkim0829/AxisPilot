@@ -47,6 +47,7 @@ const sharedKeys = [
   'efficiency',
   'friction',
   'externalForce',
+  'externalForceDirection',
   'externalForcePoint',
   'guideResistance',
   'couplingInertia',
