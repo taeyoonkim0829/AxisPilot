@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { DriveEvaluation } from '../calc/motorSelection'
 import gearboxImage from '../../images/help_combo_gearbox.webp'
 import { HelpTip, Ratio, StatusBadge } from './common'
@@ -15,6 +16,9 @@ interface Props {
 export function GearboxChoice({ options, selected, onSelect }: Props) {
   const t = useT()
   const selectedId = selected.gearbox?.id ?? null
+  const [showFailed, setShowFailed] = useState(false)
+  // the selected gearbox stays listed even when it fails
+  const listed = showFailed ? options : options.filter((d) => d.status !== 'fail' || (d.gearbox?.id ?? null) === selectedId)
   return (
     <div className="detail" id="step-gearbox">
       <header className="step-head">
@@ -25,6 +29,10 @@ export function GearboxChoice({ options, selected, onSelect }: Props) {
             {t('추천 감속기(통과하는 가장 낮은 감속비)가 적용되어 있습니다. 다른 감속기를 누르면 바꿀 수 있습니다.')}
           </HelpTip>
         </h2>
+        <label className="toggle small">
+          <input type="checkbox" checked={showFailed} onChange={(e) => setShowFailed(e.target.checked)} />
+          <span>{t('부적합 포함')}</span>
+        </label>
       </header>
       <div className="table-wrap">
         <table className="data-table">
@@ -41,7 +49,7 @@ export function GearboxChoice({ options, selected, onSelect }: Props) {
             </tr>
           </thead>
           <tbody>
-            {options.map((d) => {
+            {listed.map((d) => {
               const id = d.gearbox?.id ?? null
               const inertia = d.checks.find((c) => c.label === '관성비')
               return (
