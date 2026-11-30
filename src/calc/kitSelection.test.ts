@@ -157,3 +157,19 @@ describe('attachKit', () => {
     if (bare.driveStatus === 'ok') expect(bare.status).toBe('warn')
   })
 })
+
+describe('drive shaft adapter', () => {
+  it('names the EAMB of a belt axis for a development kit, not for an EAMM kit', () => {
+    const req: Requirements = { stroke: 500, velocity: 0.5, acceleration: 2, jerk: 0, payload: 5, cog: { x: 0, y: 0, z: 0 }, mounting: 'floor' }
+    const ev = evaluateAxis(axis('ELGD-TB-KF-80'), req, defaultSettings)!
+    expect(ev.axis.driveShaftAdapter).toMatchObject({ type: 'EAMB-24-6-15X21-16X20', partNumber: '558036' })
+    const drive = evaluateDrive(ev, motor('EMMT-AS-60-S-HS'), null, defaultSettings)
+    const note = (k: (typeof kits)[number]) => evaluateKit(ev, drive, k, defaultSettings).notes.some((n) => n.text.includes('드라이브 샤프트 어댑터'))
+    // a Festo Korea kit for this axis code and an EAMM kit of the same axis code
+    const fitting = kits.filter((k) => k.axisCode === ev.axis.interfaceCode)
+    const development = fitting.find((k) => k.product === 'ET080A060G0E-1000')!
+    const standard = fitting.find((k) => !isDevelopmentKit(k))!
+    expect(note(development)).toBe(true)
+    expect(note(standard)).toBe(false)
+  })
+})

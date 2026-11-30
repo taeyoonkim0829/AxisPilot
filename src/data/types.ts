@@ -42,6 +42,8 @@ export interface Axis {
   speedCurve?: [number, number][] | null
   /** ball screw support (ELGD-BS -SU, EGC-BS -S): order type, the stroke it is offered above, its no-load torque
    *  (where the data sheet gives one) and the speed-stroke curve with it */
+  /** belt axes: the drive shaft adapter EAMB for interfaces other than the EAMM kits (a development kit) [kg] */
+  driveShaftAdapter?: { type: string; partNumber: string; mass: number } | null
   spindleSupport?: { typeCode: string; minStroke?: number; noLoadTorque?: number; frictionCurve?: [number, number][]; speedCurve: [number, number][] } | null
   /** ELGD-BS: [working stroke mm, max. feed force N] towards the motor (screw buckling), read from the data sheet curve */
   feedForceCurve?: [number, number][] | null

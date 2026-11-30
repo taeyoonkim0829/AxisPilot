@@ -115,6 +115,10 @@ export function evaluateKit(axisEval: AxisEvaluation, drive: DriveEvaluation, ki
   if (kit.transmissibleTorque == null) {
     notes.push({ text: 'EAMM-A/EAMM-U 데이터시트에 없는 키트입니다. 전달 토크, 최대 회전수, 관성을 제작사 자료로 확인하세요.' })
   }
+  // a development kit takes the belt axis's drive shaft adapter, which the EAMM kits do without (axis manuals)
+  const adapter = isDevelopmentKit(kit) ? axisEval.axis.driveShaftAdapter : null
+  if (adapter)
+    notes.push({ text: '개발 키트: 드라이브 샤프트 어댑터 {type} (품번 {partNumber})를 함께 주문하세요.', args: { type: adapter.type, partNumber: adapter.partNumber } })
   if (kit.dataSource)
     notes.push(
       isDevelopmentKit(kit)

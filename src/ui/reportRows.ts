@@ -1,5 +1,5 @@
 import { bracketCount, type AxisEvaluation } from '../calc/axisSelection'
-import type { KitEvaluation } from '../calc/kitSelection'
+import { isDevelopmentKit, type KitEvaluation } from '../calc/kitSelection'
 import { gearboxStatus, type DriveEvaluation } from '../calc/motorSelection'
 import { worstStatus, type Status } from '../calc/types'
 import { cableRoleLabel } from './format'
@@ -52,6 +52,10 @@ export function partRows(
       kit ? nDrive : null,
       kitEval?.status ?? null,
     ],
+    // a development kit on a belt axis takes the drive shaft adapter EAMB
+    ...(kit && isDevelopmentKit(kit) && axis.axis.driveShaftAdapter
+      ? ([[t('드라이브 샤프트 어댑터'), 'Festo', axis.axis.driveShaftAdapter.type, axis.axis.driveShaftAdapter.partNumber, nDrive, null]] as SelectionRow[])
+      : []),
     ...(axis.guide
       ? ([
           [

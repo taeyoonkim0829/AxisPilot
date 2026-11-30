@@ -456,6 +456,9 @@ export const en: Record<string, string> = {
   '연결키트 관성 포함': 'Includes the mounting kit inertia',
   '가이드 축 설치': 'Guide axis mounting',
   '데이터 기준': 'Data from',
+  '드라이브 샤프트 어댑터': 'Drive shaft adapter',
+  '개발 키트: 드라이브 샤프트 어댑터 {type} (품번 {partNumber})를 함께 주문하세요.':
+    'Development kit: order the drive shaft adapter {type} (part no. {partNumber}) with it.',
   '개발 키트: 키트 데이터는 인터페이스 코드가 같은 표준품 {source}의 값입니다.':
     'Development kit: the kit data are those of the standard kit {source} with the same interface codes.',
   '데이터 없음': 'No data',
