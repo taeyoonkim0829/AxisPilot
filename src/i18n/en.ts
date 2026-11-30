@@ -453,6 +453,11 @@ export const en: Record<string, string> = {
   '최대 토크 (키트 포함)': 'Peak torque (incl. kit)',
   '실효 토크 (키트 포함)': 'RMS torque (incl. kit)',
   '연결키트 관성 포함': 'Includes the mounting kit inertia',
+  '가이드 축 설치': 'Guide axis mounting',
+  '이 계산은 가이드 축과 구동 축이 바닥 평탄도 ±0.05 mm, 축 간 평행도 ±0.05 mm 이내로 설치된 것을 전제로 합니다. 실제 설치 상태는 계산에 반영되지 않으니 설치 후 측정해 확인하고, 설치 방법은 제조사 사용 설명서를 따르세요.':
+    "This calculation assumes the guide axes and the driven axis are mounted within ±0.05 mm floor flatness and ±0.05 mm parallelism. The actual mounting is not part of the calculation: measure it after installation, and follow the manufacturer's operating instructions for mounting.",
+  '선정 결과는 입력값과 제조사 자료에 근거한 참고용 계산입니다. 최종 선정과 설치는 제조사 자료로 확인하세요.':
+    "Selection results are reference calculations based on your inputs and the manufacturers' data. Confirm the final selection and installation with the manufacturers' documentation.",
   'EAMM-A/EAMM-U 데이터시트에 없는 키트입니다. 전달 토크, 최대 회전수, 관성을 제작사 자료로 확인하세요.':
     'This kit is not in the EAMM-A/EAMM-U data sheets. Check its transferable torque, max. speed and inertia with the manufacturer.',
   '키트 데이터는 현행 모델 {source}의 값입니다.': 'The kit data are those of the current model {source}.',

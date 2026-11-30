@@ -606,6 +606,10 @@ export function guideComparisonValue(loads: GuideLoads, axis: Axis): { fv: numbe
   return { fv, missing }
 }
 
+/** the mounting a guide axis's checks assume; stated as the calculation's premise, measured by the user */
+export const GUIDE_MOUNTING_NOTE =
+  '이 계산은 가이드 축과 구동 축이 바닥 평탄도 ±0.05 mm, 축 간 평행도 ±0.05 mm 이내로 설치된 것을 전제로 합니다. 실제 설치 상태는 계산에 반영되지 않으니 설치 후 측정해 확인하고, 설치 방법은 제조사 사용 설명서를 따르세요.'
+
 function lifeYears(km: number, strokeMm: number, cycleTime: number, hoursPerDay: number): number {
   const kmPerYear = ((2 * strokeMm) / 1e6) * (3600 / cycleTime) * hoursPerDay * 365
   return km / kmPerYear
@@ -1046,6 +1050,8 @@ export function evaluateAxis(
     info.push({ label: '가이드 유닛', value: Number.NaN, unit: '', note: '이 실린더에 맞는 EAGF가 없어 로드가 부하를 받는 것으로 계산' })
   else if (festoGuide)
     info.push({ label: '가이드 축', value: Number.NaN, unit: '', note: '이 축에 맞는 가이드 축(EGC-FA / ELFD)이 없어 LM 가이드로 계산' })
+  // a guide axis without drive runs in line with the axis only when mounted true to it: the calculation assumes so
+  if (guideFit?.guide.kind === 'axis') info.push({ label: '가이드 축 설치', value: Number.NaN, unit: '', note: GUIDE_MOUNTING_NOTE })
   if (guideUnitFv > 0) {
     const km = GUIDE_REFERENCE_LIFE_KM / guideUnitFv ** 3
     info.push({ label: '가이드 예상 수명 (가이드 축 · 유닛)', value: km, unit: 'km', ...lifeNote(km, req.stroke, cycleTime, settings.hoursPerDay) })
