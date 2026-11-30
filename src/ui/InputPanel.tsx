@@ -29,6 +29,7 @@ import lmImage from '../../images/help_guide_lm.svg'
 import spanImage from '../../images/help_support_span.svg'
 import cantileverImage from '../../images/help_cantilever.svg'
 import dwellImage from '../../images/help_dwell.svg'
+import forcePointImage from '../../images/help_force_point.svg'
 import guidesImage from '../../images/parallel_guides.webp'
 import singleImage from '../../images/parallel_single.webp'
 import twinMotorImage from '../../images/parallel_twinMotor.webp'
@@ -556,7 +557,12 @@ export function DetailSettings({
               value={settings.externalForcePoint[k]}
               min={-1e6}
               onChange={(v) => setS('externalForcePoint', { ...settings.externalForcePoint, [k]: v })}
-              help={t('외부 반력이 걸리는 점, 부하 무게 중심과 같은 슬라이드 기준 좌표입니다. 이동 방향의 힘이라 x는 모멘트에 영향이 없고, y·z 오프셋이 가이드 모멘트 Mz·My를 만듭니다.')}
+              help={
+                <>
+                  <img className="help-image" src={forcePointImage} alt="" />
+                  {t('외부 반력이 걸리는 점, 부하 무게 중심과 같은 슬라이드 기준 좌표입니다. 이동 방향의 힘이라 x는 모멘트에 영향이 없고, y·z 오프셋이 가이드 모멘트 Mz·My를 만듭니다.')}
+                </>
+              }
             />
           ))}
       </div>
