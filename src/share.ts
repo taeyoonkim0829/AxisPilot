@@ -95,8 +95,12 @@ const supportOf = ({
   guideResistance: _fg,
   couplingInertia: _coupling,
   ...s
-}: Partial<Settings> & { cantilever?: boolean } = {}): Partial<Settings> =>
-  s.support ? s : { ...s, support: s.cantilever ? 'cantilever' : 'ends' }
+}: Partial<Settings> & { cantilever?: boolean } = {}): Partial<Settings> => dwellOf(s.support ? s : { ...s, support: s.cantilever ? 'cantilever' : 'ends' })
+
+/** links from before the jerk levels had one dwell per cycle (now one after each move) and the entered jerk: their
+ *  dwell is halved, so the cycle stays, and the jerk level is 직접 입력 (the default) */
+const dwellOf = (s: Partial<Settings>): Partial<Settings> =>
+  s.jerkLevel || s.dwellTime == null ? s : { ...s, dwellTime: s.dwellTime / 2 }
 
 /** links from before EAGF 취부 방향 had the rods' position: 상하 (drawn with the mounting face to the right) → 우,
  *  좌우 → the default 상 (rods left and right as before) */

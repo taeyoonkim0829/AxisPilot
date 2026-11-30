@@ -18,7 +18,7 @@ import zSlideImage from '../../images/help_zmode_slide.svg'
 import { ConfigCards, HelpTip, NumberField, RadioGroup } from './common'
 import { fmt, mountingLabel } from './format'
 import { DetailSettings, ParallelSection } from './InputPanel'
-import { accelTimeFor, sCurveShare } from '../calc/motionProfile'
+import { accelTimeFor, jerkOf, sCurveShare } from '../calc/motionProfile'
 
 const configHint: Record<GantryConfig, string> = {
   xyz: 'X축(바닥) 위에 Y축, Y축 슬라이드에 수직 Z축',
@@ -43,6 +43,7 @@ const zModeHint: Record<ZMode, string> = {
 /** Settings shared by every axis of the gantry (상세 설정 and the dwell); the step filters stay per axis. */
 const sharedKeys = [
   'dwellTime',
+  'jerkLevel',
   'efficiency',
   'friction',
   'externalForce',
@@ -163,14 +164,7 @@ export function GantryInputPanel({ gantry, onGantry, settings, onSettings, baseS
                     value={m.acceleration}
                     min={0.001}
                     onChange={(v) => setMotion(a, 'acceleration', v)}
-                    hint={t('가속 시간 {time} s', { time: fmt(accelTimeFor(m.velocity, m.acceleration, m.jerk), 3) })}
-                  />
-                  <NumberField
-                    label={t('저크')}
-                    unit="m/s³"
-                    value={m.jerk}
-                    onChange={(v) => setMotion(a, 'jerk', v)}
-                    hint={t('S-커브 {pct}%', { pct: fmt(sCurveShare(m.velocity, m.acceleration, m.jerk) * 100, 0) })}
+                    hint={t('가속 시간 {time} s', { time: fmt(accelTimeFor(m.velocity, m.acceleration, jerkOf(m.acceleration, m.jerk, shared.jerkLevel)), 3) })}
                   />
                 </div>
               </div>
@@ -185,7 +179,7 @@ export function GantryInputPanel({ gantry, onGantry, settings, onSettings, baseS
               help={
                 <>
                   <img className="help-image" src={dwellImage} alt="" />
-                  {t('축마다 왕복 후 1회')}
+                  {t('전진 후 · 복귀 후 각각')}
                 </>
               }
             />
@@ -307,7 +301,23 @@ export function GantryInputPanel({ gantry, onGantry, settings, onSettings, baseS
         ) : null}
       </details>
 
-      <DetailSettings settings={shared} onSettings={setShared} />
+      <DetailSettings
+        settings={shared}
+        onSettings={setShared}
+        customJerk={axes.map((a) => {
+          const m = gantry.motion[a]
+          return (
+            <NumberField
+              key={a}
+              label={t('{axis}축 저크', { axis: a.toUpperCase() })}
+              unit="m/s³"
+              value={m.jerk}
+              onChange={(v) => setMotion(a, 'jerk', v)}
+              hint={t('S-커브 {pct}%', { pct: fmt(sCurveShare(m.velocity, m.acceleration, m.jerk) * 100, 0) })}
+            />
+          )
+        })}
+      />
     </aside>
   )
 }

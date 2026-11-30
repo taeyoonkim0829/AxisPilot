@@ -68,6 +68,23 @@ export function minAccelTime(v: number, jerk = 0): number {
   return jerk > 0 && Number.isFinite(jerk) ? 2 * Math.sqrt(v / jerk) : 0
 }
 
+/** Jerk as Festo's Electric Motion Sizing sets it: the time to reach the acceleration [s], or a jerk entered. */
+export type JerkLevel = 'soft' | 'medium' | 'hard' | 'custom'
+export const JERK_TIME: Record<Exclude<JerkLevel, 'custom'>, number> = { soft: 0.1, medium: 0.05, hard: 0.01 }
+
+/** Jerk of the move [m/s³]: acceleration / ramp time for a level, else the entered one. */
+export function jerkOf(acceleration: number, jerk: number, level: JerkLevel = 'custom'): number {
+  return level === 'custom' ? jerk : acceleration / JERK_TIME[level]
+}
+
+/**
+ * Acceleration that reaches v in time t with a jerk level (ramp time tj, jerk = a / tj): t = v/a + tj, or with a
+ * triangular profile (v < a·tj) t = 2·√(v·tj/a).
+ */
+export function accelerationForJerkTime(v: number, t: number, tj: number): number {
+  return t >= 2 * tj ? v / (t - tj) : (4 * v * tj) / (t * t)
+}
+
 /**
  * Acceleration that reaches v in time t (inverse of `accelTimeFor`). With jerk, t = v/a + a/j, taking the
  * root with a ≤ √(v·j); below `minAccelTime` the triangular profile's peak √(v·j) is returned.

@@ -2,7 +2,7 @@
 // guide load comparison value, deflection and life. Motor-independent.
 import { axisSeries, type AdditionalSlide, type Axis, type AxisMounting, type BeltMaterial, type ConnectingShaft, type GuideUnit, type SensorContact, type SensorPart } from '../data/types'
 import { curveAt } from './curve'
-import { dwellPhase, moveProfile, samplePhases, type MoveProfile, type Phase } from './motionProfile'
+import { dwellPhase, jerkOf, moveProfile, samplePhases, type MoveProfile, type Phase } from './motionProfile'
 import { cylinderGuideFor, eagfLoads, guideAxisFor, guideChecks, guideFv, type GuideFit } from './guideSelection'
 import { connectingShaftFor, noShaftCheck, shaftChecks, type ShaftFit } from './shaftSelection'
 import { check, guidePositions, verticalForward, worstStatus, type Check, type ParallelMode, type Requirements, type Settings, type Status } from './types'
@@ -68,7 +68,7 @@ export interface AxisEvaluation {
   backProfile: MoveProfile
   /** Press move and hold at the end of the forward move; null without pressing */
   press: { profile: MoveProfile; distance: number; force: number; holdTime: number } | null
-  /** The cycle: forward, one dwell, then the return; pressing: forward (approach, press, hold), return, dwell */
+  /** The cycle: forward, dwell, return, dwell; pressing: forward (approach, press, hold), dwell, return, dwell */
   cyclePhases: Phase[]
   /** One move with the dwell at its end, for the forward / return views */
   forwardPhases: Phase[]
@@ -616,12 +616,12 @@ function lifeNote(km: number, strokeMm: number, cycleTime: number, hoursPerDay: 
 }
 
 /** Press move of the forward stroke, or null when pressing is off or its inputs are not positive. */
-function pressCycle(req: Requirements): AxisEvaluation['press'] {
+function pressCycle(req: Requirements, jerk: number): AxisEvaluation['press'] {
   const p = req.press
   if (!p?.enabled || !(p.distance > 0 && p.speed > 0 && p.force >= 0)) return null
   const distance = Math.min(p.distance, req.stroke)
   return {
-    profile: moveProfile(distance / 1000, p.speed, req.acceleration, req.jerk, 1),
+    profile: moveProfile(distance / 1000, p.speed, req.acceleration, jerk, 1),
     distance,
     force: p.force,
     holdTime: Math.max(0, p.holdTime),
@@ -642,11 +642,12 @@ export function evaluateAxis(
   if (req.movingProfile && axis.rodLateralForceCurve) return null
 
   const strokeM = req.stroke / 1000
-  const press = pressCycle(req)
+  const jerk = jerkOf(req.acceleration, req.jerk, settings.jerkLevel)
+  const press = pressCycle(req, jerk)
   const approachM = strokeM - (press?.distance ?? 0) / 1000
-  const approach = approachM > 1e-9 ? moveProfile(approachM, req.velocity, req.acceleration, req.jerk, 1) : null
+  const approach = approachM > 1e-9 ? moveProfile(approachM, req.velocity, req.acceleration, jerk, 1) : null
   const fwd = approach ?? press!.profile
-  const back = moveProfile(strokeM, req.velocity, req.acceleration, req.jerk, -1)
+  const back = moveProfile(strokeM, req.velocity, req.acceleration, jerk, -1)
   const dwell = settings.dwellTime > 0 ? [dwellPhase(settings.dwellTime)] : []
   // Pressing: the press move and the hold (pushing at standstill, dir +1) carry the press force.
   const pressPhases: Phase[] = press
@@ -658,12 +659,9 @@ export function evaluateAxis(
   const forwardMoves = [...(approach?.phases ?? []), ...pressPhases]
   const forwardPhases = [...forwardMoves, ...dwell]
   const backPhases = [...back.phases, ...dwell]
-  // One dwell per cycle, between the forward and the return move; pressing returns right after the hold and dwells
-  // after the return
-  const phases: Phase[] = press ? [...forwardMoves, ...back.phases, ...dwell] : [...forwardMoves, ...dwell, ...back.phases]
-  const moves = press
-    ? [...forwardMoves.map(() => 0), ...back.phases.map(() => 1), ...dwell.map(() => -1)]
-    : [...forwardMoves.map(() => 0), ...dwell.map(() => -1), ...back.phases.map(() => 1)]
+  // A dwell after each move, as Festo's Electric Motion Sizing pauses after every motion step
+  const phases: Phase[] = [...forwardPhases, ...backPhases]
+  const moves = [...forwardMoves.map(() => 0), ...dwell.map(() => -1), ...back.phases.map(() => 1), ...dwell.map(() => -1)]
   const cycleTime = phases.reduce((t, p) => t + p.duration, 0)
   // the return covers the whole stroke: with a short approach before a press move it is the faster move
   const peakVelocity = Math.max(fwd.peakVelocity, back.peakVelocity, press?.profile.peakVelocity ?? 0)

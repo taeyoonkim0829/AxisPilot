@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { maxStrokeOf, screwSize, type AxisEvaluation } from '../calc/axisSelection'
 import type { KitMatch } from '../calc/kitSelection'
-import { accelTimeFor } from '../calc/motionProfile'
+import { accelTimeFor, jerkOf } from '../calc/motionProfile'
 import { gearboxChecks, type DriveEvaluation } from '../calc/motorSelection'
 import type { GantryInputs } from '../calc/gantry'
 import { jointAccessories, type GantryJoint } from '../calc/gantryKits'
@@ -30,6 +30,7 @@ import {
   guideDetail,
   driveLabel,
   fmt,
+  jerkLevelLabel,
   kgf,
   mountingLabel,
   moveLabel,
@@ -169,6 +170,7 @@ export function Report({ req, settings, axis, drive, kitMatch, kit: kitEval, pro
   const selection = partRows(axis, drive, kitEval, t)
   const noMotor = <p className="empty">{t('모터를 선택하지 않았습니다.')}</p>
   const p = axis.profile
+  const jerk = jerkOf(req.acceleration, req.jerk, settings.jerkLevel)
   // the report's 참고값 keep the service lives only (the screw's size is in the axis table)
   const lives = axisDetailInfo(axis).filter((i) => i.label.includes('수명'))
 
@@ -192,8 +194,8 @@ export function Report({ req, settings, axis, drive, kitMatch, kit: kitEval, pro
             ['하중', q(req.payload, 'kg')],
             ['속도', q(req.velocity, 'm/s')],
             ['가속도', q(req.acceleration, 'm/s²')],
-            ['가속 시간', q(accelTimeFor(req.velocity, req.acceleration, req.jerk), 's')],
-            ['저크', `${q(req.jerk, 'm/s³')}${req.jerk > 0 ? '' : ` (${t('사다리꼴')})`}`],
+            ['가속 시간', q(accelTimeFor(req.velocity, req.acceleration, jerk), 's')],
+            ['저크', `${q(jerk, 'm/s³')}${settings.jerkLevel !== 'custom' ? ` (${t(jerkLevelLabel[settings.jerkLevel])})` : jerk > 0 ? '' : ` (${t('사다리꼴')})`}`],
             ['휴지 시간', q(settings.dwellTime, 's')],
             ['어플리케이션', t(axis.press ? '프레싱' : '일반')],
             ...(axis.press

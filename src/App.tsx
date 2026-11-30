@@ -25,7 +25,7 @@ const initialRequirements: Requirements = {
   stroke: 500,
   velocity: 0.5,
   acceleration: 2,
-  jerk: 0,
+  jerk: 50,
   payload: 10,
   cog: { x: 0, y: 0, z: 50 },
   mounting: 'floor',
@@ -67,11 +67,18 @@ export default function App({ shared = null }: { shared?: Shared | null }) {
   const single = shared?.mode === 'single' ? shared : null
   const gantryShared = shared?.mode === 'gantry' ? shared : null
   const [req, setReq] = useState(single?.req ?? initialRequirements)
-  const [settings, setSettings] = useState<Settings>(single?.settings ?? defaultSettings)
+  const [settings, setSettings] = useState<Settings>(single?.settings ?? { ...defaultSettings, jerkLevel: 'medium' })
   const [mode, setMode] = useMode(shared?.mode)
   // Both screens keep their inputs while the other one is shown.
   const [gantry, setGantry] = useState<GantryInputs>(gantryShared?.gantry ?? defaultGantry)
-  const [gantrySettings, setGantrySettings] = useState<GantrySettings>(gantryShared?.gantrySettings ?? initialGantrySettings)
+  const [gantrySettings, setGantrySettings] = useState<GantrySettings>(
+    () =>
+      gantryShared?.gantrySettings ?? {
+        x: { ...initialGantrySettings.x, jerkLevel: 'medium' },
+        y: { ...initialGantrySettings.y, jerkLevel: 'medium' },
+        z: { ...initialGantrySettings.z, jerkLevel: 'medium' },
+      },
+  )
   const inputs: Inputs = { req, settings, setReq, setSettings, lang }
   const gantryState: GantryState = { gantry, setGantry, gantrySettings, setGantrySettings, lang }
 

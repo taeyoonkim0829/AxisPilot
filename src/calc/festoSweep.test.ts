@@ -19,7 +19,7 @@ function partsOf(c: (typeof sweep.cases)[number]) {
     ...defaultSettings,
     families: ['ELGT', 'ELGD', 'EGC', 'EGC-HD', 'ESBF'],
     drives: ['spindle', 'belt'],
-    dwellTime: 0.4,
+    dwellTime: 0.2,
     spindleSupport: /-SU-/.test(c.axis),
   }
   const req: Requirements = { stroke: 500, velocity: 0.5, acceleration: 2, jerk: c.jerk, payload: 10, cog: { x: 0, y: 0, z: c.cogZ }, mounting: c.mounting as Mounting }

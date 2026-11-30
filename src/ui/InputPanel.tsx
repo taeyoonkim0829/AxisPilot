@@ -1,5 +1,14 @@
-import { useState } from 'react'
-import { accelerationForTime, accelTimeFor, minAccelTime, sCurveShare } from '../calc/motionProfile'
+import { useEffect, useState, type ReactNode } from 'react'
+import {
+  accelerationForJerkTime,
+  accelerationForTime,
+  accelTimeFor,
+  JERK_TIME,
+  jerkOf,
+  minAccelTime,
+  sCurveShare,
+  type JerkLevel,
+} from '../calc/motionProfile'
 import {
   MAX_GUIDES,
   guidePositions,
@@ -19,13 +28,14 @@ import eagfImage from '../../images/help_guide_eagf.webp'
 import lmImage from '../../images/help_guide_lm.svg'
 import spanImage from '../../images/help_support_span.svg'
 import cantileverImage from '../../images/help_cantilever.svg'
+import dwellImage from '../../images/help_dwell.svg'
 import guidesImage from '../../images/parallel_guides.webp'
 import singleImage from '../../images/parallel_single.webp'
 import twinMotorImage from '../../images/parallel_twinMotor.webp'
 import twinShaftImage from '../../images/parallel_twinShaft.webp'
 import { useAdmin } from './admin'
 import { ConfigCards, CountField, HelpTip, NumberField, RadioGroup } from './common'
-import { fmt, kgf, mountingLabel, parallelModeLabel, pressDirectionLabel } from './format'
+import { fmt, jerkLevelLabel, kgf, mountingLabel, parallelModeLabel, pressDirectionLabel } from './format'
 
 const parallelModeHint: Record<ParallelMode, string> = {
   single: '축 1개로 부하를 지지하고 구동',
@@ -91,18 +101,28 @@ export function InputPanel({ req, settings, onReq, onSettings, axisFamily }: Pro
   // Acceleration can be entered directly or as the time to reach the velocity; the calculation always uses
   // req.acceleration, so in time mode it is re-derived whenever velocity, time or jerk changes.
   const [accelMode, setAccelMode] = useState<AccelMode>('acceleration')
-  const [accelTime, setAccelTime] = useState(() => round(accelTimeFor(req.velocity, req.acceleration, req.jerk)))
+  // the jerk of the motion: by its level (acceleration / ramp time) or the entered one
+  const level = settings.jerkLevel
+  const jerk = jerkOf(req.acceleration, req.jerk, level)
+  const [accelTime, setAccelTime] = useState(() => round(accelTimeFor(req.velocity, req.acceleration, jerk)))
   const setMotion = (patch: Partial<Pick<Requirements, 'velocity' | 'jerk'>>, time = accelTime) => {
     const next = { ...req, ...patch }
-    if (accelMode === 'time') next.acceleration = accelerationForTime(next.velocity, time, next.jerk)
+    if (accelMode === 'time')
+      next.acceleration =
+        level === 'custom' ? accelerationForTime(next.velocity, time, next.jerk) : accelerationForJerkTime(next.velocity, time, JERK_TIME[level])
     onReq(next)
   }
+  // a new jerk level changes the acceleration that reaches the entered time
+  useEffect(() => {
+    if (accelMode === 'time') setMotion({})
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level])
   const changeAccelMode = (mode: AccelMode) => {
-    if (mode === 'time') setAccelTime(round(accelTimeFor(req.velocity, req.acceleration, req.jerk)))
+    if (mode === 'time') setAccelTime(round(accelTimeFor(req.velocity, req.acceleration, jerk)))
     else onReq({ ...req, acceleration: round(req.acceleration) })
     setAccelMode(mode)
   }
-  const minTime = minAccelTime(req.velocity, req.jerk)
+  const minTime = level === 'custom' ? minAccelTime(req.velocity, req.jerk) : 0
 
   // Pressing on the floor or a wall: the EAGF (축 구성 가이드 축, Festo) carries the payload by default; vertical: none.
   const pressGuide = (mounting: Mounting): ParallelConfig =>
@@ -174,7 +194,7 @@ export function InputPanel({ req, settings, onReq, onSettings, axisFamily }: Pro
                 value={req.acceleration}
                 min={0.001}
                 onChange={(v) => set('acceleration', v)}
-                hint={t('가속 시간 {time} s', { time: fmt(accelTimeFor(req.velocity, req.acceleration, req.jerk), 3) })}
+                hint={t('가속 시간 {time} s', { time: fmt(accelTimeFor(req.velocity, req.acceleration, jerk), 3) })}
               />
             ) : (
               <NumberField
@@ -194,13 +214,17 @@ export function InputPanel({ req, settings, onReq, onSettings, axisFamily }: Pro
               />
             )}
             <NumberField
-              label={t('저크')}
-              unit="m/s³"
-              value={req.jerk}
-              onChange={(v) => setMotion({ jerk: v })}
-              hint={t('S-커브 {pct}%', { pct: fmt(sCurveShare(req.velocity, req.acceleration, req.jerk) * 100, 0) })}
+              label={t('휴지 시간')}
+              unit="s"
+              value={settings.dwellTime}
+              onChange={(v) => setS('dwellTime', v)}
+              help={
+                <>
+                  <img className="help-image" src={dwellImage} alt="" />
+                  {t('전진 후 · 복귀 후 각각')}
+                </>
+              }
             />
-            <NumberField label={t('휴지 시간')} unit="s" value={settings.dwellTime} onChange={(v) => setS('dwellTime', v)} />
           </div>
         </section>
 
@@ -308,7 +332,20 @@ export function InputPanel({ req, settings, onReq, onSettings, axisFamily }: Pro
         cylinder={axisFamily === 'ESBF'}
       />
 
-      <DetailSettings settings={settings} onSettings={onSettings} />
+      <DetailSettings
+        settings={settings}
+        onSettings={onSettings}
+        jerkHint={t('S-커브 {pct}%', { pct: fmt(sCurveShare(req.velocity, req.acceleration, jerk) * 100, 0) })}
+        customJerk={
+          <NumberField
+            label={t('저크')}
+            unit="m/s³"
+            value={req.jerk}
+            onChange={(v) => setMotion({ jerk: v })}
+            hint={t('S-커브 {pct}%', { pct: fmt(sCurveShare(req.velocity, req.acceleration, jerk) * 100, 0) })}
+          />
+        }
+      />
     </aside>
   )
 }
@@ -463,13 +500,39 @@ export function ParallelSection({
 const supportModes = ['floor', 'ends', 'cantilever'] as const
 const supportLabel: Record<Settings['support'], string> = { floor: '바닥 지지', ends: '양단 지지', cantilever: '외팔보' }
 
-/** The collapsible 상세 설정 box: operating hours, process force, support. */
-export function DetailSettings({ settings, onSettings }: { settings: Settings; onSettings: (settings: Settings) => void }) {
+const jerkLevels = ['soft', 'medium', 'hard', 'custom'] as const satisfies JerkLevel[]
+
+/** The collapsible 상세 설정 box: jerk, operating hours, process force, support. */
+export function DetailSettings({
+  settings,
+  onSettings,
+  jerkHint,
+  customJerk,
+}: {
+  settings: Settings
+  onSettings: (settings: Settings) => void
+  /** shown under the jerk levels (the single axis's S-curve share) */
+  jerkHint?: string
+  /** the jerk field(s), shown with 직접 입력 */
+  customJerk: ReactNode
+}) {
   const t = useT()
   const setS = <K extends keyof Settings>(key: K, value: Settings[K]) => onSettings({ ...settings, [key]: value })
+  const level = settings.jerkLevel
   return (
     <details className="panel settings">
       <summary>{t('상세 설정')}</summary>
+      <div className="field">
+        <span className="field-label">
+          {t('가속 동작 (저크)')}
+          <HelpTip title={t('가속 동작 (저크)')}>
+            {t('가속도에 도달하는 데 걸리는 시간으로 저크를 정합니다 (Festo Electric Motion Sizing과 같음): 소프트 100 ms, 중간 50 ms, 하드 10 ms. 직접 입력의 0은 사다리꼴 프로파일입니다.')}
+          </HelpTip>
+        </span>
+        <RadioGroup className="" options={jerkLevels} value={level} onChange={(v) => setS('jerkLevel', v)} label={(v) => t(jerkLevelLabel[v])} />
+        {level !== 'custom' && jerkHint && <span className="field-hint">{jerkHint}</span>}
+      </div>
+      {level === 'custom' && <div className="grid-2">{customJerk}</div>}
       <div className="grid-2">
         <NumberField
           label={t('일 가동 시간')}

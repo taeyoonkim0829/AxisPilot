@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accelerationForTime, accelTimeFor, minAccelTime, moveProfile, phaseState, samplePhases, sCurveShare, tracePhases } from './motionProfile'
+import { accelerationForJerkTime, accelerationForTime, accelTimeFor, JERK_TIME, jerkOf, minAccelTime, moveProfile, phaseState, samplePhases, sCurveShare, tracePhases } from './motionProfile'
 
 function integrate(distance: number, v: number, a: number, j: number) {
   const p = moveProfile(distance, v, a, j)
@@ -71,5 +71,18 @@ describe('accelerationForTime', () => {
   it('falls back to the triangular profile below the minimum time', () => {
     expect(minAccelTime(1, 100)).toBeCloseTo(0.2)
     expect(accelTimeFor(1, accelerationForTime(1, 0.1, 100), 100)).toBeCloseTo(0.2)
+  })
+})
+
+describe('jerk levels (Festo EMS: time to reach the acceleration)', () => {
+  it('sets the jerk from the ramp time and finds the acceleration for an acceleration time', () => {
+    expect(jerkOf(2, 7, 'medium')).toBeCloseTo(40)
+    expect(jerkOf(2, 7, 'custom')).toBe(7)
+    for (const level of ['soft', 'medium', 'hard'] as const) {
+      for (const [v, t] of [[0.5, 0.4], [1, 0.12], [0.2, 0.05]]) {
+        const a = accelerationForJerkTime(v, t, JERK_TIME[level])
+        expect(accelTimeFor(v, a, jerkOf(a, 0, level))).toBeCloseTo(t, 9)
+      }
+    }
   })
 })

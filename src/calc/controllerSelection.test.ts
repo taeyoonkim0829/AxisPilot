@@ -127,7 +127,7 @@ describe('Siemens drive packages (data)', () => {
 
   it('adds the Koch resistor listed for the S210 converter and supply, else checks the V90 limits', () => {
     const heavy = { payload: 200, velocity: 1, acceleration: 5, mounting: 'vertical' as const }
-    const at = (motor: string) => run('EGC-185-...-BS-40P-KF-GK', motor, heavy).selection
+    const at = (motor: string) => run('EGC-185-...-BS-40P-KF-GK', motor, heavy, { dwellTime: 0 }).selection
     for (const [motor, voltage] of [['1FK2208-4AC1', 400], ['1FK2208-4AC1 (230V)', 230]] as const) {
       const s = at(motor)
       expect(s.resistor.required).toBe(true)

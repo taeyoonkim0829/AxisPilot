@@ -221,7 +221,7 @@ function recordSamples(ev: AxisEvaluation, c: Case): { samples: AxisSample[]; cy
 }
 
 function run(c: Case) {
-  const settings = { ...allOn, dwellTime: c.dwell }
+  const settings = { ...allOn, dwellTime: c.dwell / 2 }
   const axis = find(axes, c.axis)
   const motor = find(motors, c.motor)
   const gearbox = c.gearbox ? find(gearboxes, c.gearbox) : null

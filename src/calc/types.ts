@@ -1,4 +1,5 @@
 import type { AxisFamily, AxisSeries, AxisMounting, DriveKind, MotorMaker, SensorContact, SensorMaker, SensorOutput } from '../data/types'
+import type { JerkLevel } from './motionProfile'
 
 export type Mounting = 'floor' | 'wall' | 'vertical'
 
@@ -124,8 +125,11 @@ export function verticalForward(req: Requirements): VerticalDirection | null {
 
 /** Advanced parameters; defaults follow the Excel calc sheets. */
 export interface Settings {
-  /** s, once per cycle, after the return move */
+  /** s, after each move (forward and return), as Festo's sizing tool pauses after every motion step */
   dwellTime: number
+  /** jerk by its ramp time (Festo EMS 소프트 / 미디엄 / 하드) or the entered `Requirements.jerk`; the app starts on
+   *  'medium' (`initialSettings`), links from before and the calc tests use the entered jerk */
+  jerkLevel: JerkLevel
   efficiency: Record<DriveKind, number>
   friction: Record<DriveKind, number>
   /** N, process force opposing the motion (Excel Fc) */
@@ -187,7 +191,8 @@ export interface Settings {
 }
 
 export const defaultSettings: Settings = {
-  dwellTime: 0,
+  dwellTime: 0.5,
+  jerkLevel: 'custom',
   efficiency: { spindle: 0.9, belt: 0.8 },
   friction: { spindle: 0.05, belt: 0.1 },
   externalForce: 0,

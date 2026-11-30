@@ -1,3 +1,4 @@
+import type { JerkLevel } from '../calc/motionProfile'
 import type { Side } from '../cad/combo'
 import type { AxisEvaluation } from '../calc/axisSelection'
 import type { CableChoice } from '../calc/controllerSelection'
@@ -36,6 +37,8 @@ export function pct(ratio: number | null | undefined): string {
   return `${Math.round(ratio * 100)}%`
 }
 
+/** Festo EMS's jerk levels (소프트 / 미디엄 / 하드) */
+export const jerkLevelLabel: Record<JerkLevel, string> = { soft: '소프트', medium: '중간', hard: '하드', custom: '직접 입력' }
 export const statusLabel: Record<Status, string> = { ok: '적합', warn: '주의', fail: '부적합' }
 
 /** Assembly side seen from the motor end of the axis (step 5, report) */
