@@ -2,7 +2,7 @@
 // the single-axis screen and each axis of the gantry screen.
 import { selectAxes, type AxisEvaluation } from './calc/axisSelection'
 import { attachController } from './calc/controllerSelection'
-import { attachKit, findKits, type KitEvaluation, type KitMatch } from './calc/kitSelection'
+import { attachKit, findKits, withKitInertia, type KitEvaluation, type KitMatch } from './calc/kitSelection'
 import { bestOption, evaluateDrive, gearboxOptionsFor, motorListed, selectMotors, type DriveEvaluation } from './calc/motorSelection'
 import { baseParallel, gantryBase, gantryChain, gantryRequirements, provisionalMotorMass, stageOf, withBaseSpacing, type GantryAxis, type GantryInputs, type Stage } from './calc/gantry'
 import type { Requirements, Settings } from './calc/types'
@@ -62,11 +62,13 @@ export function computeSelection(req: Requirements, settings: Settings, picks: P
         )
       : []
   // The user's gearbox pick in step 3, else the one the motor step recommends (its list row's)
-  const selectedDrive = gearboxOptions.find((o) => o.gearbox && o.gearbox.id === picks.gearboxId) ?? bestOption(gearboxOptions)
-  const kitMatch = selectedAxis && selectedDrive ? findKits(selectedAxis.axis, selectedDrive.motor, selectedDrive.gearbox, kits, settings.kitType) : null
-  const kitEvals = selectedDrive?.kits ?? []
+  const listedDrive = gearboxOptions.find((o) => o.gearbox && o.gearbox.id === picks.gearboxId) ?? bestOption(gearboxOptions)
+  const kitMatch = selectedAxis && listedDrive ? findKits(selectedAxis.axis, listedDrive.motor, listedDrive.gearbox, kits, settings.kitType) : null
+  const kitEvals = listedDrive?.kits ?? []
   // The user's pick, else the drive's recommended kit
-  const selectedKitEval = kitEvals.find((e) => e.kit.id === picks.kitId) ?? selectedDrive?.kit ?? null
+  const selectedKitEval = kitEvals.find((e) => e.kit.id === picks.kitId) ?? listedDrive?.kit ?? null
+  // the motor's inertia ratio follows the kit picked
+  const selectedDrive = listedDrive && withKitInertia(listedDrive, selectedKitEval)
   return { axisResults, selectedAxis, gearboxOptions, selectedDrive, kitMatch, kitEvals, selectedKitEval }
 }
 

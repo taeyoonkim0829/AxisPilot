@@ -48,6 +48,8 @@ export interface KitEvaluation {
   status: Status
   checks: Check[]
   notes: KitNote[]
+  /** the motor's inertia ratio with the kit's inertia (null without kit data), applied by `withKitInertia` */
+  inertiaRatio: number | null
 }
 
 /**
@@ -98,7 +100,6 @@ export function evaluateKit(axisEval: AxisEvaluation, drive: DriveEvaluation, ki
     checks.push(
       check('최대 토크 (키트 포함)', motorPeak, motor.peakTorque, 'Nm'),
       check('실효 토크 (키트 포함)', motorRms, motor.ratedTorque, 'Nm'),
-      check('관성비 (키트 포함)', inertiaRatio, motor.allowableInertiaRatio ?? settings.defaultInertiaRatio, '배'),
     )
   }
   // advice only, listed last
@@ -128,7 +129,27 @@ export function evaluateKit(axisEval: AxisEvaluation, drive: DriveEvaluation, ki
     notes.push({ text: '타사 모터: 키트 매뉴얼의 타사 모터 인터페이스 표에서 축 지름·축 길이·플랜지가 맞는지 확인하세요.' })
   }
   // The motor's torque reserve above the kit is advice (set a torque limit): it shows in the details only.
-  return { kit, status: worstStatus(checks.filter((c) => c.label !== MOTOR_MAX_LABEL)), checks, notes }
+  return {
+    kit,
+    status: worstStatus(checks.filter((c) => c.label !== MOTOR_MAX_LABEL)),
+    checks,
+    notes,
+    inertiaRatio: kit.inertia != null ? inertiaRatio : null,
+  }
+}
+
+/** The motor's 관성비 check with the kit's inertia: a motor property, so it shows (and counts) in the motor step. */
+export function withKitInertia(drive: DriveEvaluation, kit: KitEvaluation | null): DriveEvaluation {
+  const ratio = kit?.inertiaRatio
+  const before = drive.checks.find((c) => c.label === '관성비')
+  if (ratio == null || !before) return drive
+  const after = check('관성비', ratio, before.limit, '배', before.limit == null ? undefined : '연결키트 관성 포함')
+  return {
+    ...drive,
+    inertiaRatio: ratio,
+    checks: drive.checks.map((c) => (c === before ? after : c)),
+    status: worstStatus([{ status: drive.status }, after]),
+  }
 }
 
 /**
@@ -143,7 +164,8 @@ export function attachKit(axisEval: AxisEvaluation, drive: DriveEvaluation, all:
   const passing = evaluated.filter((e) => e.status !== 'fail')
   const kit = passing.find((e) => e.kit.transmissibleTorque != null) ?? passing[0] ?? evaluated[0] ?? null
   const kitStatus: Status = kit ? kit.status : 'warn'
-  return { ...drive, kits: evaluated, kit, driveStatus: drive.status, status: worstStatus([{ status: drive.status }, { status: kitStatus }]) }
+  const own = withKitInertia(drive, kit)
+  return { ...own, kits: evaluated, kit, driveStatus: own.status, status: worstStatus([{ status: own.status }, { status: kitStatus }]) }
 }
 
 /** All kits in one list: axial before parallel, then without inspection window before with one. */

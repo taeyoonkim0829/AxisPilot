@@ -116,6 +116,16 @@ describe('attachKit', () => {
     expect(drive.driveStatus).toBeDefined()
   })
 
+  it("puts the kit's inertia into the motor's 관성비 check, not the kit's", () => {
+    const bare = evaluateDrive(ev, motor('HG-KR43'), null, settings)
+    const drive = attachKit(ev, bare, kits, settings)
+    const ratio = drive.checks.find((c) => c.label === '관성비')!
+    expect(drive.kit!.inertiaRatio).not.toBeNull()
+    expect(ratio.value).toBeCloseTo(drive.kit!.inertiaRatio!)
+    expect(drive.inertiaRatio).toBeCloseTo(drive.kit!.inertiaRatio!)
+    expect(drive.kit!.checks.some((c) => c.label.startsWith('관성비'))).toBe(false)
+  })
+
   it('offers only the chosen kit type (직렬 / 병렬) and recommends among them', () => {
     const parallel = { ...settings, kitType: 'parallel' as const }
     const drive = attachKit(ev, evaluateDrive(ev, motor('HG-KR43'), null, parallel), kits, parallel)

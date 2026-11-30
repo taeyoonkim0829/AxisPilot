@@ -452,7 +452,7 @@ export const en: Record<string, string> = {
     'Set the drive torque (current) limit to the kit transferable torque or below',
   '최대 토크 (키트 포함)': 'Peak torque (incl. kit)',
   '실효 토크 (키트 포함)': 'RMS torque (incl. kit)',
-  '관성비 (키트 포함)': 'Inertia ratio (incl. kit)',
+  '연결키트 관성 포함': 'Includes the mounting kit inertia',
   'EAMM-A/EAMM-U 데이터시트에 없는 키트입니다. 전달 토크, 최대 회전수, 관성을 제작사 자료로 확인하세요.':
     'This kit is not in the EAMM-A/EAMM-U data sheets. Check its transferable torque, max. speed and inertia with the manufacturer.',
   '키트 데이터는 현행 모델 {source}의 값입니다.': 'The kit data are those of the current model {source}.',

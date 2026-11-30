@@ -242,7 +242,7 @@ function run(c: Case) {
     rpm: drive.maxMotorSpeed,
     peak: value('최대 토크 (키트 포함)'),
     rms: value('실효 토크 (키트 포함)'),
-    inertiaRatio: value('관성비 (키트 포함)'),
+    inertiaRatio: kitEval.inertiaRatio!,
     force: Math.max(...moving.map((s) => Math.abs(s.force))),
     controller: selectController(ev, drive, settings, { controllers, resistors: brakingResistors, cables }),
   }

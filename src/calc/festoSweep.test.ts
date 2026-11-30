@@ -48,7 +48,7 @@ describe('Festo Electric Motion Sizing: every axis family, floor and vertical', 
       within(ev!.cycleTime, c.cycle, 0.005, 'cycle time')
       within(drive.maxMotorSpeed, c.rpm, 0.005, 'motor speed')
       // Festo's 질량 관성 비율 is (JL + JM) / JM
-      within(v('관성비 (키트 포함)') + 1, c.inertiaRatio, 0.1, 'inertia ratio')
+      within(k.inertiaRatio! + 1, c.inertiaRatio, 0.1, 'inertia ratio')
       const ctl = selectController(ev!, drive, settings, { controllers, resistors: brakingResistors, cables })!
       within(ctl.peakCurrent / drive.peakTorque, c.current / c.peak, 0.03, 'current per torque')
       // at or above Festo's torque
