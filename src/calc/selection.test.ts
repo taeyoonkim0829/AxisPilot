@@ -399,7 +399,7 @@ describe('selection on real data', () => {
     expect(checkOf(500, 'vertical').find((c) => c.label === '로드 횡하중 Fq')!.status).toBe('ok')
   })
 
-  it('external force: against every move, or fixed along −X / +X (helping the other way, held at standstill)', () => {
+  it('external force: resisting both moves, the forward or the return move only, none at standstill', () => {
     const axis: Axis = { ...spindle, noLoadTorque: 0 }
     const base = { ...defaultSettings, friction: { spindle: 0, belt: 0 }, externalForce: 300 }
     // force on the drive while cruising forward / back and while dwelling (sign: + pushes forward)
@@ -409,8 +409,8 @@ describe('selection on real data', () => {
       return { fwd: cruise(1), back: cruise(-1), dwell: ev.samples.find((s) => s.dir === 0 && s.dt > 0)!.force }
     }
     expect(forces('opposing')).toMatchObject({ fwd: expect.closeTo(300), back: expect.closeTo(-300), dwell: expect.closeTo(0) })
-    expect(forces('negative')).toMatchObject({ fwd: expect.closeTo(300), back: expect.closeTo(300), dwell: expect.closeTo(300) })
-    expect(forces('positive')).toMatchObject({ fwd: expect.closeTo(-300), back: expect.closeTo(-300), dwell: expect.closeTo(-300) })
+    expect(forces('forward')).toMatchObject({ fwd: expect.closeTo(300), back: expect.closeTo(0), dwell: expect.closeTo(0) })
+    expect(forces('back')).toMatchObject({ fwd: expect.closeTo(0), back: expect.closeTo(-300), dwell: expect.closeTo(0) })
   })
 
   it('press mode: approach, press move and hold carry the press force, the return does not', () => {

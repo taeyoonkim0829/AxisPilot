@@ -36,6 +36,7 @@ export const en: Record<string, string> = {
   '벨트': 'Belt',
   '볼스크류': 'Ball screw',
   '전진': 'Forward',
+  '후진': 'Return',
   '복귀': 'Return',
   '상승': 'Up',
   '하강': 'Down',
@@ -454,12 +455,10 @@ export const en: Record<string, string> = {
   '실효 토크 (키트 포함)': 'RMS torque (incl. kit)',
   '연결키트 관성 포함': 'Includes the mounting kit inertia',
   '가이드 축 설치': 'Guide axis mounting',
-  'Fc 방향': 'Fc direction',
-  '이동 방해': 'Against the motion',
-  '−X 고정': 'Fixed −X',
-  '+X 고정': 'Fixed +X',
-  '이동 방해: 전진과 복귀 모두 이동을 막는 방향으로 계산합니다 (안전 측). −X 고정 / +X 고정: 방향이 일정한 힘(스프링, 케이블 장력 등)으로, +X는 전진 방향입니다. 반대 방향 이동에서는 이동을 돕고, 정지 중에도 모터가 버팁니다. 감속 중 제동 토크와 회생이 커질 수 있습니다.':
-    'Against the motion: opposes both the forward and the return move (on the safe side). Fixed −X / +X: a force of constant direction (spring, cable tension …), +X being the forward move. It helps the move the other way and the motor holds it at standstill; braking torque and regeneration can grow while decelerating.',
+  '반력 방향': 'Reaction direction',
+  '모두': 'Both',
+  '반력이 어느 이동을 막는지 고릅니다. 모두: 전진과 후진 모두 (안전 측), 전진: 전진 이동 중에만, 후진: 후진 이동 중에만. 정지 중에는 걸리지 않습니다.':
+    'Which moves the reaction force resists. Both: the forward and the return move (on the safe side); forward: the forward move only; return: the return move only. None at standstill.',
   '이 계산은 가이드 축과 구동 축이 바닥 평탄도 ±0.05 mm, 축 간 평행도 ±0.05 mm 이내로 설치된 것을 전제로 합니다. 실제 설치 상태는 계산에 반영되지 않으니 설치 후 측정해 확인하고, 설치 방법은 제조사 사용 설명서를 따르세요.':
     "This calculation assumes the guide axes and the driven axis are mounted within ±0.05 mm floor flatness and ±0.05 mm parallelism. The actual mounting is not part of the calculation: measure it after installation, and follow the manufacturer's operating instructions for mounting.",
   '선정 결과는 입력값과 제조사 자료에 근거한 참고용 계산입니다. 최종 선정과 설치는 제조사 자료로 확인하세요.':

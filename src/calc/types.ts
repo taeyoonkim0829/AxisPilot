@@ -123,7 +123,7 @@ export function verticalForward(req: Requirements): VerticalDirection | null {
   return req.press?.enabled && req.press.direction === 'down' ? 'down' : 'up'
 }
 
-export type ExternalForceDirection = 'opposing' | 'negative' | 'positive'
+export type ExternalForceDirection = 'opposing' | 'forward' | 'back'
 
 /** Advanced parameters; defaults follow the Excel calc sheets. */
 export interface Settings {
@@ -136,8 +136,8 @@ export interface Settings {
   friction: Record<DriveKind, number>
   /** N, process force opposing the motion (Excel Fc) */
   externalForce: number
-  /** how Fc acts: against every move (like friction, the default), or fixed along −X / +X (+X = the forward move),
-   *  then helping the move the other way and held at standstill */
+  /** which moves Fc resists: both (like friction, the default), the forward move only or the return only;
+   *  none at standstill */
   externalForceDirection: ExternalForceDirection
   /** mm, where Fc acts, in the slide frame like the COG (y across, z along the slide normal); x gives a travel force no lever */
   externalForcePoint: { y: number; z: number }

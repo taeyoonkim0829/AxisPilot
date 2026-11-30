@@ -502,7 +502,7 @@ export function ParallelSection({
 const supportModes = ['floor', 'ends', 'cantilever'] as const
 const supportLabel: Record<Settings['support'], string> = { floor: '바닥 지지', ends: '양단 지지', cantilever: '외팔보' }
 
-const externalForceDirections = ['opposing', 'negative', 'positive'] as const satisfies ExternalForceDirection[]
+const externalForceDirections = ['opposing', 'forward', 'back'] as const satisfies ExternalForceDirection[]
 const jerkLevels = ['soft', 'medium', 'hard', 'custom'] as const satisfies JerkLevel[]
 
 /** The collapsible 상세 설정 box: jerk, operating hours, process force, support. */
@@ -571,9 +571,9 @@ export function DetailSettings({
       {settings.externalForce > 0 && (
         <div className="field">
           <span className="field-label">
-            {t('Fc 방향')}
-            <HelpTip title={t('Fc 방향')}>
-              {t('이동 방해: 전진과 복귀 모두 이동을 막는 방향으로 계산합니다 (안전 측). −X 고정 / +X 고정: 방향이 일정한 힘(스프링, 케이블 장력 등)으로, +X는 전진 방향입니다. 반대 방향 이동에서는 이동을 돕고, 정지 중에도 모터가 버팁니다. 감속 중 제동 토크와 회생이 커질 수 있습니다.')}
+            {t('반력 방향')}
+            <HelpTip title={t('반력 방향')}>
+              {t('반력이 어느 이동을 막는지 고릅니다. 모두: 전진과 후진 모두 (안전 측), 전진: 전진 이동 중에만, 후진: 후진 이동 중에만. 정지 중에는 걸리지 않습니다.')}
             </HelpTip>
           </span>
           <RadioGroup

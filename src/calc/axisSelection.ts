@@ -738,18 +738,19 @@ export function evaluateAxis(
   // Speed-dependent friction torque on top of the no-load torque (ESBF's Mv; raised where Festo's tool takes more)
   const frictionCurve = support ? support.frictionCurve : axis.frictionCurve
   const speedFriction = (v: number) => (frictionCurve ? curveAt(frictionCurve, Math.abs(v)) : 0)
-  // Fc against every move (like friction), or a force fixed along the travel the drive works against (−X: pushing
-  // forward) or with (+X), at standstill too
-  const opposing = settings.externalForceDirection === 'opposing'
-  const fixedForce = opposing ? 0 : (settings.externalForceDirection === 'negative' ? 1 : -1) * settings.externalForce
+  // Fc resists both moves (like friction), or the forward / the return move only (a process force while it works)
+  const fcResisting = (sgn: number) => {
+    const d = settings.externalForceDirection
+    return d === 'opposing' || (d === 'forward' ? sgn > 0 : sgn < 0) ? settings.externalForce : 0
+  }
   const drive =
     (m: number, J: number, noLoad: number, k: number, axesDriven = 1) =>
     (v: number, a: number, dir: 1 | -1 | 0, load = 0): DriveState => {
       // Weight opposes the forward move when it goes up and helps it when it goes down (top-down pressing).
       const gravity = vertical ? (down ? -1 : 1) * m * G : 0
-      const resistance = mu * m * G + k * (settings.guideResistance + (opposing ? settings.externalForce : 0)) + guideDrag
       const sgn = v !== 0 ? Math.sign(v) : dir
-      const external = gravity + sgn * resistance + k * (load + fixedForce)
+      const resistance = mu * m * G + k * (settings.guideResistance + fcResisting(sgn)) + guideDrag
+      const external = gravity + sgn * resistance + k * load
       // At standstill the no-load torque is still taken, with the weight (Festo's tool counts it in the RMS torque)
       const friction = noLoad + axesDriven * speedFriction(v)
       const torque = J * 1e-4 * a * toRad + (external * feed) / (2000 * Math.PI) + (sgn || (gravity < 0 ? -1 : 1)) * friction
