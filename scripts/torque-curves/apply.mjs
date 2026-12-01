@@ -1,6 +1,6 @@
 // Writes the max. torque curves read from the makers' charts (scripts/torque-curves/<maker>.py → JSON of
-// { model: { chart: { points: [[rpm / max. speed, torque / peak torque], …] } } }) into the motor files as
-// `torqueCurve` [[rpm, Nm], …], scaled by each item's maxSpeed and peakTorque: inserted after its "maxSpeed" line
+// { model: { chart: { points: [[rpm / max. speed, torque / peak torque], …] } } }; `absolute`: the rpm as read) into
+// the motor files as `torqueCurve` [[rpm, Nm], …], scaled by each item's maxSpeed and peakTorque: inserted after its "maxSpeed" line
 // (the files are hand-formatted, so they are edited as text), replacing an earlier curve.
 // node scripts/torque-curves/apply.mjs <charts.json> <chart priority, '|' separated; * = any other chart, !name = never> <motor JSON files…>
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -31,7 +31,15 @@ for (const file of files) {
     if (!max || !item) continue
     const chart = Object.entries(res[item.model] ?? {}).filter(([k]) => rank(k) < Infinity).sort(([a], [b]) => rank(a) - rank(b))[0]
     if (!chart || item.peak == null) { missing.push(item.model); continue }
-    const pts = chart[1].points.map(([u, t]) => `[${Math.round(u * Number(max[2]))}, ${round(t * item.peak)}]`)
+    const maxSpeed = Number(max[2])
+    let curve = chart[1].points.map(([u, t]) => [chart[1].absolute ? u : u * maxSpeed, t * item.peak])
+    // a chart read a little past the item's max. speed ends there, at the torque the curve has at it
+    const over = curve.findIndex(([n]) => n > maxSpeed)
+    if (over > 0) {
+      const [[n0, t0], [n1, t1]] = [curve[over - 1], curve[over]]
+      curve = [...curve.slice(0, over), ...(n0 < maxSpeed ? [[maxSpeed, t0 + ((maxSpeed - n0) / (n1 - n0)) * (t1 - t0)]] : [])]
+    }
+    const pts = curve.map(([n, t]) => `[${Math.round(n)}, ${round(t)}]`)
     out.push(`${max[1]}"torqueCurve": [`, ...pts.map((p, j) => `${max[1]}  ${p}${j < pts.length - 1 ? ',' : ''}`), `${max[1]}],`)
     written++
   }
