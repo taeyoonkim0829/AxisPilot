@@ -121,10 +121,13 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             {t('ELGD 취부')}
             <HelpTip title={t('ELGD 취부')}>
               <img className="help-image" src={mountingImage} alt="" />
-              <p>{t('표준: 프로파일 슬롯에 클램핑 조(프로파일 마운팅 EAHF)로 고정합니다.')}</p>
-              <p>{t('직접 체결 M: 프로파일 아랫면의 나사와 센터링 구멍으로 바로 고정합니다. 프로파일 마운팅이 필요 없어 공간을 줄이지만, 최대 스트로크가 1000–1400 mm로 줄어듭니다.')}</p>
-              <p>{t('전면 사용 M7: 모터 반대쪽 프로파일 아랫면의 나사와 앵글 키트 EAHM-E24-AK로 축 앞쪽에 부착물을 답니다. ELGD-BS 60, 80과 ELGD-BS-WD 100만 해당합니다.')}</p>
-              <p>{t('ELGT, EGC에는 취부 방식 옵션이 없습니다. 3D 도면은 M이면 M 사양 모델(아랫면 나사 · 센터링 구멍)로, M7이면 표준 프로파일 모델로 그려집니다.')}</p>
+              <ul className="help-list">
+                <li>{t('표준: 프로파일 슬롯 + 클램핑 조 (프로파일 마운팅 EAHF)')}</li>
+                <li>{t('M: 프로파일 아랫면 나사 · 센터링 구멍에 직접 체결, 최대 스트로크 1000–1400 mm')}</li>
+                <li>{t('M7: 모터 반대쪽 아랫면 + 앵글 키트 EAHM-E24-AK로 축 앞쪽에 부착 (ELGD-BS 60, 80, ELGD-BS-WD 100)')}</li>
+                <li>{t('ELGT, EGC: 취부 옵션 없음')}</li>
+                <li>{t('3D 도면: M은 M 사양 모델, M7은 표준 프로파일 모델')}</li>
+              </ul>
             </HelpTip>
           </span>
           <RadioGroup

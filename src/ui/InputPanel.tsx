@@ -529,7 +529,11 @@ export function DetailSettings({
         <span className="field-label">
           {t('가속 동작 (저크)')}
           <HelpTip title={t('가속 동작 (저크)')}>
-            {t('가속도에 도달하는 데 걸리는 시간으로 저크를 정합니다 (Festo Electric Motion Sizing과 같음): 소프트 100 ms, 중간 50 ms, 하드 10 ms. 직접 입력의 0은 사다리꼴 프로파일입니다.')}
+            <ul className="help-list">
+              <li>{t('저크: 가속도 도달 시간 기준 (Festo Electric Motion Sizing과 동일)')}</li>
+              <li>{t('소프트 100 ms · 중간 50 ms · 하드 10 ms')}</li>
+              <li>{t('직접 입력 0: 사다리꼴 프로파일')}</li>
+            </ul>
           </HelpTip>
         </span>
         <RadioGroup className="" options={jerkLevels} value={level} onChange={(v) => setS('jerkLevel', v)} label={(v) => t(jerkLevelLabel[v])} />
@@ -562,7 +566,11 @@ export function DetailSettings({
               help={
                 <>
                   <img className="help-image" src={forcePointImage} alt="" />
-                  {t('외부 반력이 걸리는 점, 부하 무게 중심과 같은 슬라이드 기준 좌표입니다. 이동 방향의 힘이라 x는 모멘트에 영향이 없고, y·z 오프셋이 가이드 모멘트 Mz·My를 만듭니다.')}
+                  <ul className="help-list">
+                    <li>{t('외부 반력 작용점 (부하 무게 중심과 같은 슬라이드 기준 좌표)')}</li>
+                    <li>{t('x: 모멘트 영향 없음 (이동 방향 힘)')}</li>
+                    <li>{t('y → 가이드 모멘트 Mz, z → My')}</li>
+                  </ul>
                 </>
               }
             />
@@ -573,7 +581,12 @@ export function DetailSettings({
           <span className="field-label">
             {t('반력 방향')}
             <HelpTip title={t('반력 방향')}>
-              {t('반력이 어느 이동을 막는지 고릅니다. 모두: 전진과 후진 모두 (안전 측), 전진: 전진 이동 중에만, 후진: 후진 이동 중에만. 정지 중에도 반력이 걸려 모터가 버팁니다 (모두: 무게와 같은 쪽).')}
+              <ul className="help-list">
+                <li>{t('모두: 전진 · 후진 모두 (안전 측)')}</li>
+                <li>{t('전진: 전진 이동 중에만')}</li>
+                <li>{t('후진: 후진 이동 중에만')}</li>
+                <li>{t('정지 중: 모터가 반력을 버팀 (모두: 무게와 같은 방향)')}</li>
+              </ul>
             </HelpTip>
           </span>
           <RadioGroup
@@ -606,9 +619,11 @@ export function DetailSettings({
               help={
                 <>
                   <img className="help-image" src={cantileverImage} alt="" />
-                  {t('한 점에서 지지한 축의 지지점에서 자유단까지 길이. 이동 질량이 자유단에 있을 때의 처짐을 봅니다.')}
-                  <br />
-                  {t('0 = 축 전체 길이')}
+                  <ul className="help-list">
+                    <li>{t('한 점 지지: 지지점 ~ 자유단 길이')}</li>
+                    <li>{t('처짐: 이동 질량이 자유단에 있을 때')}</li>
+                    <li>{t('0 = 축 전체 길이')}</li>
+                  </ul>
                 </>
               }
             />

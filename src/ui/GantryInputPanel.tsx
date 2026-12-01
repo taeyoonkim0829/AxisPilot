@@ -29,8 +29,8 @@ const configImage: Record<GantryConfig, string> = { xyz: xyzImage, yz: yzImage, 
 const yMountingImage = { floor: floorImage, wall: xyzImage }
 const xyMountingImage = { floor: xyFloorImage, wall: xyImage }
 const xyMountingHint = {
-  floor: '슬라이드 면이 위쪽. Y축을 X 슬라이드 위에 눕혀 플레이트로 결합하고, 부하는 슬라이드 위에 놓이므로 무게 중심 Z를 음수로 입력합니다 (기본 −50).',
-  wall: '슬라이드 면이 X 방향 (측면 설치). Y축을 앵글로 X 슬라이드에 세워 결합하고, 부하는 슬라이드 앞쪽에 놓입니다 (무게 중심 Z 기본 50, 아래쪽이 +).',
+  floor: '슬라이드 면 위쪽 · X 슬라이드 위에 눕혀 플레이트로 결합 · 무게 중심 Z 음수 (기본 −50)',
+  wall: '슬라이드 면 X 방향 (측면 설치) · 앵글로 X 슬라이드에 세워 결합 · 무게 중심 Z 기본 50 (+ = 아래쪽)',
 }
 const yMountingHint = { floor: '슬라이드 면이 위쪽', wall: '슬라이드 면이 X 방향 (측면 설치)' }
 const zModeImage: Record<ZMode, string> = { slide: zSlideImage, profile: zProfileImage }
@@ -134,13 +134,10 @@ export function GantryInputPanel({ gantry, onGantry, settings, onSettings, baseS
             {t('부하 무게 중심')} <span className="heading-unit">(mm)</span>
             <HelpTip title={t('부하 무게 중심')}>
               <img className="help-image" src={gantry.config !== 'xy' ? cogImage : gantry.yMounting === 'floor' ? cogXyFloorImage : cogXyWallImage} alt="" />
-              {t('{ref}, 장비 좌표 X / Y / Z (+Z = 아래쪽)', { ref: toolRef })}
-              {gantry.config === 'xy' && gantry.yMounting === 'floor' && (
-                <>
-                  <br />
-                  {t('슬라이드가 위를 향하므로 슬라이드 위의 부하는 Z를 음수로 입력합니다.')}
-                </>
-              )}
+              <ul className="help-list">
+                <li>{t('{ref}, 장비 좌표 X / Y / Z (+Z = 아래쪽)', { ref: toolRef })}</li>
+                {gantry.config === 'xy' && gantry.yMounting === 'floor' && <li>{t('슬라이드가 위를 향함: 슬라이드 위 부하는 Z 음수')}</li>}
+              </ul>
               <VecFields value={gantry.cog} onChange={(v) => set('cog', v)} />
             </HelpTip>
           </h2>
@@ -255,7 +252,10 @@ export function GantryInputPanel({ gantry, onGantry, settings, onSettings, baseS
           {t('장착 위치')}
           <HelpTip title={t('장착 위치')}>
             <img className="help-image" src={worstImage} alt="" />
-            {t('하위 축의 이동부는 하중이 가장 불리한 끝 위치(Z 하강 끝, Y 모터 쪽 끝)에 있다고 봅니다.')}
+            <ul className="help-list">
+              <li>{t('하위 축 이동부: 하중이 가장 불리한 끝 위치로 계산')}</li>
+              <li>{t('Z: 하강 끝 · Y: 모터 쪽 끝')}</li>
+            </ul>
           </HelpTip>
         </summary>
         {chain.includes('z') && (
@@ -264,18 +264,22 @@ export function GantryInputPanel({ gantry, onGantry, settings, onSettings, baseS
               {t('Z축 장착 위치')} <span className="heading-unit">(mm)</span>
               <HelpTip title={t('Z축 장착 위치')}>
                 <img className="help-image" src={mountZImage} alt="" />
-                {t(
-                  base === 'y' && twinBase
-                    ? gantry.zMode === 'profile'
-                      ? 'Y축 구성 중심에서 고정된 Z 슬라이드 중심까지'
-                      : 'Y축 구성 중심에서 Z축 본체 중심까지'
-                    : gantry.zMode === 'profile'
-                      ? 'Y 슬라이드 중심에서 고정된 Z 슬라이드 중심까지'
-                      : 'Y 슬라이드 중심에서 Z축 본체 중심까지',
-                )}
-                {gantry.zMode !== 'profile' && gantry.yMounting === 'wall'
-                  ? ` ${t('어댑터 플레이트(EHAM-MA)를 쓰면 Z축은 모터 쪽 끝이 핀 구멍에 맞춰 플레이트에 고정되고, Z 값은 쓰지 않습니다.')}`
-                  : ''}
+                <ul className="help-list">
+                  <li>
+                    {t(
+                      base === 'y' && twinBase
+                        ? gantry.zMode === 'profile'
+                          ? 'Y축 구성 중심에서 고정된 Z 슬라이드 중심까지'
+                          : 'Y축 구성 중심에서 Z축 본체 중심까지'
+                        : gantry.zMode === 'profile'
+                          ? 'Y 슬라이드 중심에서 고정된 Z 슬라이드 중심까지'
+                          : 'Y 슬라이드 중심에서 Z축 본체 중심까지',
+                    )}
+                  </li>
+                  {gantry.zMode !== 'profile' && gantry.yMounting === 'wall' && (
+                    <li>{t('어댑터 플레이트 (EHAM-MA): Z축 모터 쪽 끝을 핀 구멍에 고정, Z 값 미사용')}</li>
+                  )}
+                </ul>
               </HelpTip>
             </h3>
             <VecFields value={gantry.offsets.yz} onChange={(v) => set('offsets', { ...gantry.offsets, yz: v })} />
@@ -287,14 +291,18 @@ export function GantryInputPanel({ gantry, onGantry, settings, onSettings, baseS
               {t('Y축 장착 위치')} <span className="heading-unit">(mm)</span>
               <HelpTip title={t('Y축 장착 위치')}>
                 <img className="help-image" src={mountYImage} alt="" />
-                {t('X축 구성 중심에서 Y축 본체 중심까지')}
-                {gantry.yMounting === 'wall' && gantry.xMounting === 'floor'
-                  ? ` ${t(
-                      gantry.parallel.x.mode === 'twinMotor' || gantry.parallel.x.mode === 'twinShaft'
-                        ? '앵글 키트(EHAM-AK)를 쓰면 Y축은 첫 번째 X축의 키트가 잡는 위치(조립 설명서)에 놓이고, Y 값은 쓰지 않습니다.'
-                        : '앵글 키트(EHAM-AK)를 쓰면 Y축은 키트가 잡는 위치(조립 설명서)에 놓이고, Y 값은 놓이는 쪽(+/−)만 정합니다.',
-                    )}`
-                  : ''}
+                <ul className="help-list">
+                  <li>{t('X축 구성 중심에서 Y축 본체 중심까지')}</li>
+                  {gantry.yMounting === 'wall' && gantry.xMounting === 'floor' && (
+                    <li>
+                      {t(
+                        gantry.parallel.x.mode === 'twinMotor' || gantry.parallel.x.mode === 'twinShaft'
+                          ? '앵글 키트 (EHAM-AK): 첫 번째 X축 키트가 잡는 위치 (조립 설명서), Y 값 미사용'
+                          : '앵글 키트 (EHAM-AK): 키트가 잡는 위치 (조립 설명서), Y 값은 방향 (+/−)만 사용',
+                      )}
+                    </li>
+                  )}
+                </ul>
               </HelpTip>
             </h3>
             <VecFields value={gantry.offsets.xy} onChange={(v) => set('offsets', { ...gantry.offsets, xy: v })} />

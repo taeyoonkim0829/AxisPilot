@@ -26,7 +26,10 @@ export function GearboxChoice({ options, selected, onSelect }: Props) {
           <span className="step-no">3</span> {t('감속기 선정')}
           <HelpTip title={t('감속기 선정')}>
             <img className="help-image" src={gearboxImage} alt="" />
-            {t('추천 감속기(통과하는 가장 낮은 감속비)가 적용되어 있습니다. 다른 감속기를 누르면 바꿀 수 있습니다.')}
+            <ul className="help-list">
+              <li>{t('기본: 추천 감속기 (통과하는 가장 낮은 감속비)')}</li>
+              <li>{t('다른 감속기 클릭: 변경')}</li>
+            </ul>
           </HelpTip>
         </h2>
         <label className="toggle small">

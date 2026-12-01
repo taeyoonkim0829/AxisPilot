@@ -81,16 +81,17 @@ export const en: Record<string, string> = {
   '외부 반력 Fc': 'Process force Fc',
   'Fc 작용점 {axis}': 'Fc point {axis}',
   'Fc 작용점 y / z': 'Fc point y / z',
-  '외부 반력이 걸리는 점, 부하 무게 중심과 같은 슬라이드 기준 좌표입니다. 이동 방향의 힘이라 x는 모멘트에 영향이 없고, y·z 오프셋이 가이드 모멘트 Mz·My를 만듭니다.':
-    'Where the process force acts, in the same slide coordinates as the payload COG. Acting along the travel, its x has no lever; its y and z offsets give the guide moments Mz and My.',
+  '외부 반력 작용점 (부하 무게 중심과 같은 슬라이드 기준 좌표)': 'Where the process force acts (slide coordinates, as the payload COG)',
+  'x: 모멘트 영향 없음 (이동 방향 힘)': 'x: no lever (force along the travel)',
+  'y → 가이드 모멘트 Mz, z → My': 'y → guide moment Mz, z → My',
   '지지 간격': 'Support spacing',
   '0 = 양 끝만 지지': '0 = ends only',
   '지지 방식': 'Support',
   '양단 지지': 'Both ends',
   '외팔보': 'Cantilever',
   '돌출 길이': 'Overhang',
-  '한 점에서 지지한 축의 지지점에서 자유단까지 길이. 이동 질량이 자유단에 있을 때의 처짐을 봅니다.':
-    'Length from the single support to the free end of the axis. The deflection is taken with the moving mass at the free end.',
+  '한 점 지지: 지지점 ~ 자유단 길이': 'Held at one point: support to free end',
+  '처짐: 이동 질량이 자유단에 있을 때': 'Deflection: moving mass at the free end',
   '0 = 축 전체 길이': '0 = the whole axis length',
   '외팔보 돌출 길이': 'Cantilever overhang',
   '축 전체 길이': 'Whole axis length',
@@ -161,17 +162,18 @@ export const en: Record<string, string> = {
   '홈으로': 'Home',
   '다크 모드': 'Dark mode',
   '라이트 모드': 'Light mode',
-  '슬라이드가 위를 향하므로 슬라이드 위의 부하는 Z를 음수로 입력합니다.': 'The slide faces up, so a load above it takes a negative Z.',
+  '슬라이드가 위를 향함: 슬라이드 위 부하는 Z 음수': 'Slide facing up: a load above it takes a negative Z',
   'ELGD 취부': 'ELGD mounting',
   '표준': 'Standard',
   '직접 체결 M': 'Direct mounting M',
   '전면 사용 M7': 'Front end use M7',
   '취부 방식': 'Type of mounting',
   '취부 방식 {code}의 최대 스트로크': 'Max. stroke of mounting type {code}',
-  '표준: 프로파일 슬롯에 클램핑 조(프로파일 마운팅 EAHF)로 고정합니다.': 'Standard: fastened in the profile slots with clamping jaws (profile mounting EAHF).',
-  '직접 체결 M: 프로파일 아랫면의 나사와 센터링 구멍으로 바로 고정합니다. 프로파일 마운팅이 필요 없어 공간을 줄이지만, 최대 스트로크가 1000–1400 mm로 줄어듭니다.': 'Direct mounting M: fastened directly through the threads and centring holes in the underside of the profile. It saves space, needing no profile mountings, but the max. stroke falls to 1000–1400 mm.',
-  '전면 사용 M7: 모터 반대쪽 프로파일 아랫면의 나사와 앵글 키트 EAHM-E24-AK로 축 앞쪽에 부착물을 답니다. ELGD-BS 60, 80과 ELGD-BS-WD 100만 해당합니다.': 'Front end use M7: attachments go on the front of the axis, through the threads in the underside of the profile on the side away from the motor and the angle kit EAHM-E24-AK. ELGD-BS 60, 80 and ELGD-BS-WD 100 only.',
-  'ELGT, EGC에는 취부 방식 옵션이 없습니다. 3D 도면은 M이면 M 사양 모델(아랫면 나사 · 센터링 구멍)로, M7이면 표준 프로파일 모델로 그려집니다.': 'ELGT and EGC have no mounting type option. The 3D drawing uses the M model (threads and centring holes in the underside) with M, the standard profile model with M7.',
+  '표준: 프로파일 슬롯 + 클램핑 조 (프로파일 마운팅 EAHF)': 'Standard: profile slots + clamping jaws (profile mounting EAHF)',
+  'M: 프로파일 아랫면 나사 · 센터링 구멍에 직접 체결, 최대 스트로크 1000–1400 mm': 'M: fastened directly to the threads and centring holes in the profile underside, max. stroke 1000–1400 mm',
+  'M7: 모터 반대쪽 아랫면 + 앵글 키트 EAHM-E24-AK로 축 앞쪽에 부착 (ELGD-BS 60, 80, ELGD-BS-WD 100)': 'M7: attachments on the axis front, underside away from the motor + angle kit EAHM-E24-AK (ELGD-BS 60, 80, ELGD-BS-WD 100)',
+  'ELGT, EGC: 취부 옵션 없음': 'ELGT, EGC: no mounting option',
+  '3D 도면: M은 M 사양 모델, M7은 표준 프로파일 모델': '3D drawing: M model with M, standard profile model with M7',
   '추가 슬라이드': 'Additional slide',
   '좌측': 'Left',
   '우측': 'Right',
@@ -358,8 +360,8 @@ export const en: Record<string, string> = {
     'No motor meets the conditions. Only motors with gearbox data are checked. Try another axis or No gearbox.',
   '조건을 만족하는 모터가 없습니다. 감속기 사용을 선택하거나 다른 축을 선택해 보세요.':
     'No motor meets the conditions. Try With gearbox or another axis.',
-  '추천 감속기(통과하는 가장 낮은 감속비)가 적용되어 있습니다. 다른 감속기를 누르면 바꿀 수 있습니다.':
-    'The recommended gearbox (the lowest passing ratio) is applied. Click another gearbox to change it.',
+  '기본: 추천 감속기 (통과하는 가장 낮은 감속비)': 'Default: the recommended gearbox (lowest passing ratio)',
+  '다른 감속기 클릭: 변경': 'Click another gearbox: change',
   '도면': 'Drawing',
   '감속기 선정': 'Gearbox selection',
   '감속비': 'Ratio',
@@ -464,8 +466,10 @@ export const en: Record<string, string> = {
   '데이터 없음': 'No data',
   '반력 방향': 'Reaction direction',
   '모두': 'Both',
-  '반력이 어느 이동을 막는지 고릅니다. 모두: 전진과 후진 모두 (안전 측), 전진: 전진 이동 중에만, 후진: 후진 이동 중에만. 정지 중에도 반력이 걸려 모터가 버팁니다 (모두: 무게와 같은 쪽).':
-    'Which moves the reaction force resists. Both: the forward and the return move (on the safe side); forward: the forward move only; return: the return move only. It acts at standstill too, held by the motor (both: the same way as the weight).',
+  '모두: 전진 · 후진 모두 (안전 측)': 'Both: forward and return (safe side)',
+  '전진: 전진 이동 중에만': 'Forward: forward move only',
+  '후진: 후진 이동 중에만': 'Return: return move only',
+  '정지 중: 모터가 반력을 버팀 (모두: 무게와 같은 방향)': 'At standstill: held by the motor (both: same way as the weight)',
   '이 계산은 가이드 축과 구동 축이 바닥 평탄도 ±0.05 mm, 축 간 평행도 ±0.05 mm 이내로 설치된 것을 전제로 합니다. 실제 설치 상태는 계산에 반영되지 않으니 설치 후 측정해 확인하고, 설치 방법은 제조사 사용 설명서를 따르십시오.':
     "This calculation assumes the guide axes and the driven axis are mounted within ±0.05 mm floor flatness and ±0.05 mm parallelism. The actual mounting is not part of the calculation: measure it after installation, and follow the manufacturer's operating instructions for mounting.",
   '이 계산은 LM 가이드와 구동 축이 바닥 평탄도 ±0.05 mm, 축 간 평행도 ±0.05 mm 이내로 설치된 것을 전제로 합니다. 실제 설치 상태는 계산에 반영되지 않으니 설치 후 측정해 확인하고, 설치 방법은 제조사 사용 설명서를 따르십시오.':
@@ -598,12 +602,12 @@ export const en: Record<string, string> = {
   '주문 제작 앵글 브래킷입니다(MR은 ML의 대칭).': 'Made-to-order angle bracket (MR is the mirror image of ML).',
   '두 번째 {base}축 키트에서도 {axis}축 프로파일을 프로파일 마운팅(EAHF)으로 클램프하므로, {base}축 간격은 {axis}축이 그 마운팅을 모두 덮는 범위에서 자유롭게 정할 수 있습니다.':
     'The second {base} axis kit also clamps the {axis} profile with profile mountings (EAHF), so the {base} axis spacing can be chosen freely as long as the {axis} axis covers all of them.',
-  '앵글 키트(EHAM-AK)를 쓰면 Y축은 첫 번째 X축의 키트가 잡는 위치(조립 설명서)에 놓이고, Y 값은 쓰지 않습니다.':
-    "With an angle kit (EHAM-AK) the Y axis sits where the first X axis's kit holds it (assembly instructions); the Y value is not used.",
-  '앵글 키트(EHAM-AK)를 쓰면 Y축은 키트가 잡는 위치(조립 설명서)에 놓이고, Y 값은 놓이는 쪽(+/−)만 정합니다.':
-    'With an angle kit (EHAM-AK) the Y axis sits where the kit holds it (assembly instructions); the Y value only picks the side (+/−).',
-  '어댑터 플레이트(EHAM-MA)를 쓰면 Z축은 모터 쪽 끝이 핀 구멍에 맞춰 플레이트에 고정되고, Z 값은 쓰지 않습니다.':
-    'With an adapter plate (EHAM-MA) the Z axis is fixed to the plate at its motor end by the pin holes; the Z value is not used.',
+  '앵글 키트 (EHAM-AK): 첫 번째 X축 키트가 잡는 위치 (조립 설명서), Y 값 미사용':
+    "Angle kit (EHAM-AK): where the first X axis's kit holds it (assembly instructions), Y value not used",
+  '앵글 키트 (EHAM-AK): 키트가 잡는 위치 (조립 설명서), Y 값은 방향 (+/−)만 사용':
+    'Angle kit (EHAM-AK): where the kit holds it (assembly instructions), Y value picks the side (+/−) only',
+  '어댑터 플레이트 (EHAM-MA): Z축 모터 쪽 끝을 핀 구멍에 고정, Z 값 미사용':
+    'Adapter plate (EHAM-MA): Z axis fixed at its motor end by the pin holes, Z value not used',
   '조합 키트에 맞춰 {used} mm로 자동 조정해 계산합니다(키트끼리 간섭 없이 {axis}축이 두 키트에 맞는 간격, 입력 {entered} mm).':
     'Calculated with the spacing set to {used} mm to fit the gantry kits (kits clear of each other, the {axis} axis fitting both; entered {entered} mm).',
   '두 {base}축의 조합 키트가 서로 겹칩니다(간섭). {base}축 간격은 {clear} mm 이상이어야 하는데 그 간격에서는 {axis}축이 두 번째 키트에 맞게 닿지 않습니다. 더 긴 {axis}축 스트로크가 필요합니다.':
@@ -858,8 +862,8 @@ export const en: Record<string, string> = {
   'X축(바닥) 위에 Y축, Y축 슬라이드에 수직 Z축': 'Y axis on the X axis (floor), vertical Z axis on the Y slide',
   'Y축 슬라이드에 수직 Z축 (라인 겐트리)': 'Vertical Z axis on the Y slide (linear gantry)',
   'X축(바닥) 위에 Y축 (평면 겐트리), 부하는 Y축 슬라이드에. Y축은 벽면 또는 바닥에 설치': 'Y axis on the X axis (floor) (planar gantry), payload on the Y slide. The Y axis mounts on the wall or the floor',
-  '슬라이드 면이 위쪽. Y축을 X 슬라이드 위에 눕혀 플레이트로 결합하고, 부하는 슬라이드 위에 놓이므로 무게 중심 Z를 음수로 입력합니다 (기본 −50).': 'Slide surface facing up. The Y axis lies on the X slides, joined by plates; the payload sits on top of the slide, so its centre of gravity Z is negative (default −50).',
-  '슬라이드 면이 X 방향 (측면 설치). Y축을 앵글로 X 슬라이드에 세워 결합하고, 부하는 슬라이드 앞쪽에 놓입니다 (무게 중심 Z 기본 50, 아래쪽이 +).': 'Slide surface facing X (side mounting). The Y axis stands on the X slides, joined by angle kits; the payload sits in front of the slide (centre of gravity Z default 50, + = down).',
+  '슬라이드 면 위쪽 · X 슬라이드 위에 눕혀 플레이트로 결합 · 무게 중심 Z 음수 (기본 −50)': 'Slide surface up · lying on the X slides, joined by plates · COG Z negative (default −50)',
+  '슬라이드 면 X 방향 (측면 설치) · 앵글로 X 슬라이드에 세워 결합 · 무게 중심 Z 기본 50 (+ = 아래쪽)': 'Slide surface facing X (side mounting) · standing on the X slides, joined by angle kits · COG Z default 50 (+ = down)',
   '부하': 'Payload',
   'Y축 슬라이드 중심 기준': 'From the Y slide centre',
   'Z축 슬라이드 중심 기준': 'From the Z slide centre',
@@ -873,8 +877,9 @@ export const en: Record<string, string> = {
   '하드': 'Hard',
   '직접 입력': 'Custom',
   '가속 동작 (저크)': 'Acceleration behaviour (jerk)',
-  '가속도에 도달하는 데 걸리는 시간으로 저크를 정합니다 (Festo Electric Motion Sizing과 같음): 소프트 100 ms, 중간 50 ms, 하드 10 ms. 직접 입력의 0은 사다리꼴 프로파일입니다.':
-    'The jerk follows from the time to reach the acceleration (as in Festo Electric Motion Sizing): soft 100 ms, medium 50 ms, hard 10 ms. A custom jerk of 0 gives a trapezoidal profile.',
+  '저크: 가속도 도달 시간 기준 (Festo Electric Motion Sizing과 동일)': 'Jerk: from the time to reach the acceleration (as in Festo Electric Motion Sizing)',
+  '소프트 100 ms · 중간 50 ms · 하드 10 ms': 'Soft 100 ms · medium 50 ms · hard 10 ms',
+  '직접 입력 0: 사다리꼴 프로파일': 'Custom 0: trapezoidal profile',
   '{axis}축 구동부': '{axis} drive',
   '{axis}축 하중 조건': '{axis} axis load',
   '전진 후 · 복귀 후 각각': 'After each move: forward and return',
@@ -898,8 +903,8 @@ export const en: Record<string, string> = {
   'Y축 구성 중심에서 Z축 본체 중심까지': 'From the centre of the Y arrangement to the Z axis body centre',
   'Y축 구성 중심에서 고정된 Z 슬라이드 중심까지': 'From the centre of the Y arrangement to the clamped Z slide centre',
   'X축 구성 중심에서 Y축 본체 중심까지': 'From the centre of the X arrangement to the Y axis body centre',
-  '하위 축의 이동부는 하중이 가장 불리한 끝 위치(Z 하강 끝, Y 모터 쪽 끝)에 있다고 봅니다.':
-    'The moving parts of the carried axes are taken at their worst end position (Z fully down, Y at the motor end).',
+  '하위 축 이동부: 하중이 가장 불리한 끝 위치로 계산': 'Moving parts of the carried axes: taken at their worst end',
+  'Z: 하강 끝 · Y: 모터 쪽 끝': 'Z: fully down · Y: motor end',
   '조합축 {config} 개요': '{config} gantry overview',
   '선정 순서': 'Selection order',
   '축별 선정 결과': 'Selection by axis',

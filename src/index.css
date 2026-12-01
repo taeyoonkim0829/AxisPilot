@@ -769,6 +769,14 @@ h3 {
   overflow: auto;
 }
 
+/* helps are short items, not prose */
+.help-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: 18px;
+}
+
 .help-pop .help-image {
   max-height: 160px;
   margin-bottom: 2px;
