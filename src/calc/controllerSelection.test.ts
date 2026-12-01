@@ -84,6 +84,13 @@ describe('selectController', () => {
     expect(run('ELGD-BS-KF-60-…10P', 'EMMT-AS-60-M-HS').selection.resistor.required).toBe(false)
   })
 
+  it('shows the motor step regeneration in the drive package (ESBF-BS-100 + HG-JR903B, 260 kg vertical)', () => {
+    const motor = motors.find((m) => /^HG-JR903B/.test(m.model))!
+    const { drive, selection } = run('ESBF-BS-100-…-40P', motor.id, { stroke: 250, velocity: 0.8, acceleration: 4, payload: 260, mounting: 'vertical', cog: { x: 0, y: 0, z: 100 } }, { dwellTime: 0 })
+    expect(drive.regenPower).toBeGreaterThan(0)
+    expect(selection.resistor.averagePower).toBeCloseTo(drive.regenPower!, 6)
+  })
+
   it('folds the drive package verdict into the motor and skips other makers', () => {
     const { ev, drive, settings } = run('ELGD-BS-KF-60-…10P', 'EMMT-AS-60-M-HS')
     expect(attachController(ev, drive, settings, data).controller!.controller).not.toBeNull()

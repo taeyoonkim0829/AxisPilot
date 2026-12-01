@@ -29,6 +29,33 @@ export interface DriveEvaluation {
 
 type ShaftState = Pick<AxisSample, 'omega' | 'alpha' | 'torque' | 'dir'>
 
+/**
+ * Regeneration over the cycle, the Excel's ηm·Em − Ec per braking: each stretch of negative shaft power, through the
+ * motor's reverse efficiency (1 when unknown), less what the DC link capacitor takes. energy [J] summed, the largest
+ * single braking [J], peak power [W]. The motor step and the drive package both use it, so they show the same power.
+ */
+export function regeneration(axisEval: AxisEvaluation, motorTorque: (s: AxisSample) => number, ratio: number, motor: Motor) {
+  const reverse = motor.reverseEfficiency ?? 1
+  const capacitor = motor.capacitorEnergy ?? 0
+  const brakings: number[] = []
+  let event = 0
+  let peak = 0
+  for (const s of axisEval.samples) {
+    const power = motorTorque(s) * s.omega * ratio
+    if (power < 0) {
+      event -= power * s.dt
+      peak = Math.max(peak, -power)
+    } else if (s.dt > 0 && event > 0) {
+      // zero-weight boundary points do not end a braking
+      brakings.push(event)
+      event = 0
+    }
+  }
+  if (event > 0) brakings.push(event)
+  const net = brakings.map((e) => Math.max(0, reverse * e - capacitor))
+  return { energy: net.reduce((a, b) => a + b, 0), eventEnergy: Math.max(0, ...net), peak: peak * reverse }
+}
+
 /** Motor shaft torque [Nm] for a drive-shaft state: gearbox ratio, efficiency and motor-side inertia applied. */
 export function motorTorqueFn(axisEval: AxisEvaluation, motor: Motor, gearbox: Gearbox | null, settings: Settings) {
   const ratio = gearbox?.ratio ?? 1
@@ -77,7 +104,6 @@ export function evaluateDrive(
   let pressPeak = 0
   let pressOverTime = 0
   let pressing = false
-  const negativeEnergy = [0, 0]
   // Steppers: the torque available falls with speed (data sheet curve at 48 V)
   const curve = motor.torqueCurve
   let curveRatio = 0
@@ -104,8 +130,6 @@ export function evaluateDrive(
     }
     peakOutput = Math.max(peakOutput, Math.abs(s.torque))
     sumSquares += torque * torque * s.dt
-    const power = torque * s.omega * ratio
-    if (s.move >= 0 && power < 0) negativeEnergy[s.move] -= power * s.dt
   }
   const rms = Math.sqrt(sumSquares / axisEval.cycleTime)
   const maxMotorSpeed = ((axisEval.peakVelocity * 60000) / axisEval.feed) * ratio
@@ -140,9 +164,7 @@ export function evaluateDrive(
 
   let regenPower: number | null = null
   if (motor.reverseEfficiency != null) {
-    const reverse = motor.reverseEfficiency
-    const capacitor = motor.capacitorEnergy ?? 0
-    regenPower = negativeEnergy.reduce((sum, e) => sum + Math.max(0, reverse * e - capacitor), 0) / axisEval.cycleTime
+    regenPower = regeneration(axisEval, motorTorque, ratio, motor).energy / axisEval.cycleTime
     if (regenPower > 0) {
       const allowed = motor.regenPower ?? 0
       checks.push({

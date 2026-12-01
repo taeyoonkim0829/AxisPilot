@@ -2,7 +2,7 @@
 // servo drive, cables and braking resistor.
 import type { BrakingResistor, Cable, Controller } from '../data/types'
 import type { AxisEvaluation } from './axisSelection'
-import { motorTorqueFn, type DriveEvaluation } from './motorSelection'
+import { motorTorqueFn, regeneration, type DriveEvaluation } from './motorSelection'
 import { check, worstStatus, type Check, type Settings, type Status } from './types'
 
 export interface CableChoice {
@@ -211,23 +211,8 @@ export function selectController(
   if (cableChoices.some((c) => c.order === 'rounded')) notes.push({ text: '표준 길이만 있는 케이블은 다음 표준 길이로 올렸습니다' })
   if (motor.brake) notes.push({ text: '브레이크 모터는 24 V DC 이상의 로직 전원이 필요합니다' })
 
-  // Regeneration: negative mechanical power at the motor shaft, losses neglected (conservative)
-  let energy = 0
-  let eventEnergy = 0
-  let event = 0
-  let peakRegen = 0
-  for (const s of axisEval.samples) {
-    const power = motorTorque(s) * s.omega * ratio
-    if (power < 0) {
-      event += -power * s.dt
-      energy += -power * s.dt
-      peakRegen = Math.max(peakRegen, -power)
-    } else {
-      eventEnergy = Math.max(eventEnergy, event)
-      event = 0
-    }
-  }
-  eventEnergy = Math.max(eventEnergy, event)
+  // Regeneration: the motor step's (reverse efficiency and DC link capacitor applied)
+  const { energy, eventEnergy, peak: peakRegen } = regeneration(axisEval, motorTorque, ratio, motor)
   const averagePower = energy / axisEval.cycleTime
   const resistor: ResistorChoice = { required: false, item: null, averagePower, peakPower: peakRegen, eventEnergy }
   if (controller) {
