@@ -11,8 +11,6 @@ export function Footer() {
   const [wrong, setWrong] = useState(false)
   return (
     <footer className="app-footer">
-      {t('선정 결과는 입력값과 제조사 자료에 근거한 참고용 계산입니다. 최종 선정과 설치는 제조사 자료로 확인하세요.')}
-      <br />
       {t('방문 통계를 위해 Google Analytics(쿠키)를 사용합니다. 입력값과 선정 결과는 수집하지 않습니다.')}
       <br />
       © 2026. Kim Taeyoon. All rights reserved.
