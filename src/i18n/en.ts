@@ -700,6 +700,7 @@ export const en: Record<string, string> = {
   '같은 모터의 다른 옵션 도면': 'Drawing of another option of the same motor',
   '3D 미리보기': '3D preview',
   '3D 미리보기 새로 고침': 'Refresh 3D preview',
+  '선택이 바뀌었습니다. 3D 미리보기 새로 고침을 누르세요.': 'The selection has changed. Click Refresh 3D preview.',
   'STEP 내보내기': 'Export STEP',
   'DXF 내보내기': 'Export DXF',
   '3D 모델을 만드는 중…': 'Building the 3D model…',

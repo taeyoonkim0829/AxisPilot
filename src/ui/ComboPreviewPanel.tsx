@@ -29,7 +29,7 @@ export function ComboPreviewPanel<C extends Combo>({
   return (
     <>
       <div className="drawing-actions">
-        <button type="button" className="action-btn" onClick={showPreview} disabled={!ready || busy != null}>
+        <button type="button" className={`action-btn${stale ? ' stale' : ''}`} onClick={showPreview} disabled={!ready || busy != null}>
           {t(preview ? '3D 미리보기 새로 고침' : '3D 미리보기')}
         </button>
         <button type="button" className="action-btn" onClick={() => { track('drawing_step_export'); onStep() }} disabled={!ready || busy != null}>
@@ -41,7 +41,7 @@ export function ComboPreviewPanel<C extends Combo>({
         <button type="button" className="action-btn" onClick={() => { track('drawing_pdf_export'); onPdf() }} disabled={!ready || busy != null}>
           {t('PDF 도면 내보내기')}
         </button>
-        {(busy ?? (stale && t('3D 모델을 만드는 중…'))) && <span className="muted">{busy ?? t('3D 모델을 만드는 중…')}</span>}
+        {busy ? <span className="muted">{busy}</span> : stale && <span className="stale-note">{t('선택이 바뀌었습니다. 3D 미리보기 새로 고침을 누르세요.')}</span>}
       </div>
       {error === STALE_BUILD_NOTICE ? (
         <p className="fail-text small-print">

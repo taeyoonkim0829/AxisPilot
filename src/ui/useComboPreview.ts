@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { Combo } from '../cad/combo'
 import type { Drawing } from '../cad/drawings'
 import type { SheetLabels } from '../cad/dxf'
@@ -40,9 +40,6 @@ export const loadText = (d: Drawing) => {
   if (fileCache.size > FILES_KEPT) fileCache.delete(fileCache.keys().next().value!)
   return text
 }
-
-/** ms an input change must settle before the open preview is rebuilt (typing 1500 builds once, not four times) */
-const REBUILD_DELAY = 400
 
 export function download(name: string, content: string | Blob, type: string) {
   const url = URL.createObjectURL(typeof content === 'string' ? new Blob([content], { type }) : content)
@@ -101,7 +98,7 @@ export const fileSafe = (s: string) => s.replace(/[\\/:*?"<>|\s]+/g, '_')
 
 /**
  * A combination built once per `key` (the inputs it depends on) and cached, with its meshes for the 3D preview and
- * the DXF; once opened, the preview follows the inputs. `build` is called only when the key changes.
+ * the DXF; once opened, the preview is rebuilt for new inputs on its refresh button only. `build` is called only when the key changes.
  */
 export function useComboPreview<C extends Combo>(key: string, ready: boolean, build: () => Promise<C>) {
   const t = useT()
@@ -167,27 +164,8 @@ export function useComboPreview<C extends Combo>(key: string, ready: boolean, bu
     })
   }
 
+  // the open preview is not rebuilt on its own (a build takes seconds): the refresh button says it is out of date
   const stale = preview && ready && shown != null && shown.key !== key
-  useEffect(() => {
-    if (!stale) return
-    let cancelled = false
-    const timer = setTimeout(() => {
-      meshesFor()
-        .then(({ combo, meshes }) => {
-          if (cancelled) return
-          setShown({ key, combo, meshes })
-          setError(null)
-        })
-        .catch((e: unknown) => {
-          if (!cancelled) fail(e)
-          else cache.current = null
-        })
-    }, REBUILD_DELAY)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
-  }, [key, stale]) // eslint-disable-line react-hooks/exhaustive-deps -- rebuild when the inputs change
 
   /** the combination and its meshes, built (and cached) without opening the preview: for checks on the geometry */
   const meshes = meshesFor

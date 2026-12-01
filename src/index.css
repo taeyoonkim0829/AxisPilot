@@ -2496,6 +2496,19 @@ body {
     box-shadow 160ms ease-out;
 }
 
+/* the 3D preview shows an older selection: its refresh button glows in the accent */
+.app .action-btn.stale {
+  color: var(--accent);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 12px rgb(56 189 248 / 0.3);
+}
+
+.stale-note {
+  color: var(--accent);
+  font-size: 12px;
+}
+
 .app .rail-action:hover:not(:disabled),
 .app .action-btn:hover:not(:disabled) {
   background: rgb(var(--ov) / 0.1);
