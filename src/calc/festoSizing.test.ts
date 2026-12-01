@@ -270,7 +270,9 @@ describe('Festo Electric Motion Sizing reports', () => {
       between(r.peak, f.peak, c.peak, 'peak torque')
       between(r.rms, f.rms, c.rms, 'rms torque')
       // motor current per torque
-      within(r.controller!.peakCurrent / r.drive.peakTorque, f.current / f.peak, 0.04, 'current per torque')
+      // (above the rated torque the app follows the data sheet's peak current, Festo's tool keeps kt: at or above it)
+      if (r.drive.peakTorque <= r.drive.motor.ratedTorque) within(r.controller!.peakCurrent / r.drive.peakTorque, f.current / f.peak, 0.04, 'current per torque')
+      else expect(r.controller!.peakCurrent / r.drive.peakTorque / (f.current / f.peak), 'current per torque').toBeGreaterThan(0.96)
       // the guide: at or above Festo's where the data sheet gives the guide centre
       // EGC stays under Festo with the drive axis depth as lever (`guideMin`): 84 % for 96 %, 30.7 % for 32 %
       const guideMin = c.guideMin ?? (f.guideMax ?? 0) - 0.005

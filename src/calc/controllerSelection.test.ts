@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { axes, brakingResistors, cables, controllers, motors } from '../data'
 import { evaluateAxis } from './axisSelection'
-import { attachController, selectController } from './controllerSelection'
+import { attachController, motorCurrent, selectController } from './controllerSelection'
 import { evaluateDrive, motorSupply } from './motorSelection'
 import { defaultSettings, type Requirements } from './types'
 
@@ -217,5 +217,18 @@ describe('stepper torque-speed curve', () => {
       run('ELGD-BS-KF-60-…10P', 'EMMT-ST-57-M', { velocity }).drive.checks.find((c) => c.label === '토크-회전수 선도')!
     expect(curve(0.2).status).toBe('ok')
     expect(curve(0.5).status).toBe('fail')
+  })
+})
+
+describe('motorCurrent', () => {
+  it('is linear up to the rated torque, then reaches the data sheet peak current at the peak torque', () => {
+    const m = { ...motors[0], ratedTorque: 1, peakTorque: 3, peakCurrent: 6 }
+    expect(motorCurrent(m, 1, 0.5)).toBeCloseTo(0.5)
+    expect(motorCurrent(m, 1, 1)).toBeCloseTo(1)
+    expect(motorCurrent(m, 1, 2)).toBeCloseTo(3.5)
+    expect(motorCurrent(m, 1, 3)).toBeCloseTo(6)
+    // never below linear, and linear without a peak current
+    expect(motorCurrent({ ...m, peakCurrent: 2 }, 1, 3)).toBeCloseTo(3)
+    expect(motorCurrent({ ...m, peakCurrent: null }, 1, 3)).toBeCloseTo(3)
   })
 })

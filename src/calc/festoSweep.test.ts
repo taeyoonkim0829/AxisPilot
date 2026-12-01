@@ -50,7 +50,10 @@ describe('Festo Electric Motion Sizing: every axis family, floor and vertical', 
       // Festo's 질량 관성 비율 is (JL + JM) / JM
       within(k.inertiaRatio! + 1, c.inertiaRatio, 0.1, 'inertia ratio')
       const ctl = selectController(ev!, drive, settings, { controllers, resistors: brakingResistors, cables })!
-      within(ctl.peakCurrent / drive.peakTorque, c.current / c.peak, 0.03, 'current per torque')
+      // current per torque: Festo's tool keeps kt up to the peak; the app follows the data sheet's peak current above
+      // the rated torque (saturation), so it is equal up to the rated torque and above Festo's beyond it
+      if (drive.peakTorque <= motor!.ratedTorque) within(ctl.peakCurrent / drive.peakTorque, c.current / c.peak, 0.03, 'current per torque')
+      else expect(ctl.peakCurrent / drive.peakTorque / (c.current / c.peak), 'current per torque').toBeGreaterThan(0.97)
       // at or above Festo's torque
       expect(v('최대 토크 (키트 포함)') / c.peak, 'peak torque').toBeGreaterThanOrEqual(1)
       expect(v('실효 토크 (키트 포함)') / c.rms, 'rms torque').toBeGreaterThanOrEqual(1)

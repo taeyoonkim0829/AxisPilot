@@ -1,6 +1,6 @@
 // Drive package of a motor with drive data (Festo CMMT-AS / CMMT-ST, Siemens S210 / V90, Mitsubishi MR-J5 / MR-J4, LS L7NH):
 // servo drive, cables and braking resistor.
-import type { BrakingResistor, Cable, Controller } from '../data/types'
+import type { BrakingResistor, Cable, Controller, Motor } from '../data/types'
 import type { AxisEvaluation } from './axisSelection'
 import { motorTorqueFn, regeneration, type DriveEvaluation } from './motorSelection'
 import { check, worstStatus, type Check, type Settings, type Status } from './types'
@@ -68,6 +68,19 @@ export const driveRange = (c: Controller) => (c.voltageClass === 'ST' ? c.family
 const lengthKey = (l: number) => String(Math.round(l * 10) / 10)
 
 /**
+ * Motor current (A) for a torque (Nm): torque / kt up to the rated torque, then the straight line to the data sheet's
+ * peak point (peak torque at peak current), as the torque constant falls with saturation (Festo EMMT, Siemens 1FK2,
+ * Mitsubishi HK: up to 1.5 × the linear current at peak torque); never below the linear current.
+ */
+export function motorCurrent(motor: Motor, kt: number, torque: number) {
+  const linear = torque / kt
+  const { ratedTorque: tr, peakTorque: tp, peakCurrent: ip } = motor
+  if (torque <= tr || !ip || !(tp > tr)) return linear
+  const ir = tr / kt
+  return Math.max(linear, ir + ((torque - tr) * (ip - ir)) / (tp - tr))
+}
+
+/**
  * Drive, cables and braking resistor for a motor with a drive range (`Motor.controller`); null for the others. The
  * drive is the smallest of the range (and of the maker's combination table, `Controller.motors`) that covers the
  * motor current.
@@ -89,7 +102,7 @@ export function selectController(
   const kt = motor.torqueConstant ?? (motor.nominalCurrent ? motor.ratedTorque / motor.nominalCurrent : null)
   const motorTorque = motorTorqueFn(axisEval, motor, gearbox, settings)
   const ratio = gearbox?.ratio ?? 1
-  const currents = axisEval.samples.map((s) => (kt ? Math.abs(motorTorque(s)) / kt : 0))
+  const currents = axisEval.samples.map((s) => (kt ? motorCurrent(motor, kt, Math.abs(motorTorque(s))) : 0))
   const rmsCurrent = kt ? drive.rmsTorque / kt : 0
   const peakCurrent = Math.max(0, ...currents)
   // Longest stretch above the drive's nominal current (peak current is allowed for peakDuration). The cycle repeats,
