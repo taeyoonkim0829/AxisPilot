@@ -466,10 +466,9 @@ export const en: Record<string, string> = {
   '데이터 없음': 'No data',
   '반력 방향': 'Reaction direction',
   '모두': 'Both',
-  '모두: 전진 · 후진 모두 (안전 측)': 'Both: forward and return (safe side)',
-  '전진: 전진 이동 중에만': 'Forward: forward move only',
-  '후진: 후진 이동 중에만': 'Return: return move only',
-  '정지 중: 모터가 반력을 버팀 (모두: 무게와 같은 방향)': 'At standstill: held by the motor (both: same way as the weight)',
+  '모두: 전진, 후진, 정지 시': 'Both: forward, return, standstill',
+  '전진: 전진 시': 'Forward: forward move',
+  '후진: 후진 시': 'Return: return move',
   '이 계산은 가이드 축과 구동 축이 바닥 평탄도 ±0.05 mm, 축 간 평행도 ±0.05 mm 이내로 설치된 것을 전제로 합니다. 실제 설치 상태는 계산에 반영되지 않으니 설치 후 측정해 확인하고, 설치 방법은 제조사 사용 설명서를 따르십시오.':
     "This calculation assumes the guide axes and the driven axis are mounted within ±0.05 mm floor flatness and ±0.05 mm parallelism. The actual mounting is not part of the calculation: measure it after installation, and follow the manufacturer's operating instructions for mounting.",
   '이 계산은 LM 가이드와 구동 축이 바닥 평탄도 ±0.05 mm, 축 간 평행도 ±0.05 mm 이내로 설치된 것을 전제로 합니다. 실제 설치 상태는 계산에 반영되지 않으니 설치 후 측정해 확인하고, 설치 방법은 제조사 사용 설명서를 따르십시오.':
@@ -877,7 +876,6 @@ export const en: Record<string, string> = {
   '하드': 'Hard',
   '직접 입력': 'Custom',
   '가속 동작 (저크)': 'Acceleration behaviour (jerk)',
-  '저크: 가속도 도달 시간 기준 (Festo Electric Motion Sizing과 동일)': 'Jerk: from the time to reach the acceleration (as in Festo Electric Motion Sizing)',
   '소프트 100 ms · 중간 50 ms · 하드 10 ms': 'Soft 100 ms · medium 50 ms · hard 10 ms',
   '직접 입력 0: 사다리꼴 프로파일': 'Custom 0: trapezoidal profile',
   '{axis}축 구동부': '{axis} drive',

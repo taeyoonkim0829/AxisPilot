@@ -530,7 +530,6 @@ export function DetailSettings({
           {t('가속 동작 (저크)')}
           <HelpTip title={t('가속 동작 (저크)')}>
             <ul className="help-list">
-              <li>{t('저크: 가속도 도달 시간 기준 (Festo Electric Motion Sizing과 동일)')}</li>
               <li>{t('소프트 100 ms · 중간 50 ms · 하드 10 ms')}</li>
               <li>{t('직접 입력 0: 사다리꼴 프로파일')}</li>
             </ul>
@@ -582,10 +581,9 @@ export function DetailSettings({
             {t('반력 방향')}
             <HelpTip title={t('반력 방향')}>
               <ul className="help-list">
-                <li>{t('모두: 전진 · 후진 모두 (안전 측)')}</li>
-                <li>{t('전진: 전진 이동 중에만')}</li>
-                <li>{t('후진: 후진 이동 중에만')}</li>
-                <li>{t('정지 중: 모터가 반력을 버팀 (모두: 무게와 같은 방향)')}</li>
+                <li>{t('모두: 전진, 후진, 정지 시')}</li>
+                <li>{t('전진: 전진 시')}</li>
+                <li>{t('후진: 후진 시')}</li>
               </ul>
             </HelpTip>
           </span>
