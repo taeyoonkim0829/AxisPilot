@@ -466,8 +466,11 @@ export const en: Record<string, string> = {
   '모두': 'Both',
   '반력이 어느 이동을 막는지 고릅니다. 모두: 전진과 후진 모두 (안전 측), 전진: 전진 이동 중에만, 후진: 후진 이동 중에만. 정지 중에도 반력이 걸려 모터가 버팁니다 (모두: 무게와 같은 쪽).':
     'Which moves the reaction force resists. Both: the forward and the return move (on the safe side); forward: the forward move only; return: the return move only. It acts at standstill too, held by the motor (both: the same way as the weight).',
-  '이 계산은 가이드 축과 구동 축이 바닥 평탄도 ±0.05 mm, 축 간 평행도 ±0.05 mm 이내로 설치된 것을 전제로 합니다. 실제 설치 상태는 계산에 반영되지 않으니 설치 후 측정해 확인하고, 설치 방법은 제조사 사용 설명서를 따르세요.':
+  '이 계산은 가이드 축과 구동 축이 바닥 평탄도 ±0.05 mm, 축 간 평행도 ±0.05 mm 이내로 설치된 것을 전제로 합니다. 실제 설치 상태는 계산에 반영되지 않으니 설치 후 측정해 확인하고, 설치 방법은 제조사 사용 설명서를 따르십시오.':
     "This calculation assumes the guide axes and the driven axis are mounted within ±0.05 mm floor flatness and ±0.05 mm parallelism. The actual mounting is not part of the calculation: measure it after installation, and follow the manufacturer's operating instructions for mounting.",
+  '이 계산은 LM 가이드와 구동 축이 바닥 평탄도 ±0.05 mm, 축 간 평행도 ±0.05 mm 이내로 설치된 것을 전제로 합니다. 실제 설치 상태는 계산에 반영되지 않으니 설치 후 측정해 확인하고, 설치 방법은 제조사 사용 설명서를 따르십시오.':
+    "This calculation assumes the LM guides and the driven axis are mounted within ±0.05 mm floor flatness and ±0.05 mm parallelism. The actual mounting is not part of the calculation: measure it after installation, and follow the manufacturer's operating instructions for mounting.",
+  'LM 가이드 설치': 'LM guide mounting',
   '선정 결과는 입력값과 제조사 자료에 근거한 참고용 계산입니다. 최종 선정과 설치는 제조사 자료로 확인하세요.':
     "Selection results are reference calculations based on your inputs and the manufacturers' data. Confirm the final selection and installation with the manufacturers' documentation.",
   'EAMM-A/EAMM-U 데이터시트에 없는 키트입니다. 전달 토크, 최대 회전수, 관성을 제작사 자료로 확인하세요.':
