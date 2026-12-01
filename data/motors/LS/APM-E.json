@@ -16,6 +16,11 @@
       "peakTorque": 0.48,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 0.48],
+        [4942, 0.48],
+        [5000, 0.47]
+      ],
       "inertia": 0.038,
       "inertiaWithoutBrake": 0.038,
       "brakeHoldingTorque": null,
@@ -44,6 +49,11 @@
       "peakTorque": 0.48,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 0.48],
+        [4942, 0.48],
+        [5000, 0.47]
+      ],
       "inertia": 0.038,
       "inertiaWithoutBrake": 0.038,
       "brakeHoldingTorque": 0.32,
@@ -72,6 +82,14 @@
       "peakTorque": 0.96,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 0.96],
+        [3457, 0.96],
+        [4014, 0.854],
+        [4536, 0.757],
+        [4989, 0.665],
+        [5000, 0.655]
+      ],
       "inertia": 0.071,
       "inertiaWithoutBrake": 0.071,
       "brakeHoldingTorque": null,
@@ -100,6 +118,14 @@
       "peakTorque": 0.96,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 0.96],
+        [3457, 0.96],
+        [4014, 0.854],
+        [4536, 0.757],
+        [4989, 0.665],
+        [5000, 0.655]
+      ],
       "inertia": 0.071,
       "inertiaWithoutBrake": 0.071,
       "brakeHoldingTorque": 0.32,
@@ -128,6 +154,14 @@
       "peakTorque": 1.43,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 1.43],
+        [3449, 1.43],
+        [3785, 1.26],
+        [4317, 0.95],
+        [4850, 0.643],
+        [5000, 0.547]
+      ],
       "inertia": 0.123,
       "inertiaWithoutBrake": 0.123,
       "brakeHoldingTorque": null,
@@ -156,6 +190,11 @@
       "peakTorque": 0.96,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 0.96],
+        [4965, 0.96],
+        [5000, 0.95]
+      ],
       "inertia": 0.172,
       "inertiaWithoutBrake": 0.172,
       "brakeHoldingTorque": null,
@@ -184,6 +223,11 @@
       "peakTorque": 0.96,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 0.96],
+        [4965, 0.96],
+        [5000, 0.95]
+      ],
       "inertia": 0.172,
       "inertiaWithoutBrake": 0.172,
       "brakeHoldingTorque": 1.47,
@@ -212,6 +256,13 @@
       "peakTorque": 1.91,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 1.91],
+        [3765, 1.91],
+        [4208, 1.56],
+        [4662, 1.21],
+        [5000, 1.03]
+      ],
       "inertia": 0.309,
       "inertiaWithoutBrake": 0.309,
       "brakeHoldingTorque": null,
@@ -240,6 +291,13 @@
       "peakTorque": 1.91,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 1.91],
+        [3765, 1.91],
+        [4208, 1.56],
+        [4662, 1.21],
+        [5000, 1.03]
+      ],
       "inertia": 0.309,
       "inertiaWithoutBrake": 0.309,
       "brakeHoldingTorque": 1.47,
@@ -268,6 +326,13 @@
       "peakTorque": 3.82,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 3.82],
+        [4114, 3.82],
+        [4464, 3.25],
+        [4790, 2.72],
+        [5000, 2.55]
+      ],
       "inertia": 0.584,
       "inertiaWithoutBrake": 0.584,
       "brakeHoldingTorque": null,
@@ -296,6 +361,13 @@
       "peakTorque": 3.82,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 3.82],
+        [4114, 3.82],
+        [4464, 3.25],
+        [4790, 2.72],
+        [5000, 2.55]
+      ],
       "inertia": 0.584,
       "inertiaWithoutBrake": 0.584,
       "brakeHoldingTorque": 1.47,
@@ -324,6 +396,15 @@
       "peakTorque": 3.82,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 3.82],
+        [3520, 3.82],
+        [3916, 3.07],
+        [4301, 2.33],
+        [4674, 1.62],
+        [4942, 1.13],
+        [5000, 1.13]
+      ],
       "inertia": 0.861,
       "inertiaWithoutBrake": 0.861,
       "brakeHoldingTorque": null,
@@ -352,6 +433,15 @@
       "peakTorque": 3.82,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 3.82],
+        [3520, 3.82],
+        [3916, 3.07],
+        [4301, 2.33],
+        [4674, 1.62],
+        [4942, 1.13],
+        [5000, 1.13]
+      ],
       "inertia": 0.861,
       "inertiaWithoutBrake": 0.861,
       "brakeHoldingTorque": 3.23,
@@ -380,6 +470,12 @@
       "peakTorque": 5.73,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 5.73],
+        [4530, 5.73],
+        [4898, 4.99],
+        [5000, 4.9]
+      ],
       "inertia": 1.41,
       "inertiaWithoutBrake": 1.41,
       "brakeHoldingTorque": null,
@@ -408,6 +504,12 @@
       "peakTorque": 5.73,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 5.73],
+        [4530, 5.73],
+        [4898, 4.99],
+        [5000, 4.9]
+      ],
       "inertia": 1.41,
       "inertiaWithoutBrake": 1.41,
       "brakeHoldingTorque": 3.23,
@@ -436,6 +538,13 @@
       "peakTorque": 7.16,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 7.16],
+        [4091, 7.16],
+        [4499, 5.54],
+        [4907, 3.84],
+        [5000, 3.84]
+      ],
       "inertia": 1.567,
       "inertiaWithoutBrake": 1.567,
       "brakeHoldingTorque": null,
@@ -464,6 +573,13 @@
       "peakTorque": 7.16,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 7.16],
+        [4091, 7.16],
+        [4499, 5.54],
+        [4907, 3.84],
+        [5000, 3.84]
+      ],
       "inertia": 1.567,
       "inertiaWithoutBrake": 1.567,
       "brakeHoldingTorque": 3.23,
@@ -492,6 +608,14 @@
       "peakTorque": 9.55,
       "ratedSpeed": 3000,
       "maxSpeed": 4500,
+      "torqueCurve": [
+        [0, 9.55],
+        [3705, 9.55],
+        [4243, 4.7],
+        [4418, 3.15],
+        [4477, 2.9],
+        [4500, 2.5]
+      ],
       "inertia": 2.352,
       "inertiaWithoutBrake": 2.352,
       "brakeHoldingTorque": null,
@@ -520,6 +644,14 @@
       "peakTorque": 9.55,
       "ratedSpeed": 3000,
       "maxSpeed": 4500,
+      "torqueCurve": [
+        [0, 9.55],
+        [3705, 9.55],
+        [4243, 4.7],
+        [4418, 3.15],
+        [4477, 2.9],
+        [4500, 2.5]
+      ],
       "inertia": 2.352,
       "inertiaWithoutBrake": 2.352,
       "brakeHoldingTorque": 3.23,
@@ -548,6 +680,14 @@
       "peakTorque": 8.59,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 8.59],
+        [608, 8.59],
+        [3987, 8.55],
+        [4382, 7.23],
+        [4755, 5.99],
+        [5000, 5.41]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": null,
@@ -576,6 +716,14 @@
       "peakTorque": 8.59,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 8.59],
+        [608, 8.59],
+        [3987, 8.55],
+        [4382, 7.23],
+        [4755, 5.99],
+        [5000, 5.41]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": 10.4,
@@ -604,6 +752,11 @@
       "peakTorque": 14.32,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 14.3],
+        [4894, 14.3],
+        [5000, 14.2]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": null,
@@ -632,6 +785,11 @@
       "peakTorque": 14.32,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 14.3],
+        [4894, 14.3],
+        [5000, 14.2]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": 10.4,
@@ -660,6 +818,14 @@
       "peakTorque": 21.01,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 21],
+        [2149, 21],
+        [4011, 20.9],
+        [4415, 14.1],
+        [4787, 7.85],
+        [5000, 6.13]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": null,
@@ -688,6 +854,14 @@
       "peakTorque": 21.01,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 21],
+        [2149, 21],
+        [4011, 20.9],
+        [4415, 14.1],
+        [4787, 7.85],
+        [5000, 6.13]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": 10.4,
@@ -716,6 +890,13 @@
       "peakTorque": 28.65,
       "ratedSpeed": 3000,
       "maxSpeed": 4300,
+      "torqueCurve": [
+        [0, 28.6],
+        [3599, 28.6],
+        [4088, 13],
+        [4215, 8.78],
+        [4300, 8.78]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": null,
@@ -744,6 +925,13 @@
       "peakTorque": 28.65,
       "ratedSpeed": 3000,
       "maxSpeed": 4300,
+      "torqueCurve": [
+        [0, 28.6],
+        [3599, 28.6],
+        [4088, 13],
+        [4215, 8.78],
+        [4300, 8.78]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": 10.4,
@@ -772,6 +960,14 @@
       "peakTorque": 28.65,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 28.6],
+        [3682, 28.6],
+        [3998, 28.4],
+        [4473, 16.7],
+        [4874, 6.79],
+        [5000, 6.45]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": null,
@@ -800,6 +996,14 @@
       "peakTorque": 28.65,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 28.6],
+        [3682, 28.6],
+        [3998, 28.4],
+        [4473, 16.7],
+        [4874, 6.79],
+        [5000, 6.45]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": 40,
@@ -828,6 +1032,13 @@
       "peakTorque": 44.88,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 44.9],
+        [4117, 44.9],
+        [4607, 28.3],
+        [4915, 17.4],
+        [5000, 17.4]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": null,
@@ -856,6 +1067,13 @@
       "peakTorque": 44.88,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 44.9],
+        [4117, 44.9],
+        [4607, 28.3],
+        [4915, 17.4],
+        [5000, 17.4]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": 40,
@@ -884,6 +1102,11 @@
       "peakTorque": 8.59,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 8.59],
+        [2744, 8.59],
+        [3000, 7.63]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": null,
@@ -913,6 +1136,11 @@
       "peakTorque": 8.59,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 8.59],
+        [2744, 8.59],
+        [3000, 7.63]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": 10.4,
@@ -942,6 +1170,12 @@
       "peakTorque": 15.76,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 15.8],
+        [2444, 15.8],
+        [2846, 9.55],
+        [3000, 7.72]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": null,
@@ -971,6 +1205,12 @@
       "peakTorque": 15.76,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 15.8],
+        [2444, 15.8],
+        [2846, 9.55],
+        [3000, 7.72]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": 10.4,
@@ -1000,6 +1240,12 @@
       "peakTorque": 22.92,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 22.9],
+        [2372, 22.9],
+        [2814, 16.3],
+        [3000, 14.1]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": null,
@@ -1029,6 +1275,12 @@
       "peakTorque": 22.92,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 22.9],
+        [2372, 22.9],
+        [2814, 16.3],
+        [3000, 14.1]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": 10.4,
@@ -1058,6 +1310,13 @@
       "peakTorque": 31.51,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 31.5],
+        [2386, 31.5],
+        [2783, 19.8],
+        [2942, 14.9],
+        [3000, 14.4]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": null,
@@ -1087,6 +1346,13 @@
       "peakTorque": 31.51,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 31.5],
+        [2386, 31.5],
+        [2783, 19.8],
+        [2942, 14.9],
+        [3000, 14.4]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": 10.4,
@@ -1116,6 +1382,13 @@
       "peakTorque": 31.51,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 31.5],
+        [2245, 31.5],
+        [2610, 19.2],
+        [2949, 7.97],
+        [3000, 7.15]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": null,
@@ -1145,6 +1418,13 @@
       "peakTorque": 31.51,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 31.5],
+        [2245, 31.5],
+        [2610, 19.2],
+        [2949, 7.97],
+        [3000, 7.15]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": 40,
@@ -1174,6 +1454,14 @@
       "peakTorque": 50.13,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 50.1],
+        [2137, 50.1],
+        [2437, 34.2],
+        [2763, 16.5],
+        [2936, 7.31],
+        [3000, 7.31]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": null,
@@ -1203,6 +1491,14 @@
       "peakTorque": 50.13,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 50.1],
+        [2137, 50.1],
+        [2437, 34.2],
+        [2763, 16.5],
+        [2936, 7.31],
+        [3000, 7.31]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": 40,
@@ -1232,6 +1528,13 @@
       "peakTorque": 78.78,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 78.8],
+        [2420, 78.8],
+        [2663, 49.7],
+        [2936, 16.5],
+        [3000, 13.5]
+      ],
       "inertia": 63.37,
       "inertiaWithoutBrake": 63.37,
       "brakeHoldingTorque": null,
@@ -1260,6 +1563,13 @@
       "peakTorque": 78.78,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 78.8],
+        [2420, 78.8],
+        [2663, 49.7],
+        [2936, 16.5],
+        [3000, 13.5]
+      ],
       "inertia": 63.37,
       "inertiaWithoutBrake": 63.37,
       "brakeHoldingTorque": 40,
@@ -1288,6 +1598,12 @@
       "peakTorque": 89.52,
       "ratedSpeed": 2000,
       "maxSpeed": 2500,
+      "torqueCurve": [
+        [0, 89.5],
+        [2188, 89.5],
+        [2419, 41],
+        [2500, 32.8]
+      ],
       "inertia": 91.99,
       "inertiaWithoutBrake": 91.99,
       "brakeHoldingTorque": null,
@@ -1316,6 +1632,12 @@
       "peakTorque": 89.52,
       "ratedSpeed": 2000,
       "maxSpeed": 2500,
+      "torqueCurve": [
+        [0, 89.5],
+        [2188, 89.5],
+        [2419, 41],
+        [2500, 32.8]
+      ],
       "inertia": 91.99,
       "inertiaWithoutBrake": 91.99,
       "brakeHoldingTorque": 40,
@@ -1344,6 +1666,11 @@
       "peakTorque": 8.59,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 8.59],
+        [2808, 8.59],
+        [3000, 8]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": null,
@@ -1373,6 +1700,11 @@
       "peakTorque": 8.59,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 8.59],
+        [2808, 8.59],
+        [3000, 8]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": 10.4,
@@ -1402,6 +1734,14 @@
       "peakTorque": 16.23,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 16.2],
+        [2143, 16.2],
+        [2418, 12.4],
+        [2680, 8.67],
+        [2923, 5.25],
+        [3000, 5.25]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": null,
@@ -1431,6 +1771,14 @@
       "peakTorque": 16.23,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 16.2],
+        [2143, 16.2],
+        [2418, 12.4],
+        [2680, 8.67],
+        [2923, 5.25],
+        [3000, 5.25]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": 10.4,
@@ -1460,6 +1808,14 @@
       "peakTorque": 24.83,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 24.8],
+        [2117, 24.8],
+        [2428, 18.2],
+        [2752, 11.3],
+        [2924, 7.67],
+        [3000, 7.16]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": null,
@@ -1489,6 +1845,14 @@
       "peakTorque": 24.83,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 24.8],
+        [2117, 24.8],
+        [2428, 18.2],
+        [2752, 11.3],
+        [2924, 7.67],
+        [3000, 7.16]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": 10.4,
@@ -1518,6 +1882,13 @@
       "peakTorque": 32.47,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 32.5],
+        [2232, 32.5],
+        [2623, 19.6],
+        [2942, 8.89],
+        [3000, 8.89]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": null,
@@ -1547,6 +1918,13 @@
       "peakTorque": 32.47,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 32.5],
+        [2232, 32.5],
+        [2623, 19.6],
+        [2942, 8.89],
+        [3000, 8.89]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": 10.4,
@@ -1576,6 +1954,13 @@
       "peakTorque": 34.38,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 34.4],
+        [2392, 34.4],
+        [2667, 21.3],
+        [2942, 8.08],
+        [3000, 8.08]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": null,
@@ -1605,6 +1990,13 @@
       "peakTorque": 34.38,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 34.4],
+        [2392, 34.4],
+        [2667, 21.3],
+        [2942, 8.08],
+        [3000, 8.08]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": 40,
@@ -1634,6 +2026,13 @@
       "peakTorque": 55.39,
       "ratedSpeed": 1500,
       "maxSpeed": 2500,
+      "torqueCurve": [
+        [0, 55.4],
+        [1860, 55.4],
+        [2159, 33.7],
+        [2425, 14.2],
+        [2500, 12.2]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": null,
@@ -1663,6 +2062,13 @@
       "peakTorque": 55.39,
       "ratedSpeed": 1500,
       "maxSpeed": 2500,
+      "torqueCurve": [
+        [0, 55.4],
+        [1860, 55.4],
+        [2159, 33.7],
+        [2425, 14.2],
+        [2500, 12.2]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": 40,
@@ -1692,6 +2098,13 @@
       "peakTorque": 84.03,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 84],
+        [2490, 84],
+        [2796, 60.6],
+        [2955, 49.1],
+        [3000, 49.1]
+      ],
       "inertia": 63.37,
       "inertiaWithoutBrake": 63.37,
       "brakeHoldingTorque": null,
@@ -1721,6 +2134,13 @@
       "peakTorque": 84.03,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 84],
+        [2490, 84],
+        [2796, 60.6],
+        [2955, 49.1],
+        [3000, 49.1]
+      ],
       "inertia": 63.37,
       "inertiaWithoutBrake": 63.37,
       "brakeHoldingTorque": 40,
@@ -1750,6 +2170,12 @@
       "peakTorque": 95.49,
       "ratedSpeed": 1500,
       "maxSpeed": 2500,
+      "torqueCurve": [
+        [0, 95.5],
+        [2188, 95.5],
+        [2441, 65.4],
+        [2500, 64]
+      ],
       "inertia": 91.99,
       "inertiaWithoutBrake": 91.99,
       "brakeHoldingTorque": null,
@@ -1779,6 +2205,12 @@
       "peakTorque": 95.49,
       "ratedSpeed": 1500,
       "maxSpeed": 2500,
+      "torqueCurve": [
+        [0, 95.5],
+        [2188, 95.5],
+        [2441, 65.4],
+        [2500, 64]
+      ],
       "inertia": 91.99,
       "inertiaWithoutBrake": 91.99,
       "brakeHoldingTorque": 40,
@@ -1808,6 +2240,13 @@
       "peakTorque": 143.24,
       "ratedSpeed": 1500,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 143],
+        [1596, 143],
+        [1783, 80.2],
+        [1962, 19.1],
+        [2000, 19.1]
+      ],
       "inertia": 106.65,
       "inertiaWithoutBrake": 106.65,
       "brakeHoldingTorque": null,
@@ -1836,6 +2275,13 @@
       "peakTorque": 143.24,
       "ratedSpeed": 1500,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 143],
+        [1596, 143],
+        [1783, 80.2],
+        [1962, 19.1],
+        [2000, 19.1]
+      ],
       "inertia": 106.65,
       "inertiaWithoutBrake": 106.65,
       "brakeHoldingTorque": 40,
@@ -1864,6 +2310,12 @@
       "peakTorque": 8.59,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 8.59],
+        [1740, 8.59],
+        [1911, 7],
+        [2000, 6.53]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": null,
@@ -1893,6 +2345,12 @@
       "peakTorque": 8.59,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 8.59],
+        [1740, 8.59],
+        [1911, 7],
+        [2000, 6.53]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": 10.4,
@@ -1922,6 +2380,14 @@
       "peakTorque": 17.19,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 17.2],
+        [1497, 17.2],
+        [1706, 13.4],
+        [1876, 10.3],
+        [1970, 8.71],
+        [2000, 8.49]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": null,
@@ -1951,6 +2417,14 @@
       "peakTorque": 17.19,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 17.2],
+        [1497, 17.2],
+        [1706, 13.4],
+        [1876, 10.3],
+        [1970, 8.71],
+        [2000, 8.49]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": 10.4,
@@ -1980,6 +2454,14 @@
       "peakTorque": 25.78,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 25.8],
+        [1403, 25.8],
+        [1586, 19.9],
+        [1774, 13.6],
+        [1962, 7.4],
+        [2000, 7.06]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": null,
@@ -2009,6 +2491,14 @@
       "peakTorque": 25.78,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 25.8],
+        [1403, 25.8],
+        [1586, 19.9],
+        [1774, 13.6],
+        [1962, 7.4],
+        [2000, 7.06]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": 10.4,
@@ -2038,6 +2528,11 @@
       "peakTorque": 34.38,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 34.4],
+        [1876, 34.4],
+        [2000, 32.7]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": null,
@@ -2067,6 +2562,11 @@
       "peakTorque": 34.38,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 34.4],
+        [1876, 34.4],
+        [2000, 32.7]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": 10.4,
@@ -2096,6 +2596,11 @@
       "peakTorque": 34.38,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 34.4],
+        [1966, 34.4],
+        [2000, 34.3]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": null,
@@ -2125,6 +2630,11 @@
       "peakTorque": 34.38,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 34.4],
+        [1966, 34.4],
+        [2000, 34.3]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": 40,
@@ -2154,6 +2664,13 @@
       "peakTorque": 57.3,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 57.3],
+        [1660, 57.3],
+        [1838, 38.5],
+        [1966, 24.9],
+        [2000, 24.9]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": null,
@@ -2183,6 +2700,13 @@
       "peakTorque": 57.3,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 57.3],
+        [1660, 57.3],
+        [1838, 38.5],
+        [1966, 24.9],
+        [2000, 24.9]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": 40,
@@ -2212,6 +2736,13 @@
       "peakTorque": 85.94,
       "ratedSpeed": 1000,
       "maxSpeed": 1500,
+      "torqueCurve": [
+        [0, 85.9],
+        [1242, 85.9],
+        [1388, 58],
+        [1471, 42.1],
+        [1500, 40.7]
+      ],
       "inertia": 63.37,
       "inertiaWithoutBrake": 63.37,
       "brakeHoldingTorque": null,
@@ -2241,6 +2772,13 @@
       "peakTorque": 85.94,
       "ratedSpeed": 1000,
       "maxSpeed": 1500,
+      "torqueCurve": [
+        [0, 85.9],
+        [1242, 85.9],
+        [1388, 58],
+        [1471, 42.1],
+        [1500, 40.7]
+      ],
       "inertia": 63.37,
       "inertiaWithoutBrake": 63.37,
       "brakeHoldingTorque": 40,
@@ -2270,6 +2808,12 @@
       "peakTorque": 126.05,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 126],
+        [1672, 126],
+        [1962, 56.4],
+        [2000, 56.4]
+      ],
       "inertia": 91.99,
       "inertiaWithoutBrake": 91.99,
       "brakeHoldingTorque": null,
@@ -2299,6 +2843,12 @@
       "peakTorque": 126.05,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 126],
+        [1672, 126],
+        [1962, 56.4],
+        [2000, 56.4]
+      ],
       "inertia": 91.99,
       "inertiaWithoutBrake": 91.99,
       "brakeHoldingTorque": 40,
@@ -2328,6 +2878,17 @@
       "peakTorque": 8.59,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 8.59],
+        [1057, 8.59],
+        [3467, 8.55],
+        [3975, 6.53],
+        [4408, 4.75],
+        [4852, 2.94],
+        [4958, 2.83],
+        [4990, 2.4],
+        [5000, 1.61]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": null,
@@ -2356,6 +2917,17 @@
       "peakTorque": 8.59,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 8.59],
+        [1057, 8.59],
+        [3467, 8.55],
+        [3975, 6.53],
+        [4408, 4.75],
+        [4852, 2.94],
+        [4958, 2.83],
+        [4990, 2.4],
+        [5000, 1.61]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": 10.4,
@@ -2384,6 +2956,13 @@
       "peakTorque": 14.32,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 14.3],
+        [1512, 14.3],
+        [4969, 14.3],
+        [4990, 14.1],
+        [5000, 2.68]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": null,
@@ -2412,6 +2991,13 @@
       "peakTorque": 14.32,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 14.3],
+        [1512, 14.3],
+        [4969, 14.3],
+        [4990, 14.1],
+        [5000, 2.68]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": 10.4,
@@ -2440,6 +3026,13 @@
       "peakTorque": 21.01,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 21],
+        [4289, 21],
+        [4875, 13.4],
+        [4990, 13],
+        [5000, 4.05]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": null,
@@ -2468,6 +3061,13 @@
       "peakTorque": 21.01,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 21],
+        [4289, 21],
+        [4875, 13.4],
+        [4990, 13],
+        [5000, 4.05]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": 10.4,
@@ -2496,6 +3096,16 @@
       "peakTorque": 28.65,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 28.6],
+        [1258, 28.6],
+        [4133, 28.5],
+        [4514, 20.2],
+        [4873, 12.2],
+        [4958, 11.6],
+        [4969, 5.58],
+        [5000, 5.49]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": null,
@@ -2524,6 +3134,16 @@
       "peakTorque": 28.65,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 28.6],
+        [1258, 28.6],
+        [4133, 28.5],
+        [4514, 20.2],
+        [4873, 12.2],
+        [4958, 11.6],
+        [4969, 5.58],
+        [5000, 5.49]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": 10.4,
@@ -2552,6 +3172,14 @@
       "peakTorque": 28.65,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 28.6],
+        [3492, 28.6],
+        [4146, 28.5],
+        [4831, 9.09],
+        [4990, 7.66],
+        [5000, 5.3]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": null,
@@ -2580,6 +3208,14 @@
       "peakTorque": 28.65,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 28.6],
+        [3492, 28.6],
+        [4146, 28.5],
+        [4831, 9.09],
+        [4990, 7.66],
+        [5000, 5.3]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": 40,
@@ -2608,6 +3244,16 @@
       "peakTorque": 42.97,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 43],
+        [1903, 43],
+        [4144, 42.8],
+        [4556, 26],
+        [4852, 13.8],
+        [4895, 13.8],
+        [4990, 11.7],
+        [5000, 9.56]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": null,
@@ -2636,6 +3282,16 @@
       "peakTorque": 42.97,
       "ratedSpeed": 3000,
       "maxSpeed": 5000,
+      "torqueCurve": [
+        [0, 43],
+        [1903, 43],
+        [4144, 42.8],
+        [4556, 26],
+        [4852, 13.8],
+        [4895, 13.8],
+        [4990, 11.7],
+        [5000, 9.56]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": 40,
@@ -2664,6 +3320,10 @@
       "peakTorque": 8.59,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 8.59],
+        [3000, 8.59]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": null,
@@ -2693,6 +3353,10 @@
       "peakTorque": 8.59,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 8.59],
+        [3000, 8.59]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": 10.4,
@@ -2722,6 +3386,13 @@
       "peakTorque": 15.76,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 15.8],
+        [2317, 15.8],
+        [2681, 10.6],
+        [2943, 6.69],
+        [3000, 6.69]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": null,
@@ -2751,6 +3422,13 @@
       "peakTorque": 15.76,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 15.8],
+        [2317, 15.8],
+        [2681, 10.6],
+        [2943, 6.69],
+        [3000, 6.69]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": 10.4,
@@ -2780,6 +3458,13 @@
       "peakTorque": 22.92,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 22.9],
+        [2565, 22.9],
+        [2840, 18.1],
+        [2955, 16.2],
+        [3000, 15.8]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": null,
@@ -2809,6 +3494,13 @@
       "peakTorque": 22.92,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 22.9],
+        [2565, 22.9],
+        [2840, 18.1],
+        [2955, 16.2],
+        [3000, 15.8]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": 10.4,
@@ -2838,6 +3530,13 @@
       "peakTorque": 31.51,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 31.5],
+        [2507, 31.5],
+        [2789, 21],
+        [2942, 15.3],
+        [3000, 14.4]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": null,
@@ -2867,6 +3566,13 @@
       "peakTorque": 31.51,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 31.5],
+        [2507, 31.5],
+        [2789, 21],
+        [2942, 15.3],
+        [3000, 14.4]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": 10.4,
@@ -2896,6 +3602,12 @@
       "peakTorque": 31.51,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 31.5],
+        [2783, 31.5],
+        [2943, 26.6],
+        [3000, 26.1]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": null,
@@ -2925,6 +3637,12 @@
       "peakTorque": 31.51,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 31.5],
+        [2783, 31.5],
+        [2943, 26.6],
+        [3000, 26.1]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": 40,
@@ -2954,6 +3672,13 @@
       "peakTorque": 50.13,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 50.1],
+        [2411, 50.1],
+        [2802, 24.5],
+        [2942, 15],
+        [3000, 14.1]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": null,
@@ -2983,6 +3708,13 @@
       "peakTorque": 50.13,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 50.1],
+        [2411, 50.1],
+        [2802, 24.5],
+        [2942, 15],
+        [3000, 14.1]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": 40,
@@ -3012,6 +3744,12 @@
       "peakTorque": 65.65,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 65.7],
+        [2680, 65.7],
+        [2949, 37.3],
+        [3000, 35.3]
+      ],
       "inertia": 63.37,
       "inertiaWithoutBrake": 63.37,
       "brakeHoldingTorque": null,
@@ -3040,6 +3778,12 @@
       "peakTorque": 65.65,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 65.7],
+        [2680, 65.7],
+        [2949, 37.3],
+        [3000, 35.3]
+      ],
       "inertia": 63.37,
       "inertiaWithoutBrake": 63.37,
       "brakeHoldingTorque": 40,
@@ -3068,6 +3812,12 @@
       "peakTorque": 89.53,
       "ratedSpeed": 2000,
       "maxSpeed": 2500,
+      "torqueCurve": [
+        [0, 89.5],
+        [2266, 89.5],
+        [2458, 52.6],
+        [2500, 50.5]
+      ],
       "inertia": 91.99,
       "inertiaWithoutBrake": 91.99,
       "brakeHoldingTorque": null,
@@ -3096,6 +3846,12 @@
       "peakTorque": 89.53,
       "ratedSpeed": 2000,
       "maxSpeed": 2500,
+      "torqueCurve": [
+        [0, 89.5],
+        [2266, 89.5],
+        [2458, 52.6],
+        [2500, 50.5]
+      ],
       "inertia": 91.99,
       "inertiaWithoutBrake": 91.99,
       "brakeHoldingTorque": 40,
@@ -3124,6 +3880,10 @@
       "peakTorque": 8.59,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 8.59],
+        [3000, 8.59]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": null,
@@ -3153,6 +3913,10 @@
       "peakTorque": 8.59,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 8.59],
+        [3000, 8.59]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": 10.4,
@@ -3182,6 +3946,13 @@
       "peakTorque": 16.23,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 16.2],
+        [2330, 16.2],
+        [2726, 10.5],
+        [2943, 7.35],
+        [3000, 7.35]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": null,
@@ -3211,6 +3982,13 @@
       "peakTorque": 16.23,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 16.2],
+        [2330, 16.2],
+        [2726, 10.5],
+        [2943, 7.35],
+        [3000, 7.35]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": 10.4,
@@ -3240,6 +4018,13 @@
       "peakTorque": 24.83,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 24.8],
+        [2502, 24.8],
+        [2732, 20.6],
+        [2936, 16.8],
+        [3000, 16.3]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": null,
@@ -3269,6 +4054,13 @@
       "peakTorque": 24.83,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 24.8],
+        [2502, 24.8],
+        [2732, 20.6],
+        [2936, 16.8],
+        [3000, 16.3]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": 10.4,
@@ -3298,6 +4090,13 @@
       "peakTorque": 32.47,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 32.5],
+        [2418, 32.5],
+        [2776, 21.1],
+        [2942, 15.8],
+        [3000, 15.2]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": null,
@@ -3327,6 +4126,13 @@
       "peakTorque": 32.47,
       "ratedSpeed": 2000,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 32.5],
+        [2418, 32.5],
+        [2776, 21.1],
+        [2942, 15.8],
+        [3000, 15.2]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": 10.4,
@@ -3356,6 +4162,12 @@
       "peakTorque": 34.38,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 34.4],
+        [2648, 34.4],
+        [2936, 27.4],
+        [3000, 27.1]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": null,
@@ -3385,6 +4197,12 @@
       "peakTorque": 34.38,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 34.4],
+        [2648, 34.4],
+        [2936, 27.4],
+        [3000, 27.1]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": 40,
@@ -3414,6 +4232,13 @@
       "peakTorque": 55.39,
       "ratedSpeed": 1500,
       "maxSpeed": 2500,
+      "torqueCurve": [
+        [0, 55.4],
+        [2004, 55.4],
+        [2244, 36.3],
+        [2452, 19.4],
+        [2500, 18.4]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": null,
@@ -3443,6 +4268,13 @@
       "peakTorque": 55.39,
       "ratedSpeed": 1500,
       "maxSpeed": 2500,
+      "torqueCurve": [
+        [0, 55.4],
+        [2004, 55.4],
+        [2244, 36.3],
+        [2452, 19.4],
+        [2500, 18.4]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": 40,
@@ -3472,6 +4304,12 @@
       "peakTorque": 75.63,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 75.6],
+        [2642, 75.6],
+        [2891, 43.1],
+        [3000, 34.8]
+      ],
       "inertia": 63.37,
       "inertiaWithoutBrake": 63.37,
       "brakeHoldingTorque": null,
@@ -3501,6 +4339,12 @@
       "peakTorque": 75.63,
       "ratedSpeed": 1500,
       "maxSpeed": 3000,
+      "torqueCurve": [
+        [0, 75.6],
+        [2642, 75.6],
+        [2891, 43.1],
+        [3000, 34.8]
+      ],
       "inertia": 63.37,
       "inertiaWithoutBrake": 63.37,
       "brakeHoldingTorque": 40,
@@ -3530,6 +4374,12 @@
       "peakTorque": 95.49,
       "ratedSpeed": 1500,
       "maxSpeed": 2500,
+      "torqueCurve": [
+        [0, 95.5],
+        [2271, 95.5],
+        [2452, 54.9],
+        [2500, 54.9]
+      ],
       "inertia": 91.99,
       "inertiaWithoutBrake": 91.99,
       "brakeHoldingTorque": null,
@@ -3559,6 +4409,12 @@
       "peakTorque": 95.49,
       "ratedSpeed": 1500,
       "maxSpeed": 2500,
+      "torqueCurve": [
+        [0, 95.5],
+        [2271, 95.5],
+        [2452, 54.9],
+        [2500, 54.9]
+      ],
       "inertia": 91.99,
       "inertiaWithoutBrake": 91.99,
       "brakeHoldingTorque": 40,
@@ -3588,6 +4444,13 @@
       "peakTorque": 119.37,
       "ratedSpeed": 1500,
       "maxSpeed": 2200,
+      "torqueCurve": [
+        [0, 119],
+        [1836, 119],
+        [2079, 62.1],
+        [2163, 41.1],
+        [2200, 41.1]
+      ],
       "inertia": 106.65,
       "inertiaWithoutBrake": 106.65,
       "brakeHoldingTorque": null,
@@ -3616,6 +4479,13 @@
       "peakTorque": 119.37,
       "ratedSpeed": 1500,
       "maxSpeed": 2200,
+      "torqueCurve": [
+        [0, 119],
+        [1836, 119],
+        [2079, 62.1],
+        [2163, 41.1],
+        [2200, 41.1]
+      ],
       "inertia": 106.65,
       "inertiaWithoutBrake": 106.65,
       "brakeHoldingTorque": 40,
@@ -3644,6 +4514,11 @@
       "peakTorque": 8.59,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 8.59],
+        [1987, 8.59],
+        [2000, 8.52]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": null,
@@ -3673,6 +4548,11 @@
       "peakTorque": 8.59,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 8.59],
+        [1987, 8.59],
+        [2000, 8.52]
+      ],
       "inertia": 4.55,
       "inertiaWithoutBrake": 4.55,
       "brakeHoldingTorque": 10.4,
@@ -3702,6 +4582,13 @@
       "peakTorque": 17.19,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 17.2],
+        [1764, 17.2],
+        [1937, 14.6],
+        [1996, 14.2],
+        [2000, 2.49]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": null,
@@ -3731,6 +4618,13 @@
       "peakTorque": 17.19,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 17.2],
+        [1764, 17.2],
+        [1937, 14.6],
+        [1996, 14.2],
+        [2000, 2.49]
+      ],
       "inertia": 8.4,
       "inertiaWithoutBrake": 8.4,
       "brakeHoldingTorque": 10.4,
@@ -3760,6 +4654,15 @@
       "peakTorque": 25.78,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 25.8],
+        [1493, 25.8],
+        [1656, 20.9],
+        [1824, 15.9],
+        [1950, 12],
+        [1996, 11.9],
+        [2000, 4.38]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": null,
@@ -3789,6 +4692,15 @@
       "peakTorque": 25.78,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 25.8],
+        [1493, 25.8],
+        [1656, 20.9],
+        [1824, 15.9],
+        [1950, 12],
+        [1996, 11.9],
+        [2000, 4.38]
+      ],
       "inertia": 12.28,
       "inertiaWithoutBrake": 12.28,
       "brakeHoldingTorque": 10.4,
@@ -3818,6 +4730,14 @@
       "peakTorque": 34.38,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 34.4],
+        [1590, 34.4],
+        [1774, 27],
+        [1950, 19.8],
+        [1996, 19.6],
+        [2000, 5.77]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": null,
@@ -3847,6 +4767,14 @@
       "peakTorque": 34.38,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 34.4],
+        [1590, 34.4],
+        [1774, 27],
+        [1950, 19.8],
+        [1996, 19.6],
+        [2000, 5.77]
+      ],
       "inertia": 16.15,
       "inertiaWithoutBrake": 16.15,
       "brakeHoldingTorque": 10.4,
@@ -3876,6 +4804,12 @@
       "peakTorque": 34.38,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 34.4],
+        [1987, 34.4],
+        [1996, 33.8],
+        [2000, 5.91]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": null,
@@ -3905,6 +4839,12 @@
       "peakTorque": 34.38,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 34.4],
+        [1987, 34.4],
+        [1996, 33.8],
+        [2000, 5.91]
+      ],
       "inertia": 28.44,
       "inertiaWithoutBrake": 28.44,
       "brakeHoldingTorque": 40,
@@ -3934,6 +4874,14 @@
       "peakTorque": 57.3,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 57.3],
+        [1598, 57.3],
+        [1793, 37.9],
+        [1958, 20.9],
+        [1996, 20.9],
+        [2000, 8.97]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": null,
@@ -3963,6 +4911,14 @@
       "peakTorque": 57.3,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 57.3],
+        [1598, 57.3],
+        [1793, 37.9],
+        [1958, 20.9],
+        [1996, 20.9],
+        [2000, 8.97]
+      ],
       "inertia": 39.82,
       "inertiaWithoutBrake": 39.82,
       "brakeHoldingTorque": 40,
@@ -3992,6 +4948,14 @@
       "peakTorque": 85.94,
       "ratedSpeed": 1000,
       "maxSpeed": 1500,
+      "torqueCurve": [
+        [0, 85.9],
+        [1093, 85.9],
+        [1242, 65.7],
+        [1392, 45],
+        [1476, 33.6],
+        [1500, 33.6]
+      ],
       "inertia": 63.37,
       "inertiaWithoutBrake": 63.37,
       "brakeHoldingTorque": null,
@@ -4021,6 +4985,14 @@
       "peakTorque": 85.94,
       "ratedSpeed": 1000,
       "maxSpeed": 1500,
+      "torqueCurve": [
+        [0, 85.9],
+        [1093, 85.9],
+        [1242, 65.7],
+        [1392, 45],
+        [1476, 33.6],
+        [1500, 33.6]
+      ],
       "inertia": 63.37,
       "inertiaWithoutBrake": 63.37,
       "brakeHoldingTorque": 40,
@@ -4050,6 +5022,13 @@
       "peakTorque": 113.45,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 113],
+        [1687, 113],
+        [1904, 56],
+        [1965, 39.5],
+        [2000, 39.5]
+      ],
       "inertia": 91.99,
       "inertiaWithoutBrake": 91.99,
       "brakeHoldingTorque": null,
@@ -4079,6 +5058,13 @@
       "peakTorque": 113.45,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 113],
+        [1687, 113],
+        [1904, 56],
+        [1965, 39.5],
+        [2000, 39.5]
+      ],
       "inertia": 91.99,
       "inertiaWithoutBrake": 91.99,
       "brakeHoldingTorque": 40,
@@ -4108,6 +5094,14 @@
       "peakTorque": 131.3,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 131],
+        [1679, 131],
+        [1924, 47.3],
+        [1958, 39.9],
+        [1983, 34.2],
+        [2000, 26.2]
+      ],
       "inertia": 106.65,
       "inertiaWithoutBrake": 106.65,
       "brakeHoldingTorque": null,
@@ -4137,6 +5131,14 @@
       "peakTorque": 131.3,
       "ratedSpeed": 1000,
       "maxSpeed": 2000,
+      "torqueCurve": [
+        [0, 131],
+        [1679, 131],
+        [1924, 47.3],
+        [1958, 39.9],
+        [1983, 34.2],
+        [2000, 26.2]
+      ],
       "inertia": 106.65,
       "inertiaWithoutBrake": 106.65,
       "brakeHoldingTorque": 40,

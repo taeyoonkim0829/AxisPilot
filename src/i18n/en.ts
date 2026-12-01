@@ -526,7 +526,7 @@ export const en: Record<string, string> = {
   'CMMT-ST는 내장 제동저항이 없습니다. 회생 에너지가 있어 외부 제동저항을 권장합니다':
     'CMMT-ST has no integrated braking resistor. With regenerative energy an external braking resistor is recommended',
   '토크-회전수 선도': 'Torque-speed curve',
-  '{rpm} rpm, 48 V 선도 (최대 토크)': '{rpm} rpm, 48 V curve (peak torque)',
+  '{rpm} rpm, 선도의 최대 토크': '{rpm} rpm, max. torque on the curve',
   '모터 케이블': 'Motor cable',
   '엔코더 케이블': 'Encoder cable',
   '엔코더 어댑터': 'Encoder adapter',

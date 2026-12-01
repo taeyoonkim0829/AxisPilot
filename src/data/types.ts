@@ -177,7 +177,7 @@ export interface Motor {
   preferredController?: string | null
   /** stepper motor: torque limited by `torqueCurve` */
   stepper?: boolean
-  /** [rpm, Nm] max. torque at 48 V DC (steppers) */
+  /** [rpm, Nm] max. torque by speed, from the data sheet curve (steppers at 48 V DC, servos at the lower supply) */
   torqueCurve?: [number, number][] | null
   /** Festo: order type of the base configuration (smooth shaft, single-turn encoder …) and its part number */
   orderCode?: string | null

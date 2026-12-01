@@ -1,0 +1,40 @@
+// Writes the max. torque curves read from the makers' charts (scripts/torque-curves/<maker>.py → JSON of
+// { model: { chart: { points: [[rpm / max. speed, torque / peak torque], …] } } }) into the motor files as
+// `torqueCurve` [[rpm, Nm], …], scaled by each item's maxSpeed and peakTorque: inserted after its "maxSpeed" line
+// (the files are hand-formatted, so they are edited as text), replacing an earlier curve.
+// node scripts/torque-curves/apply.mjs <charts.json> <chart priority, '|' separated; * = any other chart, !name = never> <motor JSON files…>
+import { readFileSync, writeFileSync } from 'node:fs'
+
+const [charts, priority, ...files] = process.argv.slice(2)
+const res = JSON.parse(readFileSync(charts, 'utf8'))
+const order = priority.split('|')
+const rank = (k) => (order.includes(`!${k}`) ? Infinity : order.includes(k) ? order.indexOf(k) : order.includes('*') ? order.indexOf('*') : Infinity)
+const round = (v) => Number(v.toPrecision(3))
+let written = 0
+const missing = []
+for (const file of files) {
+  const lines = readFileSync(file, 'utf8').split('\n')
+  const out = []
+  let item = null
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (/^\s*"torqueCurve": \[/.test(line)) {
+      while (!/^\s*\],?$/.test(lines[i])) i++ // drop the old curve
+      continue
+    }
+    const id = line.match(/^\s*"model": "(.+)",$/)
+    if (id) item = { model: id[1].replace(/ \(brake\)$/, ''), peak: null }
+    const peak = line.match(/^\s*"peakTorque": ([\d.]+),$/)
+    if (peak && item) item.peak = Number(peak[1])
+    out.push(line)
+    const max = line.match(/^(\s*)"maxSpeed": ([\d.]+),$/)
+    if (!max || !item) continue
+    const chart = Object.entries(res[item.model] ?? {}).filter(([k]) => rank(k) < Infinity).sort(([a], [b]) => rank(a) - rank(b))[0]
+    if (!chart || item.peak == null) { missing.push(item.model); continue }
+    const pts = chart[1].points.map(([u, t]) => `[${Math.round(u * Number(max[2]))}, ${round(t * item.peak)}]`)
+    out.push(`${max[1]}"torqueCurve": [`, ...pts.map((p, j) => `${max[1]}  ${p}${j < pts.length - 1 ? ',' : ''}`), `${max[1]}],`)
+    written++
+  }
+  writeFileSync(file, out.join('\n'))
+}
+console.log(`${written} curves written; without a chart: ${[...new Set(missing)].join(' ') || '-'}`)

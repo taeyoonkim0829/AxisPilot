@@ -104,7 +104,7 @@ export function evaluateDrive(
   let pressPeak = 0
   let pressOverTime = 0
   let pressing = false
-  // Steppers: the torque available falls with speed (data sheet curve at 48 V)
+  // The torque available falls with speed: the data sheet's max. torque curve (steppers at 48 V, servos at the lower supply)
   const curve = motor.torqueCurve
   let curveRatio = 0
   let curveAt_: [number, number, number] = [0, 0, 0] // torque, limit, rpm at the tightest sample
@@ -157,7 +157,7 @@ export function evaluateDrive(
   if (curve) {
     checks.push({
       ...check('토크-회전수 선도', curveAt_[0], curveAt_[1], 'Nm'),
-      note: '{rpm} rpm, 48 V 선도 (최대 토크)',
+      note: '{rpm} rpm, 선도의 최대 토크',
       noteArgs: { rpm: Math.round(curveAt_[2]) },
     })
   }
