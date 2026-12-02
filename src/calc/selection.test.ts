@@ -184,6 +184,16 @@ describe('axis order options', () => {
     expect(belt.some((a) => a.family === 'ELGD')).toBe(true)
   })
 
+  it('takes ELGD axes off the list whose mounting type does not reach the stroke', () => {
+    const open = { ...defaultSettings, families: ['ELGD'] as AxisFamily[], drives: ['belt'] as DriveKind[] }
+    const ids = (stroke: number, s = open) => selectAxes(axes, { ...req, stroke }, s).map((e) => e.axis.id)
+    // M: 1400, the -120-L sizes 1370
+    expect(ids(1380, { ...open, axisMounting: 'M' })).not.toContain('ELGD-TB-KF-120-…-L')
+    expect(ids(1380, { ...open, axisMounting: 'M' })).toContain('ELGD-TB-KF-120')
+    expect(ids(1500, { ...open, axisMounting: 'M' })).toEqual([])
+    expect(ids(1500)).toContain('ELGD-TB-KF-120')
+  })
+
   it('adds an additional slide and the belt to the type code, lengthening the ordered stroke', () => {
     const plain = evaluateAxis(elgd, req, defaultSettings)!
     const e = evaluateAxis(elgd, req, { ...defaultSettings, additionalSlide: 'right', beltMaterial: { ELGD: 'PU1', EGC: null } })!

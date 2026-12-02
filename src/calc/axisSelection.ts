@@ -1184,5 +1184,7 @@ export function selectAxes(
     .filter((e): e is AxisEvaluation => e !== null)
     // 표준 스트로크: only axes with a standard stroke long enough (no modular order)
     .filter((e) => !settings.standardStroke || !e.order.modular)
+    // a mounting type (M / M7) the axis cannot take at this stroke: not offered, like a missing option
+    .filter((e) => !e.options?.mounting || req.stroke + e.options.extension <= maxStrokeOf(e.axis, e.options))
     .sort((a, b) => statusOrder[a.status] - statusOrder[b.status] || a.axisMass - b.axisMass)
 }
