@@ -158,7 +158,7 @@ export interface Settings {
   families: AxisSeries[]
   drives: DriveKind[]
   makers: MotorMaker[]
-  /** power supplies the motors may run on (`motorSupply`); motors without supply data are always listed */
+  /** power supplies the motors may run on (`motorSupplies`); motors without supply data are always listed */
   supplies: Supply[]
   /** motor families (`Motor.family`) turned off; families not listed are included */
   excludedMotorFamilies: string[]
@@ -233,8 +233,11 @@ export const defaultSettings: Settings = {
   homeContact: 'NO',
 }
 
-/** Motor power supply: 200–240 V AC, 380–480 V AC, 24 V DC, 48 V DC */
-export type Supply = 'ac230' | 'ac400' | 'dc24' | 'dc48'
+/** Motor power supply: 3-phase 200–240 V AC ('ac230'), 1-phase 200–240 V AC, 380–480 V AC, 24 V DC, 48 V DC */
+export type Supply = 'ac230' | 'ac230-1p' | 'ac400' | 'dc24' | 'dc48'
+
+/** The 200–240 V AC supply is 1-phase only: the drives' 1-phase input, the motors' 1-phase torque curves */
+export const singlePhase = (s: Pick<Settings, 'supplies'>) => s.supplies.includes('ac230-1p') && !s.supplies.includes('ac230')
 
 export type Status = 'ok' | 'warn' | 'fail'
 

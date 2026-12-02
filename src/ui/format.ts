@@ -64,8 +64,8 @@ export const moveLabel = (back: boolean, vertical: VerticalDirection | null) => 
   return (vertical === 'up') !== back ? '상승' : '하강'
 }
 
-/** Motor power supply (`Settings.supplies`, `motorSupply`) */
-export const supplyLabel: Record<Supply, string> = { ac230: '200-240VAC', ac400: '380-480VAC', dc24: '24VDC', dc48: '48VDC' }
+/** Motor power supply (`Settings.supplies`, `motorSupplies`) */
+export const supplyLabel: Record<Supply, string> = { ac230: '200-240VAC 3P', 'ac230-1p': '200-240VAC 1P', ac400: '380-480VAC', dc24: '24VDC', dc48: '48VDC' }
 
 export const cableRoleLabel: Record<CableChoice['role'], string> = {
   motor: '모터 케이블',

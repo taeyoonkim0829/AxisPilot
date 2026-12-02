@@ -1,6 +1,8 @@
 """Mitsubishi MR-J5 / MR-J4 catalogs: 'Torque characteristics' charts (vector, tick labels as text). The
-short-duration running range's boundary, the lower of the supplies drawn (3-phase: thick grey; 1-phase / the lower
-400 V class line: thin black), of the 'Standard torque' chart; rpm from the ticks, torque / the curve's plateau."""
+short-duration running range's boundary of the 'Standard torque' chart: 200 V amplifier 3-phase 200 V (thick grey) as
+`points`, the lower of it and 1-phase 200 V (thin black) as `points1P`; 400 V the lower of 400 V (grey) and 380 V
+(black); rpm from the ticks, torque / the curve's plateau.
+python mitsubishi.py <catalog.pdf> <out.json> <pages, comma separated, 1-based>"""
 import pymupdf, sys, re, json, collections
 sys.stdout.reconfigure(encoding="utf-8")
 f, out, pages = sys.argv[1], sys.argv[2], [int(x) for x in sys.argv[3].split(",")]
@@ -76,18 +78,23 @@ for pno in pages:
         xs = sorted({round(x, 0) for a, b in G + B for x in (a[0], b[0])} | {lo + (hi - lo) * i / 300 for i in range(301)})
         eg, eb = envelope(G, xs), envelope(B, xs) if B else [None] * len(xs)
         if cap: eg = [min(g_, cap) if g_ is not None else None for g_ in eg]
-        pts = [(x, min(g_, b_) if b_ is not None else g_) for x, g_, b_ in zip(xs, eg, eb) if g_ is not None]
-        while len(pts) > 2 and pts[-1][1] < 0.03 * top: pts.pop()
-        end = pts[-1][0]
-        P = [[max(0, round(x)), round(y / top, 4)] for x, y in pts]
-        P[0][0] = 0
-        for i in range(1, len(P)): P[i][1] = min(P[i][1], P[i - 1][1])
-        th = [P[0]]
-        for i in range(1, len(P) - 1):
-            (a1, a2), (b1, b2), (c1, c2) = th[-1], P[i], P[i + 1]
-            if abs((b2 - a2) * (c1 - a1) - (c2 - a2) * (b1 - a1)) > 2e-4 * (c1 - a1 + 1): th.append(P[i])
-        th.append(P[-1])
         amp = "400" if re.search(r"400 ?V (class )?servo amplifier|400 V 서보", p.get_text()) else "200"
-        res.setdefault(model, {})[f"p{pno}|{amp}" + ("|inc" if increased else "")] = {"R": [round(v, 1) for v in R], "poly": [[round((x - bx) / ax, 2), round((y - by) / ay, 2)] for x, y in pts], "page": pno, "absolute": True, "plateau": round(top, 3), "end": round(end), "oneLine": not B, "points": th}
+        def curve(lower):  # the grey line, or the lower of grey and black
+            pts = [(x, min(g_, b_) if lower and b_ is not None else g_) for x, g_, b_ in zip(xs, eg, eb) if g_ is not None]
+            while len(pts) > 2 and pts[-1][1] < 0.03 * top: pts.pop()
+            P = [[max(0, round(x)), round(y / top, 4)] for x, y in pts]
+            P[0][0] = 0
+            for i in range(1, len(P)): P[i][1] = min(P[i][1], P[i - 1][1])
+            th = [P[0]]
+            for i in range(1, len(P) - 1):
+                (a1, a2), (b1, b2), (c1, c2) = th[-1], P[i], P[i + 1]
+                if abs((b2 - a2) * (c1 - a1) - (c2 - a2) * (b1 - a1)) > 2e-4 * (c1 - a1 + 1): th.append(P[i])
+            th.append(P[-1])
+            return pts, th
+        # 200 V amplifier: grey = 3-phase 200 V, black = 1-phase 200 V (points1P); 400 V: black = 3-phase 380 V, the lower kept
+        pts, th = curve(amp == "400")
+        entry = {"R": [round(v, 1) for v in R], "poly": [[round((x - bx) / ax, 2), round((y - by) / ay, 2)] for x, y in pts], "page": pno, "absolute": True, "plateau": round(top, 3), "end": round(pts[-1][0]), "oneLine": not B, "points": th}
+        if amp == "200" and B: entry["points1P"] = curve(True)[1]
+        res.setdefault(model, {})[f"p{pno}|{amp}" + ("|inc" if increased else "")] = entry
 json.dump(res, open(out, "w", encoding="utf-8"), ensure_ascii=False)
 print(len(res), "models", problems)

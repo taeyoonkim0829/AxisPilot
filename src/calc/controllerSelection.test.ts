@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { axes, brakingResistors, cables, controllers, motors } from '../data'
 import { evaluateAxis } from './axisSelection'
 import { attachController, motorCurrent, selectController } from './controllerSelection'
-import { evaluateDrive, motorSupply } from './motorSelection'
+import { evaluateDrive, motorSupplies } from './motorSelection'
 import { defaultSettings, type Requirements } from './types'
 
 const data = { controllers, resistors: brakingResistors, cables }
@@ -196,18 +196,44 @@ describe('Mitsubishi drive packages (data)', () => {
   })
 })
 
-describe('motorSupply', () => {
+describe('motorSupplies', () => {
   const m = motors[0]
+  const of = (id: string) => motorSupplies(motors.find((x) => x.id === id)!)
   it('reads the voltage, else the drive range', () => {
-    expect(motorSupply({ ...m, voltage: 200, controller: null })).toBe('ac230')
-    expect(motorSupply({ ...m, voltage: 400, controller: null })).toBe('ac400')
-    expect(motorSupply({ ...m, voltage: 48, controller: null })).toBe('dc48')
-    expect(motorSupply({ ...m, voltage: 24, controller: null })).toBe('dc24')
-    expect(motorSupply({ ...m, voltage: null, controller: 'CMMT-AS-3A' })).toBe('ac230')
-    expect(motorSupply({ ...m, voltage: null, controller: 'CMMT-AS-11A' })).toBe('ac400')
-    expect(motorSupply({ ...m, voltage: null, controller: 'CMMT-ST' })).toBe('dc48')
-    expect(motorSupply({ ...m, voltage: null, controller: 'V90-200V' })).toBe('ac230')
-    expect(motorSupply({ ...m, voltage: null, controller: null })).toBeNull()
+    expect(motorSupplies({ ...m, voltage: 400, controller: null })).toEqual(['ac400'])
+    expect(motorSupplies({ ...m, voltage: 48, controller: null })).toEqual(['dc48'])
+    expect(motorSupplies({ ...m, voltage: 24, controller: null })).toEqual(['dc24'])
+    expect(motorSupplies({ ...m, voltage: null, controller: 'CMMT-AS-11A' })).toEqual(['ac400'])
+    expect(motorSupplies({ ...m, voltage: null, controller: 'CMMT-ST' })).toEqual(['dc48'])
+    expect(motorSupplies({ ...m, voltage: null, controller: null })).toEqual([])
+    // 200–240 V without drive data: either phase
+    expect(motorSupplies({ ...m, voltage: 200, controller: null })).toEqual(['ac230', 'ac230-1p'])
+  })
+  it('takes 1- or 3-phase 200–240 V from the drives the motor runs on', () => {
+    expect(of('EMMT-AS-60-S-LS')).toEqual(['ac230-1p']) // CMMT-AS-3A: 1~ 230 V
+    expect(of('APMC-FALR5A')).toEqual(['ac230']) // L7NHA: 3~ only
+    expect(of('1FL6022-2AF21-1LG1')).toEqual(['ac230', 'ac230-1p']) // V90 FSA
+    expect(of('1FL6052-2AF21-2LG1')).toEqual(['ac230']) // V90 FSD: 3~ only
+    expect(of('HK-KT13W (200V)')).toEqual(['ac230', 'ac230-1p']) // MR-J5-10A
+    expect(of('HK-ST352W (200V)')).toEqual(['ac230']) // MR-J5-350A
+  })
+})
+
+describe('1-phase supply', () => {
+  const onePhase = { supplies: ['ac230-1p' as const] }
+  it('checks the 1-phase torque curve where the chart has one', () => {
+    const m = motors.find((x) => x.id === 'HK-KT103W (200V)')!
+    expect(m.torqueCurve1P!.at(-1)![1]).toBeLessThan(m.torqueCurve!.at(-1)![1])
+    const limit = (s: Partial<typeof defaultSettings>) =>
+      run('ELGD-BS-KF-60-…10P', m.id, { velocity: 0.8 }, s).drive.checks.find((c) => c.label === '토크-회전수 선도')!.limit!
+    expect(limit(onePhase)).toBeLessThan(limit({ supplies: ['ac230'] }))
+  })
+  it('picks a drive with 1-phase input and limits MR-J5-100A / -200A to 75 % load above 750 W', () => {
+    const { selection } = run('ELGD-BS-KF-60-…10P', 'HK-KT103W (200V)', {}, onePhase)
+    expect(selection.controller!.supply).toContain('1~')
+    const c = selection.checks.find((x) => x.label === '단상 입력 실효 토크')
+    expect(c?.limit).toBeCloseTo(0.75 * motors.find((x) => x.id === 'HK-KT103W (200V)')!.ratedTorque)
+    expect(run('ELGD-BS-KF-60-…10P', 'HK-KT103W (200V)').selection.checks.some((x) => x.label === '단상 입력 실효 토크')).toBe(false)
   })
 })
 

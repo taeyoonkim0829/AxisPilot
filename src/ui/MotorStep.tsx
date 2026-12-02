@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { ParallelLayout } from '../calc/axisSelection'
-import { motorSupply, type DriveEvaluation } from '../calc/motorSelection'
+import { motorSupplies, type DriveEvaluation } from '../calc/motorSelection'
 import type { Settings, Supply } from '../calc/types'
 import { motorFamilies, motors } from '../data'
 import type { MotorMaker } from '../data/types'
@@ -30,15 +30,15 @@ interface Props {
 
 const makers: MotorMaker[] = ['Festo', 'Siemens', 'Mitsubishi', 'LS']
 
-const supplies: Supply[] = ['ac400', 'ac230', 'dc48', 'dc24']
-/** Power supply a maker starts on: the 400 V class for Festo and Siemens, 200 V for Mitsubishi and LS */
+const supplies: Supply[] = ['ac400', 'ac230', 'ac230-1p', 'dc48', 'dc24']
+/** Power supply a maker starts on: the 400 V class for Festo and Siemens, 3-phase 200 V for Mitsubishi and LS */
 const makerSupply: Record<MotorMaker, Supply> = { Festo: 'ac400', Siemens: 'ac400', Mitsubishi: 'ac230', LS: 'ac230' }
 
-/** Power supplies each motor family runs on (`motorSupply`), in the order of the supply buttons */
+/** Power supplies each motor family runs on (`motorSupplies`), in the order of the supply buttons */
 const familySupplies = new Map(
   Object.values(motorFamilies)
     .flat()
-    .map((f) => [f, supplies.filter((s) => motors.some((m) => m.family === f && motorSupply(m) === s))]),
+    .map((f) => [f, supplies.filter((s) => motors.some((m) => m.family === f && motorSupplies(m).includes(s)))]),
 )
 /** The supply to switch to for a family: the current one if it runs on it, else its first */
 const supplyFor = (family: string, current: Supply) => {

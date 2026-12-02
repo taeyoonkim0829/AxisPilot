@@ -9,9 +9,9 @@ it('every motor offered has a mass', () => {
 // Torque-speed curves read from the data sheet charts: from standstill at the peak torque, never rising, not beyond the max. speed.
 it('torque curves start at the peak torque and fall with speed up to the max. speed at most', () => {
   const bad = motors
-    .filter((m) => m.torqueCurve && !m.stepper)
-    .filter((m) => {
-      const c = m.torqueCurve!
+    .filter((m) => !m.stepper)
+    .flatMap((m) => [m.torqueCurve, m.torqueCurve1P].filter((c) => c != null).map((c) => ({ m, c })))
+    .filter(({ m, c }) => {
       return (
         c[0][0] !== 0 ||
         Math.abs(c[0][1] / m.peakTorque - 1) > 0.01 ||
@@ -20,5 +20,5 @@ it('torque curves start at the peak torque and fall with speed up to the max. sp
         c.at(-1)![0] > (m.maxSpeed ?? m.ratedSpeed) * 1.01
       )
     })
-  expect(bad.map((m) => m.model)).toEqual([])
+  expect(bad.map(({ m }) => m.model)).toEqual([])
 })

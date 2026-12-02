@@ -179,6 +179,8 @@ export interface Motor {
   stepper?: boolean
   /** [rpm, Nm] max. torque by speed, from the data sheet curve (steppers at 48 V DC, servos at the lower supply) */
   torqueCurve?: [number, number][] | null
+  /** [rpm, Nm] the same on 1-phase 200–240 V AC where the chart draws it (Mitsubishi); else `torqueCurve` stands */
+  torqueCurve1P?: [number, number][] | null
   /** Festo: order type of the base configuration (smooth shaft, single-turn encoder …) and its part number */
   orderCode?: string | null
   partNumber?: string | null
@@ -210,7 +212,12 @@ export interface Controller {
   maker: string
   partNumber: string
   motorType: 'AS' | 'ST' | null
+  /** mains input as the manual gives it; `1~` = takes 1-phase, `3~ 2…` = takes 3-phase 200–240 V (`motorSupplies`) */
   supply: string
+  /** on 1-phase input: the highest effective load ratio (RMS / rated motor torque) allowed (MR-J5 / MR-J4 -100A, -200A: 0.75) */
+  singlePhaseLoad?: number | null
+  /** W, `singlePhaseLoad` applies only to motors rated above this (MR-J5: 750) */
+  singlePhaseLoadAbove?: number | null
   /**
    * Festo '3A' (1-phase 230 V), '11A' (3-phase 400 V), 'ST' (24/48 V DC); Siemens S210 '1AC' / '3AC', V90 '200V' /
    * '400V'. With the family it names the drive range a motor's `controller` points to (`driveRange`).

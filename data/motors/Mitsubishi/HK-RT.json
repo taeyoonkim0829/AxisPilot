@@ -17,7 +17,7 @@
       "standstillTorque": null,
       "ratedSpeed": 3000,
       "maxSpeed": 6700,
-      "torqueCurve": [
+      "torqueCurve1P": [
         [0, 8],
         [2590, 8],
         [2596, 7.99],
@@ -35,6 +35,21 @@
         [4464, 3.61],
         [6657, 2.26],
         [6674, 2.26]
+      ],
+      "torqueCurve": [
+        [0, 8],
+        [2984, 8],
+        [3039, 7.87],
+        [3172, 7.56],
+        [3327, 7.19],
+        [3460, 6.88],
+        [3726, 6.25],
+        [3859, 5.94],
+        [4014, 5.57],
+        [4147, 5.26],
+        [4413, 4.63],
+        [4463, 4.52],
+        [6674, 3.16]
       ],
       "torqueConstant": null,
       "windingResistance": null,
@@ -71,13 +86,18 @@
       "standstillTorque": null,
       "ratedSpeed": 3000,
       "maxSpeed": 6700,
-      "torqueCurve": [
+      "torqueCurve1P": [
         [0, 11.9],
         [2548, 11.9],
         [3623, 9.42],
         [4284, 7.89],
         [4471, 7.46],
         [6642, 3.97]
+      ],
+      "torqueCurve": [
+        [0, 11.9],
+        [2991, 11.9],
+        [6642, 4.96]
       ],
       "torqueConstant": null,
       "windingResistance": null,
@@ -114,7 +134,7 @@
       "standstillTorque": null,
       "ratedSpeed": 3000,
       "maxSpeed": 6700,
-      "torqueCurve": [
+      "torqueCurve1P": [
         [0, 15.9],
         [2308, 15.9],
         [3125, 13],
@@ -124,6 +144,15 @@
         [4363, 8.57],
         [4979, 6.37],
         [6662, 4.77]
+      ],
+      "torqueCurve": [
+        [0, 15.9],
+        [3000, 15.9],
+        [3324, 14.6],
+        [3943, 12.1],
+        [4363, 10.4],
+        [4979, 7.98],
+        [6662, 6.37]
       ],
       "torqueConstant": null,
       "windingResistance": null,
@@ -550,7 +579,7 @@
       "standstillTorque": null,
       "ratedSpeed": 3000,
       "maxSpeed": 6700,
-      "torqueCurve": [
+      "torqueCurve1P": [
         [0, 8],
         [2590, 8],
         [2596, 7.99],
@@ -568,6 +597,21 @@
         [4464, 3.61],
         [6657, 2.26],
         [6674, 2.26]
+      ],
+      "torqueCurve": [
+        [0, 8],
+        [2984, 8],
+        [3039, 7.87],
+        [3172, 7.56],
+        [3327, 7.19],
+        [3460, 6.88],
+        [3726, 6.25],
+        [3859, 5.94],
+        [4014, 5.57],
+        [4147, 5.26],
+        [4413, 4.63],
+        [4463, 4.52],
+        [6674, 3.16]
       ],
       "torqueConstant": null,
       "windingResistance": null,
@@ -604,13 +648,18 @@
       "standstillTorque": null,
       "ratedSpeed": 3000,
       "maxSpeed": 6700,
-      "torqueCurve": [
+      "torqueCurve1P": [
         [0, 11.9],
         [2548, 11.9],
         [3623, 9.42],
         [4284, 7.89],
         [4471, 7.46],
         [6642, 3.97]
+      ],
+      "torqueCurve": [
+        [0, 11.9],
+        [2991, 11.9],
+        [6642, 4.96]
       ],
       "torqueConstant": null,
       "windingResistance": null,
@@ -647,7 +696,7 @@
       "standstillTorque": null,
       "ratedSpeed": 3000,
       "maxSpeed": 6700,
-      "torqueCurve": [
+      "torqueCurve1P": [
         [0, 15.9],
         [2308, 15.9],
         [3125, 13],
@@ -657,6 +706,15 @@
         [4363, 8.57],
         [4979, 6.37],
         [6662, 4.77]
+      ],
+      "torqueCurve": [
+        [0, 15.9],
+        [3000, 15.9],
+        [3324, 14.6],
+        [3943, 12.1],
+        [4363, 10.4],
+        [4979, 7.98],
+        [6662, 6.37]
       ],
       "torqueConstant": null,
       "windingResistance": null,

@@ -2,8 +2,8 @@
 // servo drive, cables and braking resistor.
 import type { BrakingResistor, Cable, Controller, Motor } from '../data/types'
 import type { AxisEvaluation } from './axisSelection'
-import { motorTorqueFn, regeneration, type DriveEvaluation } from './motorSelection'
-import { check, worstStatus, type Check, type Settings, type Status } from './types'
+import { drivesOf, motorTorqueFn, regeneration, type DriveEvaluation } from './motorSelection'
+import { check, singlePhase, worstStatus, type Check, type Settings, type Status } from './types'
 
 export interface CableChoice {
   role: Cable['role']
@@ -62,9 +62,6 @@ export interface DrivePackageData {
 /** Drives without an integrated braking resistor (CMMT-ST): below this energy per braking event the supply takes it */
 const ST_REGEN_LIMIT = 1
 
-/** Drive range a drive belongs to, as a motor's `controller` names it (CMMT-AS-3A, CMMT-ST, S210-1AC, V90-400V …) */
-export const driveRange = (c: Controller) => (c.voltageClass === 'ST' ? c.family : `${c.family}-${c.voltageClass}`)
-
 const lengthKey = (l: number) => String(Math.round(l * 10) / 10)
 
 /**
@@ -93,8 +90,9 @@ export function selectController(
 ): ControllerSelection | null {
   const { motor, gearbox } = drive
   if (!motor.controller) return null
-  const candidates = data.controllers
-    .filter((c) => driveRange(c) === motor.controller && (!c.motors || new RegExp(c.motors).test(motor.model)))
+  const onePhase = singlePhase(settings)
+  const candidates = drivesOf(motor, data.controllers)
+    .filter((c) => !onePhase || c.supply.includes('1~'))
     .toSorted((a, b) => a.nominalCurrent - b.nominalCurrent)
   const family = candidates[0]?.family ?? motor.controller
 
@@ -134,6 +132,12 @@ export function selectController(
       check('드라이브 최대 전류', peakCurrent, controller.peakCurrent, 'A'),
       check('최대 전류 지속 시간', overTime(controller), controller.peakDuration, 's'),
     )
+    // 1-phase input: some drives allow only part of the rated load (Mitsubishi -100A / -200A: 75 %)
+    if (onePhase && controller.singlePhaseLoad && (motor.ratedPower ?? Infinity) > (controller.singlePhaseLoadAbove ?? 0))
+      checks.push({
+        ...check('단상 입력 실효 토크', drive.rmsTorque, controller.singlePhaseLoad * motor.ratedTorque, 'Nm', '단상 입력: 실효 부하율 {load}% 이하'),
+        noteArgs: { load: Math.round(controller.singlePhaseLoad * 100) },
+      })
     if (!kt) notes.push({ text: '모터 토크 상수가 없어 전류를 계산하지 못했습니다' })
   } else {
     notes.push({ text: '이 모터에 맞는 드라이브 데이터가 없습니다' })

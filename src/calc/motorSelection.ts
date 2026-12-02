@@ -1,10 +1,10 @@
 // Motor (+ optional gearbox) sizing against an evaluated axis.
-import { gearboxesFor } from '../data'
-import type { Gearbox, Motor } from '../data/types'
+import { controllers, gearboxesFor } from '../data'
+import type { Controller, Gearbox, Motor } from '../data/types'
 import { curveAt, type AxisEvaluation, type AxisSample } from './axisSelection'
 import type { ControllerSelection } from './controllerSelection'
 import type { KitEvaluation } from './kitSelection'
-import { check, worstStatus, type Check, type Settings, type Status, type Supply } from './types'
+import { check, singlePhase, worstStatus, type Check, type Settings, type Status, type Supply } from './types'
 
 export interface DriveEvaluation {
   motor: Motor
@@ -105,7 +105,7 @@ export function evaluateDrive(
   let pressOverTime = 0
   let pressing = false
   // The torque available falls with speed: the data sheet's max. torque curve (steppers at 48 V, servos at the lower supply)
-  const curve = motor.torqueCurve
+  const curve = (singlePhase(settings) && motor.torqueCurve1P) || motor.torqueCurve
   let curveRatio = 0
   let curveAt_: [number, number, number] = [0, 0, 0] // torque, limit, rpm at the tightest sample
   for (const s of axisEval.samples) {
@@ -220,14 +220,32 @@ export function gearboxOptionsFor(motor: Motor) {
   return gearboxesFor(motor).toSorted((a, b) => a.ratio - b.ratio)
 }
 
+/** Drive range a drive belongs to, as a motor's `controller` names it (CMMT-AS-3A, CMMT-ST, S210-1AC, V90-400V …) */
+export const driveRange = (c: Controller) => (c.voltageClass === 'ST' ? c.family : `${c.family}-${c.voltageClass}`)
+
+/** The drives a motor runs on: its drive range (`controller`), within the maker's combination table (`Controller.motors`) */
+export const drivesOf = (m: Motor, all: Controller[] = controllers) =>
+  all.filter((c) => driveRange(c) === m.controller && (!c.motors || new RegExp(c.motors).test(m.model)))
+
+const suppliesCache = new WeakMap<Motor, Supply[]>()
 /**
- * Power supply of a motor: from `voltage`, else from its drive range (`controller`); null when the data has neither.
+ * Power supplies a motor runs on: from `voltage`, else from its drive range (`controller`); empty when the data has
+ * neither. 200–240 V AC: 1-phase and / or 3-phase as its drives take them (`Controller.supply`), both without drive data.
  */
-export function motorSupply(m: Motor): Supply | null {
-  if (m.voltage != null) return m.voltage <= 30 ? 'dc24' : m.voltage <= 60 ? 'dc48' : m.voltage < 300 ? 'ac230' : 'ac400'
-  if (!m.controller) return null
-  if (m.controller.endsWith('ST')) return 'dc48'
-  return /-(3A|1AC|200V)$/.test(m.controller) ? 'ac230' : 'ac400'
+export function motorSupplies(m: Motor): Supply[] {
+  let s = suppliesCache.get(m)
+  if (s) return s
+  const v = m.voltage ?? (!m.controller ? null : m.controller.endsWith('ST') ? 48 : /-(3A|1AC|200V)$/.test(m.controller) ? 230 : 400)
+  if (v == null) s = []
+  else if (v <= 30) s = ['dc24']
+  else if (v <= 60) s = ['dc48']
+  else if (v >= 300) s = ['ac400']
+  else {
+    const drives = drivesOf(m)
+    s = drives.length ? (['ac230', 'ac230-1p'] as const).filter((x) => drives.some((c) => c.supply.includes(x === 'ac230' ? '3~ 2' : '1~'))) : ['ac230', 'ac230-1p']
+  }
+  suppliesCache.set(m, s)
+  return s
 }
 
 /**
@@ -238,7 +256,7 @@ export function motorSupply(m: Motor): Supply | null {
 /** The motors the step's filters list (maker, supply, family, brake) */
 export const motorListed = (m: Motor, settings: Settings) =>
   settings.makers.includes(m.maker) &&
-  [null, ...settings.supplies].includes(motorSupply(m)) &&
+  (motorSupplies(m).length === 0 || motorSupplies(m).some((s) => settings.supplies.includes(s))) &&
   !settings.excludedMotorFamilies.includes(m.family) &&
   (!settings.requireBrake || m.brake)
 
