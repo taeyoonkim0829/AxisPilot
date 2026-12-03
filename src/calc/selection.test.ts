@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { axes, brakingResistors, cables, controllers, gearboxes, guides, kits, motors, shafts } from '../data'
 import type { Axis, AxisFamily, DriveKind, Gearbox, Motor } from '../data/types'
-import { axisOptions, axisOrder, curveAt, evaluateAxis, guideLoads, memberLoads, parallelLayout, selectAxes, G, type AxisEvaluation } from './axisSelection'
+import { axisOptions, axisOrder, curveAt, evaluateAxis, guideLoads, memberLoads, minSlidePitch, parallelLayout, selectAxes, G, type AxisEvaluation } from './axisSelection'
 import { attachController } from './controllerSelection'
 import { attachKit } from './kitSelection'
 import { evaluateDrive, gearboxOptionsFor, gearboxStatus, selectMotors, type DriveEvaluation } from './motorSelection'
@@ -182,6 +182,22 @@ describe('axis order options', () => {
     // no belt axis offers M7: the choice is off, every belt axis stays
     const belt = selectAxes(axes, req, { ...open, drives: ['belt'] }).map((e) => e.axis)
     expect(belt.some((a) => a.family === 'ELGD')).toBe(true)
+  })
+
+  it('adds the lubrication adapter C to EGC, with the longer slides of the data sheet', () => {
+    const settings = { ...defaultSettings, lubricationAdapter: true }
+    expect(evaluateAxis(egc, req, settings)!.order).toEqual({ model: 'EGC-80-1000-TB-KF-0H-GK-C', partNumber: egc.moduleNumber, stroke: 1000, modular: true })
+    // KL with C: slide 146 (GK-C) + additional slide 146 (L17), no gap: 1000 + 146
+    const kl = evaluateAxis(egc, req, { ...settings, additionalSlide: 'left' })!
+    expect(kl.order.model).toBe('EGC-80-1146-TB-KF-0H-GK-KL-C')
+    expect(minSlidePitch(egc, true)).toBe(146)
+    expect(minSlidePitch(egc)).toBe(120)
+    // ELGD has no such option, EGC-50 leaves the list
+    expect(evaluateAxis(elgd, req, settings)!.order.model).toBe('ELGD-TB-KF-80-1000-0H-PU2')
+    const open = { ...settings, families: ['EGC'] as AxisFamily[], drives: ['belt'] as DriveKind[] }
+    const ids = selectAxes(axes, req, open).map((e) => e.axis.id)
+    expect(ids).toContain(egc.id)
+    expect(ids.some((id) => id.startsWith('EGC-50'))).toBe(false)
   })
 
   it('takes ELGD axes off the list whose mounting type does not reach the stroke', () => {

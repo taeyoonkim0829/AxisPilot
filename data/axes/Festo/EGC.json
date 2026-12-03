@@ -124,6 +124,7 @@
       "driveWidth": 69,
       "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 100, "gap": 0, "mass": 0.3, "inertia": 0.5632 },
       "beltMaterials": [{ "code": null, "noLoadTorque": 0.18 }, { "code": "PU2", "noLoadTorque": null }],
+      "lubricationAdapter": { "slideLength": 124.1, "additionalSlideLength": 125 },
       "typeCode": "EGC-70-…-TB-KF-0H-GK",
       "strokePartNumbers": {
         "300": "3012492",
@@ -198,6 +199,7 @@
       "driveWidth": 82,
       "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 120, "gap": 0, "mass": 0.55, "inertia": 1.2673 },
       "beltMaterials": [{ "code": null, "noLoadTorque": 0.4 }, { "code": "PU2", "noLoadTorque": null }],
+      "lubricationAdapter": { "slideLength": 146, "additionalSlideLength": 146 },
       "typeCode": "EGC-80-…-TB-KF-0H-GK",
       "strokePartNumbers": {
         "400": "575832",
@@ -271,6 +273,7 @@
       "driveWidth": 120,
       "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 200, "gap": 0, "mass": 2, "inertia": 8.61 },
       "beltMaterials": [{ "code": null, "noLoadTorque": 1.4 }, { "code": "PU2", "noLoadTorque": null }],
+      "lubricationAdapter": { "slideLength": 228.3, "additionalSlideLength": 236 },
       "typeCode": "EGC-120-…-TB-KF-0H-GK",
       "strokePartNumbers": {
         "400": "3013364",
@@ -345,6 +348,7 @@
       "driveWidth": 186,
       "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 280, "gap": 0, "mass": 6, "inertia": 88.46 },
       "beltMaterials": [{ "code": null, "noLoadTorque": 4.05 }, { "code": "PU2", "noLoadTorque": null }],
+      "lubricationAdapter": { "slideLength": 307.4, "additionalSlideLength": 308 },
       "typeCode": "EGC-185-…-TB-KF-0H-GK",
       "strokePartNumbers": null,
       "moduleNumber": "556817",
@@ -415,6 +419,7 @@
         "1000"
       ],
       "interfaceCode": "S38",
+      "lubricationAdapter": { "slideLength": 124.1 },
       "typeCode": "EGC-70-…-BS-10P-KF-0H-ML-GK",
       "strokePartNumbers": {
         "100": "3013388",
@@ -521,6 +526,7 @@
         2000
       ],
       "interfaceCode": "S48",
+      "lubricationAdapter": { "slideLength": 146 },
       "typeCode": "EGC-80-…-BS-10P-KF-0H-ML-GK",
       "strokePartNumbers": {
         "100": "3013532",
@@ -649,6 +655,7 @@
         2000
       ],
       "interfaceCode": "S48",
+      "lubricationAdapter": { "slideLength": 146 },
       "typeCode": "EGC-80-…-BS-20P-KF-0H-ML-GK",
       "strokePartNumbers": {
         "100": "3013539",
@@ -764,6 +771,7 @@
         2500
       ],
       "interfaceCode": "S62",
+      "lubricationAdapter": { "slideLength": 228.3 },
       "typeCode": "EGC-120-…-BS-10P-KF-0H-ML-GK",
       "strokePartNumbers": {
         "100": "3013571",
@@ -886,6 +894,7 @@
         2500
       ],
       "interfaceCode": "S62",
+      "lubricationAdapter": { "slideLength": 228.3 },
       "typeCode": "EGC-120-…-BS-25P-KF-0H-ML-GK",
       "strokePartNumbers": {
         "100": "3013578",
@@ -995,6 +1004,7 @@
         3000
       ],
       "interfaceCode": "S95",
+      "lubricationAdapter": { "slideLength": 307.4 },
       "typeCode": "EGC-185-…-BS-40P-KF-0H-ML-GK",
       "strokePartNumbers": null,
       "moduleNumber": "556811",
@@ -1088,6 +1098,7 @@
         900
       ],
       "interfaceCode": "S38",
+      "lubricationAdapter": {},
       "typeCode": "EGC-HD-125-…-BS-10P-0H-GK",
       "strokePartNumbers": null,
       "moduleNumber": "556819",
@@ -1185,6 +1196,7 @@
         1900
       ],
       "interfaceCode": "S48",
+      "lubricationAdapter": {},
       "typeCode": "EGC-HD-160-…-BS-10P-0H-GK",
       "strokePartNumbers": null,
       "moduleNumber": "556820",
@@ -1303,6 +1315,7 @@
         1900
       ],
       "interfaceCode": "S48",
+      "lubricationAdapter": {},
       "typeCode": "EGC-HD-160-…-BS-20P-0H-GK",
       "strokePartNumbers": null,
       "moduleNumber": "556820",
@@ -1410,6 +1423,7 @@
         2400
       ],
       "interfaceCode": "S62",
+      "lubricationAdapter": {},
       "typeCode": "EGC-HD-220-…-BS-10P-0H-GK",
       "strokePartNumbers": null,
       "moduleNumber": "556821",
@@ -1523,6 +1537,7 @@
         2400
       ],
       "interfaceCode": "S62",
+      "lubricationAdapter": {},
       "typeCode": "EGC-HD-220-…-BS-25P-0H-GK",
       "strokePartNumbers": null,
       "moduleNumber": "556821",
@@ -1614,6 +1629,7 @@
       "standardStrokes": null,
       "interfaceCode": "M43",
       "driveWidth": 124,
+      "lubricationAdapter": {},
       "typeCode": "EGC-HD-125-…-TB-0H-GK",
       "strokePartNumbers": null,
       "moduleNumber": "556823",
@@ -1677,6 +1693,7 @@
       "standardStrokes": null,
       "interfaceCode": "M48",
       "driveWidth": 162,
+      "lubricationAdapter": {},
       "typeCode": "EGC-HD-160-…-TB-0H-GK",
       "strokePartNumbers": null,
       "moduleNumber": "556824",
@@ -1740,6 +1757,7 @@
       "standardStrokes": null,
       "interfaceCode": "M80",
       "driveWidth": 224,
+      "lubricationAdapter": {},
       "typeCode": "EGC-HD-220-…-TB-0H-GK",
       "strokePartNumbers": null,
       "moduleNumber": "556825",
@@ -1806,6 +1824,7 @@
       "driveWidth": 69,
       "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 100, "gap": 0, "mass": 0.3, "inertia": 0.5632 },
       "beltMaterials": [{ "code": null, "noLoadTorque": 0.18 }, { "code": "PU2", "noLoadTorque": null }],
+      "lubricationAdapter": { "slideLength": 224.1, "additionalSlideLength": 125 },
       "typeCode": "EGC-70-…-TB-KF-0H-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556813",
@@ -1872,6 +1891,7 @@
       "driveWidth": 82,
       "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 120, "gap": 0, "mass": 0.55, "inertia": 1.2673 },
       "beltMaterials": [{ "code": null, "noLoadTorque": 0.4 }, { "code": "PU2", "noLoadTorque": null }],
+      "lubricationAdapter": { "slideLength": 246, "additionalSlideLength": 146 },
       "typeCode": "EGC-80-…-TB-KF-0H-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556814",
@@ -1938,6 +1958,7 @@
       "driveWidth": 120,
       "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 200, "gap": 0, "mass": 2, "inertia": 8.61 },
       "beltMaterials": [{ "code": null, "noLoadTorque": 1.4 }, { "code": "PU2", "noLoadTorque": null }],
+      "lubricationAdapter": { "slideLength": 328.3, "additionalSlideLength": 236 },
       "typeCode": "EGC-120-…-TB-KF-0H-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556815",
@@ -2004,6 +2025,7 @@
       "driveWidth": 186,
       "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 280, "gap": 0, "mass": 6, "inertia": 88.46 },
       "beltMaterials": [{ "code": null, "noLoadTorque": 4.05 }, { "code": "PU2", "noLoadTorque": null }],
+      "lubricationAdapter": { "slideLength": 407.4, "additionalSlideLength": 308 },
       "typeCode": "EGC-185-…-TB-KF-0H-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556817",
@@ -2073,6 +2095,7 @@
         "900"
       ],
       "interfaceCode": "S38",
+      "lubricationAdapter": { "slideLength": 224.1 },
       "typeCode": "EGC-70-…-BS-10P-KF-0H-ML-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556807",
@@ -2170,6 +2193,7 @@
         1900
       ],
       "interfaceCode": "S48",
+      "lubricationAdapter": { "slideLength": 246 },
       "typeCode": "EGC-80-…-BS-10P-KF-0H-ML-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556808",
@@ -2288,6 +2312,7 @@
         1900
       ],
       "interfaceCode": "S48",
+      "lubricationAdapter": { "slideLength": 246 },
       "typeCode": "EGC-80-…-BS-20P-KF-0H-ML-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556808",
@@ -2394,6 +2419,7 @@
         2400
       ],
       "interfaceCode": "S62",
+      "lubricationAdapter": { "slideLength": 328.3 },
       "typeCode": "EGC-120-…-BS-10P-KF-0H-ML-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556809",
@@ -2507,6 +2533,7 @@
         2400
       ],
       "interfaceCode": "S62",
+      "lubricationAdapter": { "slideLength": 328.3 },
       "typeCode": "EGC-120-…-BS-25P-KF-0H-ML-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556809",
@@ -2607,6 +2634,7 @@
         2900
       ],
       "interfaceCode": "S95",
+      "lubricationAdapter": { "slideLength": 407.4 },
       "typeCode": "EGC-185-…-BS-40P-KF-0H-ML-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556811",

@@ -178,6 +178,8 @@ export interface Settings {
   beltMaterial: Partial<Record<AxisFamily, string | null>>
   /** ELGD mounting type (`Axis.mountings`); null = the standard profile slots with clamping jaws */
   axisMounting: AxisMounting | null
+  /** EGC: order the lubrication adapter C (`Axis.lubricationAdapter`) */
+  lubricationAdapter: boolean
   /** m, motor cable length for the cable selection (Festo drives) */
   cableLength: number
   /** Order the axis at the next standard stroke (standard part number) instead of the modular product system's */
@@ -224,6 +226,7 @@ export const defaultSettings: Settings = {
   slidePitchRight: 0,
   beltMaterial: { ELGD: 'PU2', EGC: null },
   axisMounting: null,
+  lubricationAdapter: false,
   standardStroke: false,
   spindleSupport: false,
   sensors: false,

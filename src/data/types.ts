@@ -101,6 +101,9 @@ export interface Axis {
   beltMaterials?: BeltMaterial[] | null
   /** ELGD: mounting types beyond the standard profile slots with clamping jaws, each with its mm max. working stroke */
   mountings?: Partial<Record<AxisMounting, number>> | null
+  /** EGC 70 … 185, EGC-HD: the lubrication adapter C can be ordered (central lubrication); mm, slide lengths with it
+   *  (data sheet GK-C / GV-C: main slide L9/L10, additional slide L17), where an additional slide is offered */
+  lubricationAdapter?: { slideLength?: number; additionalSlideLength?: number } | null
 }
 
 /** ELGD type code: M = direct mounting (threads in the profile's underside), M7 = for front end use */

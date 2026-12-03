@@ -171,6 +171,8 @@ export interface AxisOptions {
   belt: BeltMaterial | null
   /** the chosen mounting type; null = the standard profile slots with clamping jaws */
   mounting: AxisMounting | null
+  /** the lubrication adapter C (EGC) */
+  lubrication: boolean
 }
 
 /**
@@ -187,6 +189,13 @@ export function offersMounting(axis: Axis, settings: Settings, listed: Axis[]): 
 export const maxStrokeOf = (axis: Axis, options: AxisOptions | null) =>
   (options?.mounting && axis.mountings?.[options.mounting]) || axis.maxStroke
 
+/**
+ * Whether an axis can be ordered with the lubrication adapter: only EGC has one, so other families stay; EGC axes
+ * without it (EGC-50) leave the list.
+ */
+export const offersLubrication = (axis: Axis, settings: Settings) =>
+  !settings.lubricationAdapter || axis.family !== 'EGC' || axis.lubricationAdapter != null
+
 /** Axes of the chosen families and drive that offer an additional slide: the choice is shown (and applies) when any do */
 export const slideAxes = (all: Axis[], settings: Settings) =>
   all.filter((a) => a.additionalSlide && settings.families.includes(axisSeries(a)) && settings.drives.includes(a.drive))
@@ -202,50 +211,65 @@ export function offersSlides(axis: Axis, settings: Settings, choices: Axis[]): b
   return axis.additionalSlide != null && (side !== 'both' || axis.additionalSlide.both)
 }
 
+/** mm, the main and the additional slide's lengths, with the lubrication adapters when ordered (data sheet GK-C / L17) */
+const slideLengths = (axis: Axis, lubrication: boolean) => {
+  const adapter = lubrication ? axis.lubricationAdapter : null
+  const extra = adapter?.additionalSlideLength ?? axis.additionalSlide!.length
+  return { main: adapter?.slideLength ?? axis.slideLength ?? axis.additionalSlide!.length, extra }
+}
+
 /** mm, half of both slide lengths: the centre spacing of the main and an additional slide with no gap between them */
-const halfSlides = (axis: Axis) => ((axis.slideLength ?? axis.additionalSlide!.length) + axis.additionalSlide!.length) / 2
+const halfSlides = (axis: Axis, lubrication: boolean) => {
+  const { main, extra } = slideLengths(axis, lubrication)
+  return (main + extra) / 2
+}
 
 /** mm, the closest centre spacing of the main and an additional slide (the axis minimum distance between them); null
  *  without the option */
-export const minSlidePitch = (axis: Axis): number | null => (axis.additionalSlide ? halfSlides(axis) + axis.additionalSlide.gap : null)
+export const minSlidePitch = (axis: Axis, lubrication = false): number | null =>
+  axis.additionalSlide ? halfSlides(axis, lubrication) + axis.additionalSlide.gap : null
 
 export function axisOptions(axis: Axis, settings: Settings): AxisOptions | null {
   const extra = axis.additionalSlide
   const materials = axis.beltMaterials
-  if (!extra && !materials?.length && !axis.mountings) return null
+  if (!extra && !materials?.length && !axis.mountings && !axis.lubricationAdapter) return null
+  const lubrication = settings.lubricationAdapter && axis.lubricationAdapter != null
   const side = settings.additionalSlide
   const slides =
     !extra || side === 'none' ? [] : side === 'both' ? (extra.both ? [extra.left, extra.right] : []) : [side === 'left' ? extra.left : extra.right]
   const chosen = settings.beltMaterial[axis.family]
   // centre spacing = half of both slide lengths + the distance between them
-  const half = extra ? halfSlides(axis) : 0
+  const half = extra ? halfSlides(axis, lubrication) : 0
+  const extraLength = extra ? slideLengths(axis, lubrication).extra : 0
   const gaps = extra ? slides.map((_, i) => Math.max((i === 1 ? settings.slidePitchRight : settings.slidePitch) - half, extra.gap)) : []
   return {
     slides,
-    extension: extra ? gaps.reduce((sum, gap) => sum + extra.length + gap, 0) : 0,
+    extension: extra ? gaps.reduce((sum, gap) => sum + extraLength + gap, 0) : 0,
     gaps,
     pitches: gaps.map((gap) => (half + gap) / 1000),
     belt: materials?.length ? (materials.find((m) => m.code === chosen) ?? materials[0]) : null,
     mounting: settings.axisMounting && axis.mountings?.[settings.axisMounting] != null ? settings.axisMounting : null,
+    lubrication,
   }
 }
 
-/** Type code with the options: additional slides, the mounting type, then the belt material (its last position) */
+/** Type code with the options: additional slides, the lubrication adapter, the mounting type, then the belt material
+ *  (its last position) */
 function optionCode(axis: Axis, template: string, options: AxisOptions | null): string {
   if (!options) return template
   const standard = axis.beltMaterials?.[0]?.code
   const base = standard && template.endsWith(`-${standard}`) ? template.slice(0, -standard.length - 1) : template
   const belt = options.belt ? options.belt.code : standard
-  return [base, ...options.slides, ...(options.mounting ? [options.mounting] : []), ...(belt ? [belt] : [])].join('-')
+  return [base, ...options.slides, ...(options.lubrication ? ['C'] : []), ...(options.mounting ? [options.mounting] : []), ...(belt ? [belt] : [])].join('-')
 }
 
 /** The type code with a mounting type (ELGD `…-0H-M-PU2`, `…-0H-5P-M`), as ordered: its drawing's name */
 export const mountedTypeCode = (axis: Axis, mounting: AxisMounting) =>
-  optionCode(axis, axis.typeCode ?? axis.model, { slides: [], extension: 0, gaps: [], pitches: [], belt: null, mounting })
+  optionCode(axis, axis.typeCode ?? axis.model, { slides: [], extension: 0, gaps: [], pitches: [], belt: null, mounting, lubrication: false })
 
 /** Options that leave the standard product (no additional slide, the type code's belt, standard mounting) */
 const customised = (axis: Axis, options: AxisOptions | null) =>
-  !!options && (options.slides.length > 0 || options.mounting != null || (options.belt != null && options.belt !== axis.beltMaterials?.[0]))
+  !!options && (options.slides.length > 0 || options.mounting != null || options.lubrication || (options.belt != null && options.belt !== axis.beltMaterials?.[0]))
 
 /**
  * Loads on the most loaded of several slides on one guide carrying the payload as a rigid plate: slides at
@@ -1179,7 +1203,7 @@ export function selectAxes(
   const choices = slideAxes(all, settings)
   const listed = all.filter((a) => settings.families.includes(axisSeries(a)) && settings.drives.includes(a.drive))
   return listed
-    .filter((a) => offersSlides(a, settings, choices) && offersMounting(a, settings, listed))
+    .filter((a) => offersSlides(a, settings, choices) && offersMounting(a, settings, listed) && offersLubrication(a, settings))
     .map((a) => evaluateAxis(a, req, settings, shafts, guides, sensors))
     .filter((e): e is AxisEvaluation => e !== null)
     // 표준 스트로크: only axes with a standard stroke long enough (no modular order)

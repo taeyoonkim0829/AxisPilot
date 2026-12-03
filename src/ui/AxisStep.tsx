@@ -47,7 +47,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
   const t = useT()
   // the spacing cannot go below the slides' own lengths: 0 (the default) shows the selected axis's minimum, a value
   // below it is marked (the calculation takes the minimum)
-  const min = selected ? minSlidePitch(selected.axis) : null
+  const min = selected ? minSlidePitch(selected.axis, settings.lubricationAdapter) : null
   const hint = min != null ? t('최소 {min} mm (선택 축)', { min: fmt(min) }) : t('0 = 최소 간격')
   const display = (pitch: number) => (pitch === 0 && min != null ? min : pitch)
   const low = (pitch: number) => min != null && pitch > 0 && pitch < min
@@ -265,6 +265,23 @@ export function AxisStep({ results, selectedId, onSelect, settings, onSettings, 
             checked={settings.spindleSupport}
             onChange={(v) => onSettings({ ...settings, spindleSupport: v })}
           />
+        )}
+        {settings.families.some((f) => f === 'EGC' || f === 'EGC-HD') && (
+          <>
+            <ToggleButton
+              label={t('윤활 어댑터 C')}
+              checked={settings.lubricationAdapter}
+              onChange={(v) => onSettings({ ...settings, lubricationAdapter: v })}
+            />
+            <HelpTip title={t('윤활 어댑터 C')}>
+              <ul className="help-list">
+                <li>{t('EGC 70–185, EGC-HD: 슬라이드 양 끝 윤활 어댑터, 집중 급유 연결')}</li>
+                <li>{t('형번 -C, 모듈 번호로 주문 (EGC-50 제외)')}</li>
+                <li>{t('축 치수는 같음, 추가 슬라이드는 어댑터만큼 길어져 작업 스트로크 감소')}</li>
+                <li>{t('보호형 슬라이드 GP/GQ, 쇼크 업소버와 함께 사용 불가')}</li>
+              </ul>
+            </HelpTip>
+          </>
         )}
         {(['ELGD', 'ELGT', 'EGC', 'EGC-HD', 'ESBF'] as const).some((f) => settings.families.includes(f)) && (
           <ToggleButton label={t('위치 센서')} checked={settings.sensors} onChange={(v) => onSettings({ ...settings, sensors: v })} />
