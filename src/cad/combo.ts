@@ -804,6 +804,8 @@ export interface Combo {
   stretch: number
   /** the slide centre at the start and the end of the ordered stroke (world mm; single axis drawings) */
   stroke?: { from: Vec3; to: Vec3; length: number }
+  /** the slide's mounting surface at the start (world mm) and its normal (single axis drawings) */
+  slide?: { origin: Vec3; normal: Vec3 }
 }
 
 /** Second, parallel axis: `spacing` mm beside the first along the slide's lateral (+y) direction */
@@ -841,6 +843,7 @@ export async function buildCombo(
     stretch: c.stretch,
     // from the slide as drawn along its travel, or back from the end of the travel (`atEnd`)
     stroke: { from: c.slide.origin, to: add(c.slide.origin, scale(c.slide.up, c.atEnd ? -sel.stroke : sel.stroke)), length: sel.stroke },
+    slide: { origin: c.slide.origin, normal: c.slide.axis },
   }
 }
 

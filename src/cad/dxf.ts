@@ -223,10 +223,11 @@ export interface Hole {
 
 /**
  * The holes opening on the underside of the axis: B-rep faces that are vertical cylinders (all normals horizontal,
- * the vertices on one circle; split walls merged) reaching down to within 1.5 mm of the axis's lowest point. Returns the holes and the axis's length
- * along x, or null when there are none.
+ * the vertices on one circle; split walls merged) reaching down to within 1.5 mm of the axis's lowest point, or with
+ * `top` (world z of the slide surface, floor mounting) the holes opening upwards within 1.5 mm of it. Returns the
+ * holes and the axis's length along x, or null when there are none.
  */
-export function mountingHoles(meshes: DrawMesh[]): { holes: Hole[]; x0: number; x1: number } | null {
+export function mountingHoles(meshes: DrawMesh[], top?: number): { holes: Hole[]; x0: number; x1: number } | null {
   let zMin = Infinity
   let x0 = Infinity
   let x1 = -Infinity
@@ -238,7 +239,7 @@ export function mountingHoles(meshes: DrawMesh[]): { holes: Hole[]; x0: number; 
     }
   // vertical cylinder faces (a file may split a hole's wall into arcs): circle through three spread vertices,
   // every vertex on it; arcs of one hole merged by centre and radius
-  const arcs: { x: number; y: number; r: number; z0: number }[] = []
+  const arcs: { x: number; y: number; r: number; z0: number; z1: number }[] = []
   for (const m of meshes) {
     const p = m.positions
     for (const f of m.faces) {
@@ -267,20 +268,46 @@ export function mountingHoles(meshes: DrawMesh[]): { holes: Hole[]; x0: number; 
       const r = Math.hypot(A[0] - cx, A[1] - cy)
       if (r < 1 || r > 12) continue
       if (pts.some((q) => Math.abs(Math.hypot(q[0] - cx, q[1] - cy) - r) > 0.03 * r + 0.02)) continue
-      arcs.push({ x: cx, y: cy, r, z0: Math.min(...pts.map((q) => q[2])) })
+      arcs.push({ x: cx, y: cy, r, z0: Math.min(...pts.map((q) => q[2])), z1: Math.max(...pts.map((q) => q[2])) })
     }
   }
-  const holes: (Hole & { z0: number })[] = []
+  const holes: (Hole & { z0: number; z1: number })[] = []
   for (const a of arcs) {
     const h = holes.find((o) => Math.hypot(o.x - a.x, o.y - a.y) < 0.3 && Math.abs(o.d / 2 - a.r) < 0.1)
-    if (h) h.z0 = Math.min(h.z0, a.z0)
-    else holes.push({ x: a.x, y: a.y, d: Math.round(2 * a.r * 10) / 10, z0: a.z0 })
+    if (h) {
+      h.z0 = Math.min(h.z0, a.z0)
+      h.z1 = Math.max(h.z1, a.z1)
+    } else holes.push({ x: a.x, y: a.y, d: Math.round(2 * a.r * 10) / 10, z0: a.z0, z1: a.z1 })
   }
-  // open at the bottom (the profile's underside may sit a little above the heads')
-  const open = holes.filter((h) => h.z0 <= zMin + 1.5).map(({ x, y, d }) => ({ x, y, d }))
+  // open at the bottom (the profile's underside may sit a little above the heads'), or at the slide surface
+  const open = holes.filter((h) => (top == null ? h.z0 <= zMin + 1.5 : Math.abs(h.z1 - top) <= 1.5)).map(({ x, y, d }) => ({ x, y, d }))
   return open.length ? { holes: open, x0, x1 } : null
 }
 
+
+/** tap drill diameters (mm) of the metric coarse threads the axis models carry on their slides (modelled at the tap
+ *  drill, ±0.15 mm) */
+const TAP_DRILLS: [number, string][] = [
+  [2.5, 'M3'],
+  [3.3, 'M4'],
+  [4.2, 'M5'],
+  [5.0, 'M6'],
+  [6.8, 'M8'],
+  [8.5, 'M10'],
+]
+
+/**
+ * What a slide hole is, from its diameter in the model and how many of that size there are: a centring hole for pins
+ * or sleeves (`Ø5H7`, the data sheets' H7: two per slide) when it is a whole mm and comes as a pair at most; a tapped
+ * hole when the diameter is a tap drill's (`M5`; Festo's models draw them about 0.1 mm under, M5 4.1, M6 4.9); else a
+ * plain hole (`Ø7`). Checked on the ELGT-BS-90 (M6, Ø5 H7), ELGD-TB/-BS-80 (M6, Ø6 H7) and EGC-80 (M5, Ø9 H7) models.
+ */
+export function holeKind(d: number, count: number): string {
+  if (count <= 2 && Math.abs(d - Math.round(d)) <= 0.05) return `Ø${Math.round(d)}H7`
+  const tap = TAP_DRILLS.find(([drill]) => Math.abs(d - drill) <= 0.15)
+  if (tap) return tap[1]
+  return `Ø${dimValue(d)}`
+}
 
 /** gaps along a row, equal neighbours (±0.05 mm) merged: [from, to, count, pitch] */
 function chain(points: number[]): [number, number, number, number][] {
@@ -412,6 +439,9 @@ export interface DrawingInput {
   specs?: [string, string][]
   /** the axis's own meshes, for its mounting holes on the bottom view (pitch dimensions and callouts) */
   axisMeshes?: DrawMesh[]
+  /** the slide's mounting surface (world mm, centre at the start position) and its normal: facing up (floor), its
+   *  holes are dimensioned on the top view */
+  slide?: { origin: Vec3; normal: Vec3 }
 }
 
 /** A-series sheets, landscape (paper mm) and their border margin (KS A 0106: 20 mm on A0 / A1, 10 mm below); the
@@ -508,9 +538,12 @@ export function balloonTargets(meshes: DrawMesh[], rowOfPart: number[]): { row: 
 }
 
 /** Lays out the three views (third-angle) on a KS sheet with border, title block, parts list and notes. */
-export function layoutSheet({ meshes, cog, title, parts = [], date, labels: L = DEFAULT_LABELS, stroke, specs = [], axisMeshes }: DrawingInput): Sheet {
+export function layoutSheet({ meshes, cog, title, parts = [], date, labels: L = DEFAULT_LABELS, stroke, specs = [], axisMeshes, slide }: DrawingInput): Sheet {
   const model = buildModel(meshes)
   const mounting = axisMeshes ? mountingHoles(axisMeshes) : null
+  // the slide's holes on the top view (floor mounting: the slide surface faces the viewer), their pitch above it
+  const slideHoles = axisMeshes && slide && slide.normal[2] > 0.999 ? mountingHoles(axisMeshes, slide.origin[2]) : null
+  const above = slideHoles ? DIM_OFFSET : 0
   // below the bottom view: the hole pitch chain, then the overall length
   const below = mounting ? DIM_ROOM + DIM_OFFSET : DIM_ROOM
   const views = [VIEWS.front, VIEWS.top, VIEWS.side, VIEWS.bottom].map((v) => {
@@ -532,7 +565,7 @@ export function layoutSheet({ meshes, cog, title, parts = [], date, labels: L = 
   // views and their dimensions at scale 1/n (paper mm)
   const content = (n: number) => ({
     w: DIM_ROOM + (wOf(front) + wOf(side)) / n + VIEW_GAP,
-    h: below + (hOf(bottom) + hOf(front) + hOf(top)) / n + 2 * VIEW_GAP + (balloons.length ? BALLOON_ROOM : 0),
+    h: below + (hOf(bottom) + hOf(front) + hOf(top)) / n + 2 * VIEW_GAP + (balloons.length ? BALLOON_ROOM : 0) + above,
   })
 
   const [name = 'Assembly', ...given] = title
@@ -618,7 +651,8 @@ export function layoutSheet({ meshes, cog, title, parts = [], date, labels: L = 
       dxf.dimension(b.x0, b.y0, b.x0, b.y1, -P(DIM_OFFSET), 'v')
       // item numbers of the parts list: balloons in a row above the top view, leaders to a point of each part
       const targets = balloons.map((t) => ({ row: t.row, x: dot(t.point, v.right) + dx, y: dot(t.point, v.up) + dy })).sort((a, c) => a.x - c.x)
-      const cy = b.y1 + P(BALLOON_ROOM - BALLOON_R - 1)
+      if (slideHoles) slideHoleDimensions(dxf, slideHoles.holes, b, dx, dy, n)
+      const cy = b.y1 + P(above + BALLOON_ROOM - BALLOON_R - 1)
       const xs: number[] = []
       for (const t of targets) xs.push(Math.max(t.x, (xs.at(-1) ?? -Infinity) + P(BALLOON_GAP)))
       // a row running past the view's right end moves back left
@@ -788,6 +822,32 @@ function holeDimensions(dxf: Sheet, m: { holes: Hole[]; x0: number; x1: number }
     const ty = b.y1 - P(6 + k * 6)
     dxf.line('DIM', vx(h.x), vy(h.y), tx - P(1), ty + P(1))
     dxf.text('DIM', tx, ty, P(TEXT_SMALL), `${of.length}\u00d7\u00d8${dimValue(d)}`)
+  })
+}
+
+/**
+ * The slide's holes on the top view: the positions of the commonest kind along the travel (above the view) and across
+ * it (right of the view), and one callout per kind (`4×M5`, `2×Ø9H7`) with a leader to a hole.
+ */
+function slideHoleDimensions(dxf: Sheet, holes: Hole[], b: { x0: number; y0: number; x1: number; y1: number }, dx: number, dy: number, n: number) {
+  const P = (v: number) => v * n
+  const kinds = new Map<number, Hole[]>()
+  for (const h of holes) kinds.set(h.d, [...(kinds.get(h.d) ?? []), h])
+  const sizes = [...kinds.keys()].sort((a, c) => kinds.get(c)!.length - kinds.get(a)!.length)
+  const main = kinds.get(sizes[0])!
+  const distinct = (v: number[]) => [...new Set(v.map((x) => Math.round(x * 10) / 10))].sort((a, c) => a - c)
+  // positions rounded in the model (0.1 mm), then placed on the view
+  const xs = distinct(main.map((h) => h.x)).map((x) => x + dx)
+  const ys = distinct(main.map((h) => h.y)).map((y) => y + dy)
+  for (let i = 1; i < xs.length; i++) dxf.dimension(xs[i - 1], b.y1, xs[i], b.y1, P(DIM_OFFSET / 2), 'h')
+  for (let i = 1; i < ys.length; i++) dxf.dimension(b.x1, ys[i - 1], b.x1, ys[i], P(DIM_OFFSET), 'v')
+  sizes.forEach((d, k) => {
+    const of = kinds.get(d)!
+    const h = of.reduce((a, c) => (c.x + c.y > a.x + a.y ? c : a))
+    const tx = b.x1 + P(DIM_OFFSET + 8)
+    const ty = b.y1 - P(6 + k * 6)
+    dxf.line('DIM', h.x + dx, h.y + dy, tx - P(1), ty + P(1))
+    dxf.text('DIM', tx, ty, P(TEXT_SMALL), `${of.length}×${holeKind(d, of.length)}`)
   })
 }
 

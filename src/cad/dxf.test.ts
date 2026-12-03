@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { drawingPdf } from './drawingPdf'
-import { drawingDxf, mountingHoles, type DrawMesh } from './dxf'
+import { drawingDxf, holeKind, mountingHoles, type DrawMesh } from './dxf'
 
 /** a box mesh, one B-rep face per side */
 function box(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number): DrawMesh {
@@ -107,6 +107,27 @@ describe('KS drawing sheet', () => {
     expect(t).toContain('200')
     expect(t).toContain('40')
     expect(t).toContain('16x%%c5.5')
+  })
+
+  it('dimensions the slide holes on the top view and tells tapped, centring and plain holes apart', () => {
+    expect(holeKind(4.1, 8)).toBe('M5')
+    expect(holeKind(4.9, 4)).toBe('M6')
+    expect(holeKind(5, 2)).toBe('Ø5H7')
+    expect(holeKind(9, 2)).toBe('Ø9H7')
+    expect(holeKind(7, 4)).toBe('Ø7')
+    // slide 120 × 80 on top of the profile (surface z = 40): four tapped M5 (Ø4.1 in the model) and two Ø9 centring holes
+    const slide = [box(-60, -40, 0, 60, 40, 40), ...[-40, 40].flatMap((x) => [hole(x, -25, 4.1, 30, 40), hole(x, 25, 4.1, 30, 40)]), hole(-20, 0, 9, 32, 40), hole(20, 0, 9, 32, 40)]
+    const axis = [box(-500, -40, -80, 500, 40, 0), ...slide]
+    expect(mountingHoles(axis, 40)!.holes).toHaveLength(6)
+    const sheet = entities(drawingDxf({ meshes: axis, cog: null, title: ['Slide'], axisMeshes: axis, slide: { origin: [0, 0, 40], normal: [0, 0, 1] } }))
+    const t = sheet.filter((e) => e.type === 'TEXT').map((e) => e.codes.get('1')![0])
+    expect(t).toContain('4xM5')
+    expect(t).toContain('2x%%c9H7')
+    expect(t).toContain('80')
+    expect(t).toContain('50')
+    // not on a wall: the slide surface faces sideways, no slide callouts
+    const wall = entities(drawingDxf({ meshes: axis, cog: null, title: ['Slide'], axisMeshes: axis, slide: { origin: [0, 0, 40], normal: [0, -1, 0] } }))
+    expect(wall.filter((e) => e.type === 'TEXT').map((e) => e.codes.get('1')![0])).not.toContain('4xM5')
   })
 
   it('numbers the parts with balloons above the top view, one per parts-list row', () => {

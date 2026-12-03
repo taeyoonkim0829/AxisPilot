@@ -58,6 +58,7 @@ const drawingInput = (combo: Combo, meshes: PartMesh[], title: string[], specs?:
   title,
   parts: combo.parts.map(({ role, name }) => ({ role, name })),
   stroke: combo.stroke,
+  slide: combo.slide,
   // the axis (the first part; its twin when there is one) for its mounting holes
   axisMeshes: meshes.filter((m) => combo.parts[m.part]?.role === 'axis' && m.part === combo.parts.findIndex((p) => p.role === 'axis')),
 })
