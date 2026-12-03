@@ -428,8 +428,8 @@ const SCALES = [0.5, 1, 2, 3, 5, 10, 20, 50, 100, 200, 500]
 /** the drawing should be readable: the smallest sheet on which the views fit at 1:3 or larger */
 const READABLE = 3
 /** line widths (paper mm): thick outline / border, thin is a hairline (LINE) */
-const THICK = 0.5
-const BORDER = 0.7
+const THICK = 0.25
+const BORDER = 0.5
 /** text heights (paper mm, KS A 0107 series) */
 const TEXT_DIM = 3.5
 const TEXT_SMALL = 2.5

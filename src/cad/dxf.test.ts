@@ -87,7 +87,7 @@ describe('KS drawing sheet', () => {
     expect(texts.filter((t) => t === '100')).toHaveLength(1)
     // filled arrowheads on the four dimension lines (three overall, the stroke), wide polylines for the outlines and the border
     expect(list.filter((e) => e.type === 'SOLID')).toHaveLength(8)
-    expect(list.some((e) => e.type === 'POLYLINE' && e.codes.get('8')![0] === 'BORDER' && Math.abs(Number(e.codes.get('40')![0]) - 0.7 * 3) < 1e-6)).toBe(true)
+    expect(list.some((e) => e.type === 'POLYLINE' && e.codes.get('8')![0] === 'BORDER' && Math.abs(Number(e.codes.get('40')![0]) - 0.5 * 3) < 1e-6)).toBe(true)
     expect(list.some((e) => e.type === 'POLYLINE' && e.codes.get('8')![0] === 'OUTLINE')).toBe(true)
     // centre of gravity lines in the two-dot chain line type
     expect(dxf).toMatch(/LAYER\n2\nCOG\n70\n0\n62\n1\n6\nPHANTOM/)
