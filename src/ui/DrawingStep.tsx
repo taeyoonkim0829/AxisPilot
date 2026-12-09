@@ -22,7 +22,7 @@ import { shaftDrawingFor, type AxisMeta, type Drawing, type KitMeta } from '../c
 import type { Kit } from '../data/types'
 import { useT } from '../i18n'
 import { comboInputs, comboKey, shaftTooShort } from './comboInputs'
-import { ComboPreviewPanel } from './ComboPreviewPanel'
+import { ComboExports, ComboPreviewPanel } from './ComboPreviewPanel'
 import type { NoteTranslator } from './useComboPreview'
 import { RadioGroup } from './common'
 import { mountingLabel, sideLabel } from './format'
@@ -359,6 +359,13 @@ export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, 
               </tbody>
             </table>
           </div>
+          <ComboExports
+            state={state}
+            ready={ready}
+            onStep={() => state.exportStep(partsName)}
+            onDxf={() => state.exportDxf(partsName, dxfTitle, specs)}
+            onPdf={() => state.exportPdf(partsName, dxfTitle, specs)}
+          />
           {axis && axis.layout.mode !== 'single' && (
             <p className="muted small-print">
               {t(
@@ -499,13 +506,7 @@ export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, 
               </p>
             )}
           </div>
-          <ComboPreviewPanel
-            state={state}
-            ready={ready}
-            onStep={() => state.exportStep(partsName)}
-            onDxf={() => state.exportDxf(partsName, dxfTitle, specs)}
-            onPdf={() => state.exportPdf(partsName, dxfTitle, specs)}
-          />
+          <ComboPreviewPanel state={state} ready={ready} />
         </>
       )}
     </section>
