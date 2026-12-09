@@ -471,8 +471,8 @@ const NOTE_PITCH = 4.5
 const NOTE_CHARS = 66
 /** room the views keep for their dimensions (paper mm) and the space between views */
 const DIM_OFFSET = 10
-/** one slide hole callout row above the top view (paper mm) */
-const CALLOUT_ROW = 5
+/** one slide hole callout row below the top view (paper mm): three fit above the front view's stroke dimension */
+const CALLOUT_ROW = 4.5
 const DIM_ROOM = 18
 /** room above the top view for the item number balloons (paper mm), their radius and least spacing */
 const BALLOON_ROOM = 16
@@ -545,8 +545,7 @@ export function layoutSheet({ meshes, cog, title, parts = [], date, labels: L = 
   const mounting = axisMeshes ? mountingHoles(axisMeshes) : null
   // the slide's holes on the top view (floor mounting: the slide surface faces the viewer), their pitch above it
   const slideHoles = axisMeshes && slide && slide.normal[2] > 0.999 ? mountingHoles(axisMeshes, slide.origin[2]) : null
-  // plus a row per hole kind for their callouts, above the pitch dimensions
-  const above = slideHoles ? DIM_OFFSET + new Set(slideHoles.holes.map((h) => h.d)).size * CALLOUT_ROW : 0
+  const above = slideHoles ? DIM_OFFSET : 0
   // below the bottom view: the hole pitch chain, then the overall length
   const below = mounting ? DIM_ROOM + DIM_OFFSET : DIM_ROOM
   const views = [VIEWS.front, VIEWS.top, VIEWS.side, VIEWS.bottom].map((v) => {
@@ -827,8 +826,8 @@ function holeDimensions(dxf: Sheet, m: { holes: Hole[]; x0: number; x1: number }
 
 /**
  * The slide's holes on the top view: the positions of the commonest kind along the travel (above the view) and across
- * it (right of the view), and one callout per kind (`4×M5`, `2×Ø9H7`) just above the view, right of the slide's holes,
- * with a short leader to its outermost hole.
+ * it (right of the view), and one callout per kind (`4×M5`, `2×Ø9H7`) just below the view, right of the slide's holes,
+ * with a short leader down from its front right hole: below the view no dimension line runs, so no leader crosses one.
  */
 function slideHoleDimensions(dxf: Sheet, holes: Hole[], b: { x0: number; y0: number; x1: number; y1: number }, dx: number, dy: number, n: number) {
   const P = (v: number) => v * n
@@ -842,13 +841,15 @@ function slideHoleDimensions(dxf: Sheet, holes: Hole[], b: { x0: number; y0: num
   const ys = distinct(main.map((h) => h.y)).map((y) => y + dy)
   for (let i = 1; i < xs.length; i++) dxf.dimension(xs[i - 1], b.y1, xs[i], b.y1, P(DIM_OFFSET / 2), 'h')
   for (let i = 1; i < ys.length; i++) dxf.dimension(b.x1, ys[i - 1], b.x1, ys[i], P(DIM_OFFSET), 'v')
-  sizes.forEach((d, k) => {
-    const of = kinds.get(d)!
-    const h = of.reduce((a, c) => (c.x + c.y > a.x + a.y ? c : a))
-    const tx = Math.max(...holes.map((o) => o.x)) + dx + P(8)
-    const ty = b.y1 + P(DIM_OFFSET + 1 + k * CALLOUT_ROW)
+  // each kind's front right hole; the higher the hole, the higher its row, so the leaders do not cross each other
+  const callouts = sizes
+    .map((d) => ({ d, count: kinds.get(d)!.length, h: kinds.get(d)!.reduce((a, c) => (c.x - c.y > a.x - a.y ? c : a)) }))
+    .sort((a, c) => c.h.y - a.h.y)
+  const tx = Math.max(...holes.map((o) => o.x)) + dx + P(8)
+  callouts.forEach(({ d, count, h }, k) => {
+    const ty = b.y0 - P(4 + k * CALLOUT_ROW)
     dxf.line('DIM', h.x + dx, h.y + dy, tx - P(1), ty + P(1))
-    dxf.text('DIM', tx, ty, P(TEXT_SMALL), `${of.length}×${holeKind(d, of.length)}`)
+    dxf.text('DIM', tx, ty, P(TEXT_SMALL), `${count}×${holeKind(d, count)}`)
   })
 }
 
