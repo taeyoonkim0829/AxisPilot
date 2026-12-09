@@ -90,14 +90,14 @@ export function QuickDrawingWorkspace() {
         <aside className="inputs">
           <div className="panel inputs-main">
             <section>
-              <h2>{t('1. 축')}</h2>
+              <h2 className="quick-step"><span className="step-no">1</span> {t('직교축')}</h2>
               <Select label={t('시리즈')} value={series} options={seriesList} onChange={setSeries} />
               <Select label={t('모델')} value={axis?.id ?? ''} options={axisList.map((a) => a.id)} text={(id) => axisList.find((a) => a.id === id)?.model ?? id} onChange={setAxisId} />
               <NumberField label={t('스트로크')} unit="mm" value={stroke} min={1} step={1} onChange={setStroke} hint={axisEval ? axisEval.order.model : undefined} />
               <RadioGroup options={MOUNTINGS} value={mounting} onChange={setMounting} label={(v) => t(mountingLabel[v])} ariaLabel={t('설치 방향')} />
             </section>
             <section>
-              <h2>{t('2. 모터 / 감속기')}</h2>
+              <h2 className="quick-step"><span className="step-no">2</span> {t('모터 / 감속기')}</h2>
               {motor ? (
                 <>
                   <Select label={t('제조사')} value={makerNow} options={makers} onChange={setMaker} />
@@ -116,7 +116,7 @@ export function QuickDrawingWorkspace() {
               )}
             </section>
             <section>
-              <h2>{t('3. 연결키트')}</h2>
+              <h2 className="quick-step"><span className="step-no">3</span> {t('연결키트')}</h2>
               {kit ? (
                 <Select
                   label={t('연결키트')}

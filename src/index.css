@@ -995,6 +995,13 @@ h3 {
   margin-bottom: 12px;
 }
 
+/* 퀵 드로잉: numbered like the selection steps */
+.inputs h2.quick-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 /* Unit shared by a row of narrow fields (부하 무게 중심 X/Y/Z) */
 .heading-unit {
   color: var(--muted);
