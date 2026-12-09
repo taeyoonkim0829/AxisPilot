@@ -8,7 +8,7 @@ import { track } from '../analytics'
 
 const ComboViewer = lazy(() => import('./ComboViewer'))
 
-/** One box: 3D 미리보기 (button, progress, errors, viewer) with 내보내기 STEP / DXF / PDF at the right of its header row. */
+/** One box: the 3D 미리보기 button, progress, errors and viewer with 내보내기 STEP / DXF / PDF at the right of its header row. */
 export function ComboPreviewPanel<C extends Combo>({
   state,
   ready,
@@ -30,11 +30,10 @@ export function ComboPreviewPanel<C extends Combo>({
   return (
     <div className="drawing-group">
       <div className="drawing-actions">
-        <span className="drawing-group-label">{t('3D 미리보기')}</span>
         <button type="button" className={`action-btn${stale ? ' stale' : ''}`} onClick={showPreview} disabled={off}>
-          {t(preview ? '미리보기 새로 고침' : '미리보기')}
+          {t(preview ? '3D 미리보기 새로 고침' : '3D 미리보기')}
         </button>
-        {busy ? <span className="muted">{busy}</span> : stale && <span className="stale-note">{t('선택이 바뀌었습니다. 미리보기 새로 고침을 누르세요.')}</span>}
+        {busy ? <span className="muted">{busy}</span> : stale && <span className="stale-note">{t('선택이 바뀌었습니다. 3D 미리보기 새로 고침을 누르세요.')}</span>}
         <span className="drawing-exports">
           <span className="drawing-group-label">{t('내보내기')}</span>
           <button type="button" className="action-btn" title={t('3D 모델 (STEP)')} onClick={() => { track('drawing_step_export'); onStep() }} disabled={off}>
