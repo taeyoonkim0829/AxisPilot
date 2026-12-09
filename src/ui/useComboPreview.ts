@@ -50,11 +50,11 @@ export function download(name: string, content: string | Blob, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-/** the 2D drawing's input (DXF and PDF): the meshes, COG, title and notes, and the parts list */
-const drawingInput = (combo: Combo, meshes: PartMesh[], title: string[], specs?: [string, string][]) => ({
+/** the 2D drawing's input (DXF and PDF): the meshes, COG (unless left off), title and notes, and the parts list */
+const drawingInput = (combo: Combo, meshes: PartMesh[], title: string[], specs: [string, string][] | undefined, cog: boolean) => ({
   specs,
   meshes,
-  cog: combo.cog,
+  cog: cog ? combo.cog : null,
   title,
   parts: combo.parts.map(({ role, name }) => ({ role, name })),
   stroke: combo.stroke,
@@ -101,7 +101,8 @@ export const fileSafe = (s: string) => s.replace(/[\\/:*?"<>|\s]+/g, '_')
  * A combination built once per `key` (the inputs it depends on) and cached, with its meshes for the 3D preview and
  * the DXF; once opened, the preview is rebuilt for new inputs on its refresh button only. `build` is called only when the key changes.
  */
-export function useComboPreview<C extends Combo>(key: string, ready: boolean, build: () => Promise<C>) {
+/** `cog` false: no COG in the 3D view and the 2D drawing (퀵 드로잉, which has no payload) */
+export function useComboPreview<C extends Combo>(key: string, ready: boolean, build: () => Promise<C>, cog = true) {
   const t = useT()
   const [preview, setPreview] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
@@ -152,7 +153,7 @@ export function useComboPreview<C extends Combo>(key: string, ready: boolean, bu
     run(t('DXF 도면을 만드는 중…'), async () => {
       const { combo, meshes } = await meshesFor()
       const { drawingDxf } = await import('../cad/dxf')
-      download(`${fileSafe(name(combo))}.dxf`, drawingDxf(drawingInput(combo, meshes, title(combo, english), specs?.(english))), 'application/dxf')
+      download(`${fileSafe(name(combo))}.dxf`, drawingDxf(drawingInput(combo, meshes, title(combo, english), specs?.(english), cog)), 'application/dxf')
     })
   const exportPdf = (name: (c: C) => string, title: (c: C, tr: NoteTranslator) => string[], specs?: (tr: NoteTranslator) => [string, string][]) => {
     // the font first, within the click (the browser asks for the local font permission only then)
@@ -161,7 +162,7 @@ export function useComboPreview<C extends Combo>(key: string, ready: boolean, bu
     return run(t('PDF 도면을 만드는 중…'), async () => {
       const { combo, meshes } = await meshesFor()
       const { drawingPdf } = await pdf
-      download(`${fileSafe(name(combo))}.pdf`, drawingPdf({ ...drawingInput(combo, meshes, title(combo, t), specs?.(t)), labels: sheetLabels(t) }, await font), 'application/pdf')
+      download(`${fileSafe(name(combo))}.pdf`, drawingPdf({ ...drawingInput(combo, meshes, title(combo, t), specs?.(t), cog), labels: sheetLabels(t) }, await font), 'application/pdf')
     })
   }
 
@@ -170,5 +171,5 @@ export function useComboPreview<C extends Combo>(key: string, ready: boolean, bu
 
   /** the combination and its meshes, built (and cached) without opening the preview: for checks on the geometry */
   const meshes = meshesFor
-  return { preview, busy, error, shown, shownRoles, stale, showPreview, exportStep, exportDxf, exportPdf, meshes }
+  return { preview, busy, error, shown, shownRoles, stale, showPreview, exportStep, exportDxf, exportPdf, meshes, cog }
 }

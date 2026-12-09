@@ -46,7 +46,7 @@ const readDims = () => {
   }
 }
 
-export default function ComboViewer({ meshes, roles, cog }: { meshes: PartMesh[]; roles: PartRole[]; cog: Vec3 }) {
+export default function ComboViewer({ meshes, roles, cog }: { meshes: PartMesh[]; roles: PartRole[]; cog: Vec3 | null }) {
   const t = useT()
   const host = useRef<HTMLDivElement>(null)
   const cubeHost = useRef<HTMLDivElement>(null)
@@ -158,21 +158,23 @@ export default function ComboViewer({ meshes, roles, cog }: { meshes: PartMesh[]
     const centre = box.getCenter(new THREE.Vector3())
 
     // centre of gravity: a red ball with a line from the slide centre
-    const cogPoint = new THREE.Vector3(...cog)
-    const ball = new THREE.SphereGeometry(size * 0.008, 24, 16)
-    const cogMaterial = new THREE.MeshBasicMaterial({ color: COG_COLOR, depthTest: false })
-    const lineMaterial = new THREE.LineDashedMaterial({ color: COG_COLOR, dashSize: size * 0.01, gapSize: size * 0.006, depthTest: false })
-    geometries.push(ball)
-    materials.push(cogMaterial, lineMaterial)
-    const marker = new THREE.Mesh(ball, cogMaterial)
-    marker.position.copy(cogPoint)
-    marker.renderOrder = 2
-    const leaderGeometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), cogPoint])
-    geometries.push(leaderGeometry)
-    const leader = new THREE.Line(leaderGeometry, lineMaterial)
-    leader.computeLineDistances()
-    leader.renderOrder = 2
-    scene.add(marker, leader)
+    if (cog) {
+      const cogPoint = new THREE.Vector3(...cog)
+      const ball = new THREE.SphereGeometry(size * 0.008, 24, 16)
+      const cogMaterial = new THREE.MeshBasicMaterial({ color: COG_COLOR, depthTest: false })
+      const lineMaterial = new THREE.LineDashedMaterial({ color: COG_COLOR, dashSize: size * 0.01, gapSize: size * 0.006, depthTest: false })
+      geometries.push(ball)
+      materials.push(cogMaterial, lineMaterial)
+      const marker = new THREE.Mesh(ball, cogMaterial)
+      marker.position.copy(cogPoint)
+      marker.renderOrder = 2
+      const leaderGeometry = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), cogPoint])
+      geometries.push(leaderGeometry)
+      const leader = new THREE.Line(leaderGeometry, lineMaterial)
+      leader.computeLineDistances()
+      leader.renderOrder = 2
+      scene.add(marker, leader)
+    }
 
     // overall dimensions: X along the front bottom edge, Y along the right bottom edge, Z up the front left edge (away from Y's label),
     // each a line with arrows and extension lines, set off the box
@@ -491,10 +493,12 @@ export default function ComboViewer({ meshes, roles, cog }: { meshes: PartMesh[]
               {t({ axis: '축', kit: '연결키트', gearbox: '감속기', motor: '모터', shaft: '연결축', adapter: '조합 키트', guide: '가이드', sensor: '센서' }[r])}
             </li>
           ))}
-          <li>
-            <span className="swatch round" style={{ background: COG_COLOR }} />
-            {t('무게 중심')}
-          </li>
+          {cog && (
+            <li>
+              <span className="swatch round" style={{ background: COG_COLOR }} />
+              {t('무게 중심')}
+            </li>
+          )}
         </ul>
       </div>
       <div className="combo-stage">

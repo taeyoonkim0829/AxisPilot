@@ -42,12 +42,14 @@ interface Props {
   facingChoice?: boolean
   /** gantry: the tabs choosing which axis's drawing, or the whole gantry's, step 5 shows */
   tabs?: ReactNode
+  /** false: no COG in the 3D view and the 2D drawing (퀵 드로잉, no payload) */
+  cog?: boolean
 }
 
 const roleLabel: Record<PartRole, string> = { axis: '축', kit: '연결키트', gearbox: '감속기', motor: '모터', shaft: '연결축', adapter: '조합 키트', guide: '가이드', sensor: '센서' }
 
 /** Step 5: the manufacturers' CAD models of the selection, assembled — 3D preview, STEP and DXF export. */
-export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, facingChoice = true, tabs }: Props) {
+export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, facingChoice = true, tabs, cog = true }: Props) {
   const t = useT()
   const { selection, found, twin, req } = comboInputs(axis, drive, kit, input)
   const parallel = kit?.type === 'parallel'
@@ -138,6 +140,7 @@ export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, 
   const ready = found != null && found.missing.length === 0
   const state = useComboPreview(key, ready, () =>
     buildCombo(selection!, found!, req, loadText, { ...sides, twinDrive: twinPosition, twinFacing: facing }, twin),
+    cog,
   )
   const partsName = (c: { parts: { name: string }[] }) => c.parts.map((p) => p.name).join('_')
   // the drawing's title and notes (the PDF in the app language, the DXF in English)
@@ -156,13 +159,15 @@ export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, 
     const second = twinMotor ? [parallel && kitMotor(twinSides), tr('모터 커넥터 {side}', { side: tr(sideLabel[twinConnector]) })].filter(Boolean) : []
     return [
       c.name,
-      tr('스트로크 {stroke} mm, 설치: {mounting}, 무게 중심 (x, y, z) = ({x}, {y}, {z}) mm', {
-        stroke: selection!.stroke,
-        mounting: tr(mountingLabel[req.mounting]),
-        x: req.cog.x,
-        y: req.cog.y,
-        z: req.cog.z,
-      }),
+      cog
+        ? tr('스트로크 {stroke} mm, 설치: {mounting}, 무게 중심 (x, y, z) = ({x}, {y}, {z}) mm', {
+            stroke: selection!.stroke,
+            mounting: tr(mountingLabel[req.mounting]),
+            x: req.cog.x,
+            y: req.cog.y,
+            z: req.cog.z,
+          })
+        : tr('스트로크 {stroke} mm, 설치: {mounting}', { stroke: selection!.stroke, mounting: tr(mountingLabel[req.mounting]) }),
       tr('조립 방향 (모터 쪽에서 봄): {assembly}', { assembly: assembly.join(', ') }) +
         (second.length ? `; ${tr('두 번째 축: {assembly}', { assembly: second.join(', ') })}` : ''),
       tr('3D 모델: 제조사 CAD 데이터 (라이선스는 STEP 파일 헤더 참조).'),

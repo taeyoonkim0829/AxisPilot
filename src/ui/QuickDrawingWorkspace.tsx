@@ -135,7 +135,7 @@ export function QuickDrawingWorkspace() {
           </div>
         </aside>
         <div className="results">
-          <DrawingStep no={4} axis={axisEval} drive={drive} kit={kit} req={req} sides={sides} onSides={setSides} />
+          <DrawingStep no={4} axis={axisEval} drive={drive} kit={kit} req={req} sides={sides} onSides={setSides} cog={false} />
           <Footer />
         </div>
       </main>

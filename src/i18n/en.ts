@@ -731,6 +731,7 @@ export const en: Record<string, string> = {
   '모터 커넥터 {side}': 'motor connector {side}',
   '슬라이드 마주 보기': 'slides facing each other',
   '스트로크 {stroke} mm, 설치: {mounting}, 무게 중심 (x, y, z) = ({x}, {y}, {z}) mm': 'Stroke {stroke} mm, mounting: {mounting}, COG (x, y, z) = ({x}, {y}, {z}) mm',
+  '스트로크 {stroke} mm, 설치: {mounting}': 'Stroke {stroke} mm, mounting: {mounting}',
   '조립 방향 (모터 쪽에서 봄): {assembly}': 'Assembly (seen from the motor end): {assembly}',
   '두 번째 축: {assembly}': 'second axis: {assembly}',
   '3D 모델: 제조사 CAD 데이터 (라이선스는 STEP 파일 헤더 참조).': '3D models: manufacturer CAD data (see the STEP file header for the licence).',

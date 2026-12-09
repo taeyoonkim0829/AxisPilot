@@ -56,7 +56,7 @@ export function ComboPreviewPanel<C extends Combo>({
       {preview && shown && (
         <Suspense fallback={<p className="muted small-print">{t('3D 뷰어를 불러오는 중…')}</p>}>
           {/* key: the edge colour comes from the theme when the viewer is built */}
-          <ComboViewer key={theme} meshes={shown.meshes} roles={shownRoles} cog={shown.combo.cog} />
+          <ComboViewer key={theme} meshes={shown.meshes} roles={shownRoles} cog={state.cog ? shown.combo.cog : null} />
         </Suspense>
       )}
     </>
