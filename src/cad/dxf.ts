@@ -419,7 +419,7 @@ export const DEFAULT_LABELS: SheetLabels = {
   notes: 'Note',
   specs: 'SPECIFICATIONS',
   stroke: 'STROKE',
-  cogNote: 'COG: payload centre of gravity (thin two-dot chain lines).',
+  cogNote: 'COG: payload centre of gravity.',
   roles: {},
 }
 
@@ -471,6 +471,8 @@ const NOTE_PITCH = 4.5
 const NOTE_CHARS = 66
 /** room the views keep for their dimensions (paper mm) and the space between views */
 const DIM_OFFSET = 10
+/** one slide hole callout row above the top view (paper mm) */
+const CALLOUT_ROW = 5
 const DIM_ROOM = 18
 /** room above the top view for the item number balloons (paper mm), their radius and least spacing */
 const BALLOON_ROOM = 16
@@ -543,7 +545,8 @@ export function layoutSheet({ meshes, cog, title, parts = [], date, labels: L = 
   const mounting = axisMeshes ? mountingHoles(axisMeshes) : null
   // the slide's holes on the top view (floor mounting: the slide surface faces the viewer), their pitch above it
   const slideHoles = axisMeshes && slide && slide.normal[2] > 0.999 ? mountingHoles(axisMeshes, slide.origin[2]) : null
-  const above = slideHoles ? DIM_OFFSET : 0
+  // plus a row per hole kind for their callouts, above the pitch dimensions
+  const above = slideHoles ? DIM_OFFSET + new Set(slideHoles.holes.map((h) => h.d)).size * CALLOUT_ROW : 0
   // below the bottom view: the hole pitch chain, then the overall length
   const below = mounting ? DIM_ROOM + DIM_OFFSET : DIM_ROOM
   const views = [VIEWS.front, VIEWS.top, VIEWS.side, VIEWS.bottom].map((v) => {
@@ -671,12 +674,9 @@ export function layoutSheet({ meshes, cog, title, parts = [], date, labels: L = 
       if (mounting) holeDimensions(dxf, mounting, b, dx, dy, n)
     }
     if (cog) {
-      // centre of gravity: two-dot chain lines (무게 중심선) across the view and a small circle
+      // centre of gravity: a small circle only (no centre lines across the view)
       const x = dot(cog, v.right) + dx
       const y = dot(cog, v.up) + dy
-      const over = P(4)
-      dxf.line('COG', b.x0 - over, y, b.x1 + over, y)
-      dxf.line('COG', x, b.y0 - over, x, b.y1 + over)
       dxf.circle('COG-MARK', x, y, P(1.5))
       dxf.text('COG-MARK', x + P(2.5), y + P(2), P(TEXT_SMALL), 'COG')
     }
@@ -827,7 +827,8 @@ function holeDimensions(dxf: Sheet, m: { holes: Hole[]; x0: number; x1: number }
 
 /**
  * The slide's holes on the top view: the positions of the commonest kind along the travel (above the view) and across
- * it (right of the view), and one callout per kind (`4×M5`, `2×Ø9H7`) with a leader to a hole.
+ * it (right of the view), and one callout per kind (`4×M5`, `2×Ø9H7`) just above the view, right of the slide's holes,
+ * with a short leader to its outermost hole.
  */
 function slideHoleDimensions(dxf: Sheet, holes: Hole[], b: { x0: number; y0: number; x1: number; y1: number }, dx: number, dy: number, n: number) {
   const P = (v: number) => v * n
@@ -844,8 +845,8 @@ function slideHoleDimensions(dxf: Sheet, holes: Hole[], b: { x0: number; y0: num
   sizes.forEach((d, k) => {
     const of = kinds.get(d)!
     const h = of.reduce((a, c) => (c.x + c.y > a.x + a.y ? c : a))
-    const tx = b.x1 + P(DIM_OFFSET + 8)
-    const ty = b.y1 - P(6 + k * 6)
+    const tx = Math.max(...holes.map((o) => o.x)) + dx + P(8)
+    const ty = b.y1 + P(DIM_OFFSET + 1 + k * CALLOUT_ROW)
     dxf.line('DIM', h.x + dx, h.y + dy, tx - P(1), ty + P(1))
     dxf.text('DIM', tx, ty, P(TEXT_SMALL), `${of.length}×${holeKind(d, of.length)}`)
   })
@@ -874,19 +875,16 @@ const bbox = (segs: Seg[]) => {
   return b
 }
 
-/** layers: name, colour, line type (외형선 thick continuous, 치수선 thin, 무게 중심선 thin two-dot chain) */
+/** layers: name, colour, line type (외형선 thick, 치수선 thin, all continuous) */
 const LAYERS: [string, number, string][] = [
   ['OUTLINE', 7, 'CONTINUOUS'],
   ['DIM', 3, 'CONTINUOUS'],
-  ['COG', 1, 'PHANTOM'],
   ['COG-MARK', 1, 'CONTINUOUS'],
   ['TEXT', 7, 'CONTINUOUS'],
   ['BORDER', 7, 'CONTINUOUS'],
   ['TITLE', 7, 'CONTINUOUS'],
   ['BALLOON', 7, 'CONTINUOUS'],
 ]
-/** two-dot chain line pattern (paper mm; $LTSCALE takes the drawing scale): dash, gap, dot, gap, dot, gap */
-export const PHANTOM = [12, -1.5, 0, -1.5, 0, -1.5]
 
 
 export type SheetOp =
@@ -986,13 +984,10 @@ export function toDxf(sheet: Sheet): string {
     }
   }
   const head = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4', '9', '$LTSCALE', '40', fix(sheet.n), '0', 'ENDSEC']
-  const total = PHANTOM.reduce((a, b) => a + Math.abs(b), 0)
   const tables = [
     '0', 'SECTION', '2', 'TABLES',
-    '0', 'TABLE', '2', 'LTYPE', '70', '2',
+    '0', 'TABLE', '2', 'LTYPE', '70', '1',
     '0', 'LTYPE', '2', 'CONTINUOUS', '70', '0', '3', 'Solid line', '72', '65', '73', '0', '40', '0.0',
-    '0', 'LTYPE', '2', 'PHANTOM', '70', '0', '3', 'Two-dot chain', '72', '65', '73', String(PHANTOM.length), '40', fix(total),
-    ...PHANTOM.flatMap((v) => ['49', fix(v)]),
     '0', 'ENDTAB',
     '0', 'TABLE', '2', 'LAYER', '70', String(LAYERS.length),
     ...LAYERS.flatMap(([name, color, ltype]) => ['0', 'LAYER', '2', name, '70', '0', '62', String(color), '6', ltype]),

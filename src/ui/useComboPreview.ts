@@ -79,7 +79,7 @@ const sheetLabels = (t: ReturnType<typeof useT>): SheetLabels => ({
   notes: 'Note',
   specs: t('사양'),
   stroke: t('스트로크'),
-  cogNote: t('COG: 부하의 무게 중심 (가는 2점 쇄선).'),
+  cogNote: t('COG: 부하의 무게 중심.'),
   roles: {
     axis: t('축'),
     kit: t('연결키트'),

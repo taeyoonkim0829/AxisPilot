@@ -89,8 +89,9 @@ describe('KS drawing sheet', () => {
     expect(list.filter((e) => e.type === 'SOLID')).toHaveLength(8)
     expect(list.some((e) => e.type === 'POLYLINE' && e.codes.get('8')![0] === 'BORDER' && Math.abs(Number(e.codes.get('40')![0]) - 0.5 * 3) < 1e-6)).toBe(true)
     expect(list.some((e) => e.type === 'POLYLINE' && e.codes.get('8')![0] === 'OUTLINE')).toBe(true)
-    // centre of gravity lines in the two-dot chain line type
-    expect(dxf).toMatch(/LAYER\n2\nCOG\n70\n0\n62\n1\n6\nPHANTOM/)
+    // the centre of gravity: its mark only, no centre lines
+    expect(list.some((e) => e.codes.get('8')?.[0] === 'COG')).toBe(false)
+    expect(list.some((e) => e.type === 'CIRCLE' && e.codes.get('8')![0] === 'COG-MARK')).toBe(true)
   })
 
   it('dimensions the mounting holes on the bottom view: the pitch chain, the row spacing and a callout', () => {

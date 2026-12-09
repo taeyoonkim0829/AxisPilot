@@ -752,7 +752,7 @@ export const en: Record<string, string> = {
   '풀리 직경 / 회전당 이송량': 'Pulley diameter / feed per revolution',
   '최대 허용 가속도': 'Max. permissible acceleration',
   '운전 조건 (속도 / 가속도)': 'Operation (speed / acceleration)',
-  'COG: 부하의 무게 중심 (가는 2점 쇄선).': 'COG: payload centre of gravity (thin two-dot chain lines).',
+  'COG: 부하의 무게 중심.': 'COG: payload centre of gravity.',
   '도면을 만들지 못했습니다: {error}': 'Could not make the drawing: {error}',
   '새 버전이 배포되었습니다. 페이지를 새로 고침해 주세요. 입력값은 초기화됩니다.':
     'A new version has been published. Please reload the page. Your inputs will be reset.',
