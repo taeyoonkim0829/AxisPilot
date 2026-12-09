@@ -27,7 +27,7 @@ export function ComboPreviewPanel<C extends Combo>({
   const [theme] = useTheme()
   const { preview, busy, error, shown, shownRoles, stale, showPreview } = state
   return (
-    <>
+    <div className="drawing-groups">
       <div className="drawing-group">
         <div className="drawing-actions">
           <span className="drawing-group-label">{t('3D 미리보기')}</span>
@@ -65,6 +65,6 @@ export function ComboPreviewPanel<C extends Combo>({
           PDF
         </button>
       </div>
-    </>
+    </div>
   )
 }

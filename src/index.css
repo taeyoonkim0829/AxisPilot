@@ -1802,12 +1802,28 @@ th.num {
   margin: 14px 0 10px;
 }
 
-/* step 5: 3D 미리보기 and 내보내기 as separate areas */
-.drawing-group {
+/* step 5: 3D 미리보기 and 내보내기 as separate areas, side by side (내보내기 below on narrow screens) */
+.drawing-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
   margin-top: 14px;
+}
+
+.drawing-groups > .drawing-group:first-child {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.drawing-group {
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
+}
+
+.drawing-groups > .drawing-group {
+  margin: 0;
 }
 
 .drawing-group > .drawing-actions {
