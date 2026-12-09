@@ -12,7 +12,7 @@ import type { GantryAxisResult } from '../selection'
 import { jointAccessories, type GantryJoint } from '../calc/gantryKits'
 import { adapters } from '../data'
 import { comboInputs, comboKey, shaftTooShort } from './comboInputs'
-import { ComboExports, ComboPreviewPanel } from './ComboPreviewPanel'
+import { ComboPreviewPanel } from './ComboPreviewPanel'
 import { StatusBadge } from './common'
 import { fmt } from './format'
 import { loadText, useComboPreview } from './useComboPreview'
@@ -286,12 +286,7 @@ export function GantryDrawing({
           {missing.length > 0 && (
             <p className="muted small-print">{t('도면이 없는 부품이 있어 조합할 수 없습니다: {parts}. 관리자에게 문의하세요.',{ parts: missing.join(' · ') })}</p>
           )}
-          {kitless.length === 0 && (
-            <>
-              <ComboExports state={state} ready={ready} onStep={() => state.exportStep(name)} onDxf={() => state.exportDxf(name, title)} onPdf={() => state.exportPdf(name, title)} />
-              <ComboPreviewPanel state={state} ready={ready} />
-            </>
-          )}
+          {kitless.length === 0 && <ComboPreviewPanel state={state} ready={ready} onStep={() => state.exportStep(name)} onDxf={() => state.exportDxf(name, title)} onPdf={() => state.exportPdf(name, title)} />}
         </>
       )}
     </section>

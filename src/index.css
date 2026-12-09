@@ -1802,7 +1802,7 @@ th.num {
   margin: 14px 0 10px;
 }
 
-/* step 5: 내보내기 (as wide as its buttons, under the parts table) and 3D 미리보기 as separate boxes */
+/* step 5: one box, 3D 미리보기 on the left of its header row, 내보내기 at the right end */
 .drawing-group {
   margin: 14px 0 0;
   padding: 12px 14px;
@@ -1811,25 +1811,15 @@ th.num {
 }
 
 .drawing-exports {
-  width: fit-content;
-}
-
-/* the assembly choices on the left, 내보내기 at the right end of their first row */
-.drawing-options {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: center;
+  gap: 8px 10px;
+  margin-left: auto;
 }
 
-.drawing-options > .drawing-sides {
-  flex: 1 1 auto;
-}
-
-.drawing-options > .drawing-exports {
-  /* centred on the first choice row, which sits 14px down */
-  margin: 9px 0 0 auto;
-  padding: 6px 10px;
+.drawing-exports > .drawing-group-label {
+  min-width: 0;
 }
 
 .drawing-group > .drawing-actions {

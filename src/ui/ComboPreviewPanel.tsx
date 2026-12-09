@@ -8,17 +8,15 @@ import { track } from '../analytics'
 
 const ComboViewer = lazy(() => import('./ComboViewer'))
 
-type PreviewState<C extends Combo> = ReturnType<typeof useComboPreview<C>>
-
-/** 내보내기: STEP / DXF / PDF downloads of a `useComboPreview` build. */
-export function ComboExports<C extends Combo>({
+/** One box: 3D 미리보기 (button, progress, errors, viewer) with 내보내기 STEP / DXF / PDF at the right of its header row. */
+export function ComboPreviewPanel<C extends Combo>({
   state,
   ready,
   onStep,
   onDxf,
   onPdf,
 }: {
-  state: PreviewState<C>
+  state: ReturnType<typeof useComboPreview<C>>
   ready: boolean
   onStep: () => void
   onDxf: () => void
@@ -26,36 +24,29 @@ export function ComboExports<C extends Combo>({
   onPdf: () => void
 }) {
   const t = useT()
-  const off = !ready || state.busy != null
-  return (
-    <div className="drawing-group drawing-actions drawing-exports">
-      <span className="drawing-group-label">{t('내보내기')}</span>
-      <button type="button" className="action-btn" title={t('3D 모델 (STEP)')} onClick={() => { track('drawing_step_export'); onStep() }} disabled={off}>
-        STEP
-      </button>
-      <button type="button" className="action-btn" title={t('2D 도면 (DXF)')} onClick={() => { track('drawing_dxf_export'); onDxf() }} disabled={off}>
-        DXF
-      </button>
-      <button type="button" className="action-btn" title={t('2D 도면 (PDF)')} onClick={() => { track('drawing_pdf_export'); onPdf() }} disabled={off}>
-        PDF
-      </button>
-    </div>
-  )
-}
-
-/** 3D 미리보기: the button, progress and errors, and the viewer of a `useComboPreview` build. */
-export function ComboPreviewPanel<C extends Combo>({ state, ready }: { state: PreviewState<C>; ready: boolean }) {
-  const t = useT()
   const [theme] = useTheme()
   const { preview, busy, error, shown, shownRoles, stale, showPreview } = state
+  const off = !ready || busy != null
   return (
     <div className="drawing-group">
       <div className="drawing-actions">
         <span className="drawing-group-label">{t('3D 미리보기')}</span>
-        <button type="button" className={`action-btn${stale ? ' stale' : ''}`} onClick={showPreview} disabled={!ready || busy != null}>
+        <button type="button" className={`action-btn${stale ? ' stale' : ''}`} onClick={showPreview} disabled={off}>
           {t(preview ? '미리보기 새로 고침' : '미리보기')}
         </button>
         {busy ? <span className="muted">{busy}</span> : stale && <span className="stale-note">{t('선택이 바뀌었습니다. 미리보기 새로 고침을 누르세요.')}</span>}
+        <span className="drawing-exports">
+          <span className="drawing-group-label">{t('내보내기')}</span>
+          <button type="button" className="action-btn" title={t('3D 모델 (STEP)')} onClick={() => { track('drawing_step_export'); onStep() }} disabled={off}>
+            STEP
+          </button>
+          <button type="button" className="action-btn" title={t('2D 도면 (DXF)')} onClick={() => { track('drawing_dxf_export'); onDxf() }} disabled={off}>
+            DXF
+          </button>
+          <button type="button" className="action-btn" title={t('2D 도면 (PDF)')} onClick={() => { track('drawing_pdf_export'); onPdf() }} disabled={off}>
+            PDF
+          </button>
+        </span>
       </div>
       {error === STALE_BUILD_NOTICE ? (
         <p className="fail-text small-print">
