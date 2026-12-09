@@ -1802,6 +1802,27 @@ th.num {
   margin: 14px 0 10px;
 }
 
+/* step 5: 3D 미리보기 and 내보내기 as separate areas */
+.drawing-group {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.drawing-group > .drawing-actions {
+  margin: 0;
+}
+
+.drawing-group > .drawing-actions + * {
+  margin-top: 10px;
+}
+
+.drawing-group-label {
+  min-width: 80px;
+  font-weight: 700;
+}
+
 .action-btn {
   padding: 7px 14px;
   border: 1px solid var(--sign);
