@@ -502,9 +502,47 @@ export function withoutInstances(file: StepFile, placements: number[]): StepFile
     if (part == null || find((b) => typeOf(b) === 'NEXT_ASSEMBLY_USAGE_OCCURRENCE' && refs(b)[1] === part) != null) continue
     const shape = find((b) => typeOf(b) === 'PRODUCT_DEFINITION_SHAPE' && refs(b).at(-1) === part)
     const sdr = shape == null ? undefined : find((b) => typeOf(b) === 'SHAPE_DEFINITION_REPRESENTATION' && refs(b)[0] === shape)
+    const rep = sdr == null ? undefined : refs(e.get(sdr)!)[1]
     for (const id of [sdr, shape, part]) if (id != null) e.delete(id)
+    if (rep != null) withoutGeometry(e, rep)
   }
   return { header: file.header, entities: e }
+}
+
+const SOLID = /^\s*(MANIFOLD_SOLID_BREP|BREP_WITH_VOIDS|SHELL_BASED_SURFACE_MODEL|FACETED_BREP)\s*\(/
+
+/**
+ * Takes a removed part's shape representation out with its solids: other readers (eDrawings) show a solid left in
+ * the file as a free body at the origin, which OpenCascade skips. Their colours (STYLED_ITEM) go with them.
+ */
+function withoutGeometry(e: Map<number, string>, rep: number) {
+  const solids: number[] = []
+  const collect = (r: number) => solids.push(...refs(e.get(r) ?? '').filter((i) => SOLID.test(e.get(i) ?? '')))
+  collect(rep)
+  for (const [id, b] of [...e]) {
+    if (!/SHAPE_REPRESENTATION_RELATIONSHIP/.test(b) || /WITH_TRANSFORMATION/.test(b) || !refs(b).includes(rep)) continue
+    e.delete(id)
+    for (const other of refs(b).filter((r) => r !== rep && /^\s*\w+_SHAPE_REPRESENTATION\s*\(/.test(e.get(r) ?? ''))) {
+      collect(other)
+      e.delete(other)
+    }
+  }
+  e.delete(rep)
+  const gone = new Set(solids)
+  for (const s of solids) e.delete(s)
+  // their styles, and those styles in the presentation lists
+  const styles = new Set([...e].filter(([, b]) => /^\s*(OVER_RIDING_)?STYLED_ITEM\s*\(/.test(b) && gone.has(refs(b).at(-1)!)).map(([id]) => id))
+  for (const s of styles) e.delete(s)
+  // and out of the lists that name them (presentation, layers)
+  const removed = new Set([...gone, ...styles])
+  for (const [id, b] of e) {
+    if (!refs(b).some((r) => removed.has(r))) continue
+    e.set(id, b.replace(/\(([^()]*)\)/g, (list, inner: string) => {
+      const items = inner.split(',')
+      const kept = items.filter((x) => !removed.has(Number(x.trim().replace('#', ''))))
+      return kept.length === items.length ? list : `(${kept.join(',')})`
+    }))
+  }
 }
 
 /**

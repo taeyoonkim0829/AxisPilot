@@ -1312,6 +1312,14 @@ describe('combination', () => {
     expect(count(kept, 'M6x12')).toBe(0)
     expect(count(kept, 'M6x20')).toBe(4)
     expect(count(kept, 'M3x12')).toBe(count(file, 'M3x12'))
+    expect(leftovers(kept, 'M6x12')).toEqual([])
+    expect(dangling(kept)).toEqual([])
+    // EAMM-A-T46-60P's four M4 nuts all go: no solid of theirs stays behind (eDrawings drew it at the origin)
+    const t46 = 'data/kits/Festo/Drawings/EAMM-A/4824833_EAMM-A-T46-60P.stp'
+    const nuts = withoutLooseFasteners(parseStep(await text(t46)), metas[`../../${t46.replace(/\.stp$/, '.json')}`] as KitMeta)
+    expect(count(nuts, '8098119 M4')).toBe(0)
+    expect(leftovers(nuts, '8098119 M4')).toEqual([])
+    expect(dangling(nuts)).toEqual([])
   }, 60000)
 
   it('takes the cover cap off the shaft end the kit goes on when the head is capped on both sides', async () => {
@@ -1403,3 +1411,13 @@ describe('Siemens motor drawings', () => {
     expect(siemensVariant('1FL6064-1AC61-2LH1', '1FL6064-1AC61-2LB1')).toBe(false)
   })
 })
+
+/** Solids and shape representations of a part still in the file */
+function leftovers(f: StepFile, name: string): number[] {
+  return [...f.entities].filter(([, b]) => /^(MANIFOLD_SOLID_BREP|SHAPE_REPRESENTATION)$/.test(typeOf(b)) && b.includes(`'${name}'`)).map(([id]) => id)
+}
+
+/** References to entities the file no longer has */
+function dangling(f: StepFile): number[] {
+  return [...f.entities.values()].flatMap((b) => refs(b)).filter((r) => !f.entities.has(r))
+}
