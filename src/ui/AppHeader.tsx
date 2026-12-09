@@ -3,11 +3,27 @@ import { langSwitchLabel, useT, type Lang } from '../i18n'
 import { modeLabel, type AppMode } from './ModeSwitch'
 import { useTheme } from './theme'
 
-/** The two menus and the screens under each */
+/** The menus and the screens under each */
 const menus: { label: string; modes: AppMode[] }[] = [
   { label: '제품 선정', modes: ['single', 'gantry'] },
   { label: '제품 비교', modes: ['compareAxis', 'compareMotor'] },
+  { label: '퀵 드로잉', modes: ['quickDrawing'] },
 ]
+
+/** A menu of one screen: a plain button opening it */
+function NavLink({ label, modes: [screen], mode, onMode }: { label: string; modes: AppMode[]; mode: AppMode; onMode: (m: AppMode) => void }) {
+  const t = useT()
+  const current = mode === screen
+  return (
+    <div className={`nav-menu${current ? ' current' : ''}`}>
+      <button type="button" className="nav-menu-btn" aria-current={current ? 'page' : undefined} onClick={() => !current && onMode(screen)}>
+        <span className="nav-menu-text">
+          <span className="nav-menu-label">{t(label)}</span>
+        </span>
+      </button>
+    </div>
+  )
+}
 
 /** One menu: its name (with the open screen's under it when it is the menu's) and the screens as a dropdown */
 function NavMenu({ label, modes, mode, onMode }: { label: string; modes: AppMode[]; mode: AppMode; onMode: (m: AppMode) => void }) {
@@ -66,7 +82,7 @@ function NavMenu({ label, modes, mode, onMode }: { label: string; modes: AppMode
   )
 }
 
-/** The page header: logo (home), the 제품 선정 / 제품 비교 menus, the language and theme switches */
+/** The page header: logo (home), the 제품 선정 / 제품 비교 menus and 퀵 드로잉, the language and theme switches */
 export function AppHeader({ mode, onMode, lang, onLang }: { mode: AppMode; onMode: (m: AppMode) => void; lang: Lang; onLang: (l: Lang) => void }) {
   const t = useT()
   const [theme, toggleTheme] = useTheme()
@@ -80,7 +96,7 @@ export function AppHeader({ mode, onMode, lang, onLang }: { mode: AppMode; onMod
         </a>
         <nav className="app-nav" aria-label={t('주 메뉴')}>
           {menus.map((m) => (
-            <NavMenu key={m.label} {...m} mode={mode} onMode={onMode} />
+            m.modes.length === 1 ? <NavLink key={m.label} {...m} mode={mode} onMode={onMode} /> : <NavMenu key={m.label} {...m} mode={mode} onMode={onMode} />
           ))}
         </nav>
         <div className="app-tools">

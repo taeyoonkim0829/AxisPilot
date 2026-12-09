@@ -43,7 +43,7 @@ export function CompareWorkspace({ kind }: { kind: 'axis' | 'motor' }) {
 const unique = <T,>(list: T[]) => [...new Set(list)]
 
 /** A labelled select in the reference box */
-function Select<T extends string>({ label, value, options, onChange, text = (v) => v }: { label: string; value: T; options: T[]; onChange: (v: T) => void; text?: (v: T) => string }) {
+export function Select<T extends string>({ label, value, options, onChange, text = (v) => v }: { label: string; value: T; options: T[]; onChange: (v: T) => void; text?: (v: T) => string }) {
   return (
     <label className="field">
       <span className="field-label">{label}</span>

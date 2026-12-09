@@ -15,6 +15,7 @@ import { Report } from './ui/Report'
 import { modeHash, type AppMode } from './ui/ModeSwitch'
 import { AppHeader } from './ui/AppHeader'
 import { CompareWorkspace } from './ui/CompareWorkspace'
+import { QuickDrawingWorkspace } from './ui/QuickDrawingWorkspace'
 import { RouteRail } from './ui/RouteRail'
 import { useReportExport } from './ui/useReportExport'
 import type { Shared, SingleShare } from './share'
@@ -40,7 +41,7 @@ interface Inputs {
   lang: Lang
 }
 
-/** The screen from the address (`modeHash`: #gantry, #compare-axis, #compare-motor), else the single axis. */
+/** The screen from the address (`modeHash`: #gantry, #compare-axis, #compare-motor, #quick-drawing), else the single axis. */
 const modeFromHash = (): AppMode =>
   (Object.keys(modeHash) as AppMode[]).find((m) => modeHash[m] && `#${modeHash[m]}` === window.location.hash) ?? 'single'
 
@@ -89,6 +90,10 @@ export default function App({ shared = null }: { shared?: Shared | null }) {
       {mode === 'compareAxis' || mode === 'compareMotor' ? (
         <ErrorBoundary key={mode} resetKeys={[lang]} fallback={(error, retry) => <ErrorPanel error={error} retry={retry} />}>
           <CompareWorkspace kind={mode === 'compareAxis' ? 'axis' : 'motor'} />
+        </ErrorBoundary>
+      ) : mode === 'quickDrawing' ? (
+        <ErrorBoundary key={mode} resetKeys={[lang]} fallback={(error, retry) => <ErrorPanel error={error} retry={retry} />}>
+          <QuickDrawingWorkspace />
         </ErrorBoundary>
       ) : mode === 'single' ? (
         <ErrorBoundary key="single" resetKeys={[req, settings, lang]} fallback={(error, retry) => <Fallback {...inputs} error={error} retry={retry} />}>
