@@ -359,13 +359,6 @@ export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, 
               </tbody>
             </table>
           </div>
-          <ComboExports
-            state={state}
-            ready={ready}
-            onStep={() => state.exportStep(partsName)}
-            onDxf={() => state.exportDxf(partsName, dxfTitle, specs)}
-            onPdf={() => state.exportPdf(partsName, dxfTitle, specs)}
-          />
           {axis && axis.layout.mode !== 'single' && (
             <p className="muted small-print">
               {t(
@@ -393,118 +386,127 @@ export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, 
               })}
             </p>
           )}
-          <div className="drawing-sides">
-            {facingChoice && twinMotor && (
-              <>
-                <span>{t('축 배치')}</span>
-                <RadioGroup
-                  options={['side', 'facing'] as const}
-                  value={facing ? 'facing' : 'side'}
-                  onChange={(a) => onSides({ ...sides, twinFacing: a === 'facing' })}
-                  label={(a) => t(a === 'facing' ? '슬라이드 마주보기' : '나란히 (슬라이드 위)')}
-                />
-              </>
-            )}
-            {eagf && (
-              <>
-                <span>{t('EAGF 취부 방향 (취부 홀 면)')}</span>
-                <RadioGroup
-                  options={SIDES}
-                  value={guideSide}
-                  onChange={(s) => onSides({ ...sides, guideSide: s })}
-                  label={(s) => t(sideLabel[s])}
-                />
-              </>
-            )}
-            {turnable && (
-              <>
-                <span>{t(twinTurnable ? '모터 위치 (첫 번째 축, 정면도 기준)' : '모터 위치 (정면도 기준)')}</span>
-                <RadioGroup
-                  options={positions}
-                  value={positionIndex}
-                  onChange={(i) => own({ drive: DRIVE_POSITIONS[i] })}
-                  label={positionLabel}
-                />
-              </>
-            )}
-            {twinTurnable && (
-              <>
-                <span>{t('모터 위치 (두 번째 축, 정면도 기준)')}</span>
-                <RadioGroup
-                  options={twinPositions}
-                  value={twinIndex}
-                  onChange={(i) => onSides({ ...sides, twinDrive: DRIVE_POSITIONS[i] })}
-                  label={twinPositionLabel}
-                />
-              </>
-            )}
-            {parallel && (
-              <>
-                <span>{t(twinMotor ? '키트 조립 방향 (첫 번째 축, 모터 위치)' : '키트 조립 방향 (모터 위치)')}</span>
-                <RadioGroup
-                  options={SIDES}
-                  value={sides.kitSide}
-                  onChange={(kitSide) => own({ kitSide })}
-                  label={(s) => t(sideLabel[s])}
-                />
-              </>
-            )}
-            {windowed && (
-              <>
-                <span>{t('키트 조립 방향 (견시창)')}</span>
-                <RadioGroup options={SIDES} value={windowSide} onChange={(s) => onSides({ ...sides, windowSide: s })} label={(s) => t(sideLabel[s])} />
-              </>
-            )}
-            <span>{t(twinMotor ? '모터 조립 방향 (첫 번째 축, 커넥터)' : '모터 조립 방향 (커넥터)')}</span>
-            <RadioGroup
-              options={SIDES}
-              value={connector}
-              onChange={(motorConnector) => own({ motorConnector })}
-              label={(s) => t(sideLabel[s])}
+          <div className="drawing-options">
+            <div className="drawing-sides">
+              {facingChoice && twinMotor && (
+                <>
+                  <span>{t('축 배치')}</span>
+                  <RadioGroup
+                    options={['side', 'facing'] as const}
+                    value={facing ? 'facing' : 'side'}
+                    onChange={(a) => onSides({ ...sides, twinFacing: a === 'facing' })}
+                    label={(a) => t(a === 'facing' ? '슬라이드 마주보기' : '나란히 (슬라이드 위)')}
+                  />
+                </>
+              )}
+              {eagf && (
+                <>
+                  <span>{t('EAGF 취부 방향 (취부 홀 면)')}</span>
+                  <RadioGroup
+                    options={SIDES}
+                    value={guideSide}
+                    onChange={(s) => onSides({ ...sides, guideSide: s })}
+                    label={(s) => t(sideLabel[s])}
+                  />
+                </>
+              )}
+              {turnable && (
+                <>
+                  <span>{t(twinTurnable ? '모터 위치 (첫 번째 축, 정면도 기준)' : '모터 위치 (정면도 기준)')}</span>
+                  <RadioGroup
+                    options={positions}
+                    value={positionIndex}
+                    onChange={(i) => own({ drive: DRIVE_POSITIONS[i] })}
+                    label={positionLabel}
+                  />
+                </>
+              )}
+              {twinTurnable && (
+                <>
+                  <span>{t('모터 위치 (두 번째 축, 정면도 기준)')}</span>
+                  <RadioGroup
+                    options={twinPositions}
+                    value={twinIndex}
+                    onChange={(i) => onSides({ ...sides, twinDrive: DRIVE_POSITIONS[i] })}
+                    label={twinPositionLabel}
+                  />
+                </>
+              )}
+              {parallel && (
+                <>
+                  <span>{t(twinMotor ? '키트 조립 방향 (첫 번째 축, 모터 위치)' : '키트 조립 방향 (모터 위치)')}</span>
+                  <RadioGroup
+                    options={SIDES}
+                    value={sides.kitSide}
+                    onChange={(kitSide) => own({ kitSide })}
+                    label={(s) => t(sideLabel[s])}
+                  />
+                </>
+              )}
+              {windowed && (
+                <>
+                  <span>{t('키트 조립 방향 (견시창)')}</span>
+                  <RadioGroup options={SIDES} value={windowSide} onChange={(s) => onSides({ ...sides, windowSide: s })} label={(s) => t(sideLabel[s])} />
+                </>
+              )}
+              <span>{t(twinMotor ? '모터 조립 방향 (첫 번째 축, 커넥터)' : '모터 조립 방향 (커넥터)')}</span>
+              <RadioGroup
+                options={SIDES}
+                value={connector}
+                onChange={(motorConnector) => own({ motorConnector })}
+                label={(s) => t(sideLabel[s])}
+              />
+              {twinMotor && parallel && (
+                <>
+                  <span>{t('키트 조립 방향 (두 번째 축, 모터 위치)')}</span>
+                  <RadioGroup
+                    options={SIDES}
+                    value={twinSides.kitSide}
+                    onChange={(twinKitSide) => onSides({ ...sides, twinKitSide })}
+                    label={(s) => t(sideLabel[s])}
+                  />
+                </>
+              )}
+              {twinMotor && (
+                <>
+                  <span>{t('모터 조립 방향 (두 번째 축, 커넥터)')}</span>
+                  <RadioGroup
+                    options={SIDES}
+                    value={twinConnector}
+                    onChange={(twinMotorConnector) => onSides({ ...sides, twinMotorConnector })}
+                    label={(s) => t(sideLabel[s])}
+                  />
+                </>
+              )}
+              {sensing && sensorSide && (
+                <>
+                  <span>{t('센서 취부 방향')}</span>
+                  <RadioGroup
+                    options={sensing.options}
+                    value={sensorSide}
+                    onChange={(s) => onSides({ ...sides, sensorSide: s })}
+                    label={(s) => t(sideLabel[s])}
+                  />
+                </>
+              )}
+              {warnings.length > 0 && (
+                <p className="muted small-print">
+                  {warnings.map((w) => (
+                    <span key={w} className="warn-text">
+                      {' '}
+                      {t(w)}
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
+            <ComboExports
+              state={state}
+              ready={ready}
+              onStep={() => state.exportStep(partsName)}
+              onDxf={() => state.exportDxf(partsName, dxfTitle, specs)}
+              onPdf={() => state.exportPdf(partsName, dxfTitle, specs)}
             />
-            {twinMotor && parallel && (
-              <>
-                <span>{t('키트 조립 방향 (두 번째 축, 모터 위치)')}</span>
-                <RadioGroup
-                  options={SIDES}
-                  value={twinSides.kitSide}
-                  onChange={(twinKitSide) => onSides({ ...sides, twinKitSide })}
-                  label={(s) => t(sideLabel[s])}
-                />
-              </>
-            )}
-            {twinMotor && (
-              <>
-                <span>{t('모터 조립 방향 (두 번째 축, 커넥터)')}</span>
-                <RadioGroup
-                  options={SIDES}
-                  value={twinConnector}
-                  onChange={(twinMotorConnector) => onSides({ ...sides, twinMotorConnector })}
-                  label={(s) => t(sideLabel[s])}
-                />
-              </>
-            )}
-            {sensing && sensorSide && (
-              <>
-                <span>{t('센서 취부 방향')}</span>
-                <RadioGroup
-                  options={sensing.options}
-                  value={sensorSide}
-                  onChange={(s) => onSides({ ...sides, sensorSide: s })}
-                  label={(s) => t(sideLabel[s])}
-                />
-              </>
-            )}
-            {warnings.length > 0 && (
-              <p className="muted small-print">
-                {warnings.map((w) => (
-                  <span key={w} className="warn-text">
-                    {' '}
-                    {t(w)}
-                  </span>
-                ))}
-              </p>
-            )}
           </div>
           <ComboPreviewPanel state={state} ready={ready} />
         </>
