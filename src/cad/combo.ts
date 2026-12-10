@@ -1,4 +1,4 @@
-import { bracketCount, PROFILE_MOUNTING, profileMountingCount, type Sensing, type SwitchRole } from '../calc/axisSelection'
+import { bracketCount, profileMountingCount, type ProfileMounting, type Sensing, type SwitchRole } from '../calc/axisSelection'
 import type { Mounting, Requirements, Settings } from '../calc/types'
 import type { Axis, AxisMounting, Gearbox, GuideUnit, Kit, Motor, SensorPart } from '../data/types'
 import { assemble, sourceNotice, type AssemblyPart } from './assemble'
@@ -51,9 +51,9 @@ export interface ComboSelection {
   /** position sensing: the switch lug on the (main) slide, the limit switches at the ends of the travel and the home
    *  switch beside the − limit (`switchPlacements`) */
   sensing?: Sensing | null
-  /** how the axis is supported (상세 설정 지지 방식): an ELGD on its standard mounting gets its profile mountings by it
-   *  (`profileMountingPositions`); left out where the axis is held otherwise (a gantry's carried axes) */
-  support?: Settings['support'] | null
+  /** the profile mounting holding the axis (`AxisEvaluation.profileMounting`), placed by how the axis is supported (상세
+   *  설정 지지 방식, `profileMountingPositions`); left out where the axis is held otherwise (a gantry's carried axes) */
+  profileMounting?: { mounting: ProfileMounting; support: Settings['support'] } | null
 }
 
 /** Drawings found for a selection; `missing` lists the parts without one (no assembly then). */
@@ -74,21 +74,18 @@ export interface ComboDrawings {
   mountingMissing: boolean
   /** the standard-slide axis's drawing, whose slide the additional slides take (`ComboSelection.slideAxis`) */
   extraSlide?: Drawing<AxisMeta> | null
-  /** the ELGD standard mounting's profile mounting (`PROFILE_MOUNTING`), drawn by `ComboSelection.support` */
+  /** the profile mounting's drawing (`ComboSelection.profileMounting`), by part number */
   profileMounting?: Drawing<AdapterMeta> | null
   missing: PartRole[]
 }
 
-/** ELGD size → the jaws' hole spacing B3 across the profile (data sheets, EAHF-E24-60-P dimensions) */
-const PROFILE_MOUNTING_B3: Record<number, number> = { 60: 72.5, 80: 92.5, 100: 112.5, 120: 132.5 }
-
 /**
- * Where an ELGD's profile mountings go, mm along the travel from the profile's middle: `profileMountingCount` pairs
- * evenly from end to end, or (외팔보) one at the drive end (`toDrive`: its sign); the end pairs flush with the profile
- * ends (the file's pair is set for the 60 profile).
+ * Where the profile mountings go, mm along the travel from the profile's middle: `profileMountingCount` of them
+ * evenly from end to end, or (외팔보) one at the drive end (`toDrive`: its sign); the end ones flush with the profile
+ * ends (`mountingLength` mm along the travel).
  */
-export function profileMountingPositions(support: Settings['support'], stroke: number, length: number, toDrive: number): number[] {
-  const end = length / 2 - PROFILE_MOUNTING.length / 2
+export function profileMountingPositions(support: Settings['support'], stroke: number, length: number, toDrive: number, mountingLength: number): number[] {
+  const end = length / 2 - mountingLength / 2
   if (support === 'cantilever') return [toDrive * end]
   const n = profileMountingCount(support, stroke)
   return Array.from({ length: n }, (_, i) => -end + (2 * end * i) / (n - 1))
@@ -113,10 +110,8 @@ export function comboDrawings(sel: ComboSelection, all?: Drawing[]): ComboDrawin
   // the Omron sensors' fixing screws (left out without a drawing)
   const fixingModel = switches[0]?.meta?.fixing?.model
   const fixing = fixingModel ? sensorDrawingFor({ partNumber: '', maker: 'Omron', model: fixingModel } as SensorPart, all) : null
-  const profileMounting =
-    sel.support && sel.axis.family === 'ELGD' && !sel.mounting && PROFILE_MOUNTING_B3[sel.axis.size ?? 0]
-      ? ((all ?? drawings).find((d) => d.kind === 'adapters' && d.partNumber === PROFILE_MOUNTING.partNumber) as Drawing<AdapterMeta> | undefined)
-      : undefined
+  const pn = sel.profileMounting?.mounting.partNumber
+  const profileMounting = pn ? ((all ?? drawings).find((d) => d.kind === 'adapters' && d.partNumber === pn && d.meta) as Drawing<AdapterMeta> | undefined) : undefined
   return {
     axis,
     motor: motor?.drawing ?? null,
@@ -404,6 +399,25 @@ export function placePart(file: StepFile, name: string | RegExp, t: Transform | 
     e.set(id, mapRefs(body, (r) => renamed.get(r) ?? r))
   }
   return placements.length > 0
+}
+
+/** Moves the two halves of a clamp pair (every component placed on either side of `centre`, across it: axis × up)
+ *  `apart` mm further from it each */
+function spreadPair(file: StepFile, centre: Frame, apart: number) {
+  const across = cross(centre.axis, centre.up)
+  const e = file.entities
+  let next = nextIdOf(e)
+  for (const body of [...e.values()]) {
+    if (typeOf(body) !== 'ITEM_DEFINED_TRANSFORMATION') continue
+    const placement = refs(body)[1]
+    const p = e.get(placement)
+    const location = p != null ? refs(p)[0] : null
+    const at = location != null ? pointOf(e.get(location) ?? '') : null
+    if (!p || location == null || !at) continue
+    e.set(next, pointBody(add(at, scale(across, Math.sign(dot(sub(at, centre.origin), across)) * apart))))
+    e.set(placement, mapRefs(p, (r) => (r === location ? next : r)))
+    next++
+  }
 }
 
 /** Drive shaft frame on the other side of a belt drive head: mirrored across the profile's middle plane */
@@ -1371,24 +1385,25 @@ export async function comboParts(
     })
     name += ` + ${sel.sensing!.lug ? `${sel.sensing!.lug.model} + ` : ''}${switches.length} × ${[...new Set(switches.map((s) => s.part.model))].join(' / ')}${sensors.bracket ? ` + ${bracketCount(sel.sensing!)} × ${sel.sensing!.bracket!.model}` : ''}`
   }
-  // ELGD standard mounting: pairs of profile mounting jaws on the profile's underside (`profileMountingPositions`),
-  // the file's pair moved apart to the size's hole spacing; a twin's axis gets the same
+  // Profile mountings (ELGD standard mounting, EGC, EGC-HD) on the profile's underside (`profileMountingPositions`), a
+  // clamp pair moved apart from its file's size to the axis's hole spacing; a twin's axis gets the same
   const jaws: (AssemblyPart & { role: PartRole })[] = []
   const profileLength = axisMeta.profile?.length
-  const b3 = PROFILE_MOUNTING_B3[sel.axis.size ?? 0]
-  if (found.profileMounting?.meta && mountingText && sel.support && profileLength && b3) {
+  const held = sel.profileMounting
+  if (held && found.profileMounting?.meta && mountingText && profileLength) {
+    const { mounting, support } = held
     const meta = found.profileMounting.meta
-    const pair = parseStep(mountingText)
-    const apart = (b3 - PROFILE_MOUNTING_B3[60]) / 2
-    if (apart) placePart(pair, /EAHF-E24-60-P---\(400\)/, (p) => ({ r: identity.r, t: [Math.sign(p[0]) * apart, 0, 0] }))
+    const file = parseStep(mountingText)
+    if (mounting.spacing != null && mounting.fileSpacing != null && mounting.spacing !== mounting.fileSpacing)
+      spreadPair(file, meta.carried, (mounting.spacing - mounting.fileSpacing) / 2)
     const toDrive = Math.sign(dot(sub(drive.origin, middle), slide.travel)) || 1
     const into = scale(own.normal, -1)
-    for (const at of profileMountingPositions(sel.support, sel.stroke, profileLength + stretch, toDrive)) {
+    for (const at of profileMountingPositions(support, sel.stroke, profileLength + stretch, toDrive, mounting.length)) {
       const seat = { origin: add(middle, scale(slide.travel, at)), axis: into, up: slide.travel }
-      jaws.push({ role: 'adapter', name: PROFILE_MOUNTING.model, file: pair, transform: mate(first.axisToWorld, seat, meta.carried) })
+      jaws.push({ role: 'adapter', name: mounting.model, file, transform: mate(first.axisToWorld, seat, meta.carried) })
     }
     parts.push(...jaws)
-    name += ` + ${jaws.length} × ${PROFILE_MOUNTING.model}`
+    name += ` + ${jaws.length} × ${mounting.model}`
   }
   // Second axis of a twin arrangement at +y (the COG's lateral direction), by default the mirror image of the
   // first (`mirroredDrive`; a slide standing out to one side drawn mirrored, `mirrorAxis`), with its own drive train

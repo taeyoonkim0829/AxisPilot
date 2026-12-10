@@ -265,7 +265,7 @@ Festo parts joining a carried axis's profile to the slide of the axis below it i
 | `accessories` | parts ordered with it (`model`, `partNumber`, `quantity` per kit, `note`): EAHF-E24-60-P-B4 holding the ELGD axis on an EHAM-AK-E24, 4 on E24-80-E24-60 and 2 on E24-80-E24-80 (assembly instructions 8238670) |
 | `dataSource` | catalog and pages |
 
-Drawings: `adapters/Festo/Drawings/<partNumber>_<model>.stp` with frame JSONs (see "Drawings").
+Drawings: `adapters/Festo/Drawings/<partNumber>_<model>.stp` with frame JSONs (see "Drawings"). The profile mountings an axis stands on (ELGD EAHF-E24-60-P, EGC / EGC-HD MUE-50, MUE-70/80, MUE-120/185 filed as `MUE-70-80` …, EGC EAHF-L5-70/80/120-P) are filed there too, not listed in the JSON (their order data and hole spacings B3 are in `calc/axisSelection.ts` `PROFILE_MOUNTINGS`); their `carried` frame is the middle of the clamp pair (or the support) on the profile's underside, `up` along the travel.
 
 ## Custom brackets (`adapters/Custom/Brackets.json`)
 

@@ -63,7 +63,9 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
     ...(elgd || settings.families.includes('ELGT') ? (['Omron'] as const) : []),
     ...(settings.families.includes('EGC-HD') || settings.families.includes('EGC') ? (['Festo M8'] as const) : []),
   ]
-  if (choices.length === 0 && shown.length === 0 && !elgd && !sensing) return null
+  // EGC (not EGC-HD): held by the profile mountings MUE or the central supports EAHF-L5
+  const egc = settings.families.includes('EGC')
+  if (choices.length === 0 && shown.length === 0 && !elgd && !egc && !sensing) return null
   const mounting = settings.axisMounting && mountings.includes(settings.axisMounting) ? settings.axisMounting : 'standard'
   const sides: AdditionalSlideSide[] = choices.some((a) => a.additionalSlide!.both) ? ['none', 'left', 'right', 'both'] : ['none', 'left', 'right']
   return (
@@ -125,7 +127,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                 <li>{t('표준: 프로파일 슬롯 + 클램핑 조 (프로파일 마운팅 EAHF)')}</li>
                 <li>{t('M: 프로파일 아랫면 나사 · 센터링 구멍에 직접 체결, 최대 스트로크 1000–1400 mm')}</li>
                 <li>{t('M7: 모터 반대쪽 아랫면 + 앵글 키트 EAHM-E24-AK로 축 앞쪽에 부착 (ELGD-BS 60, 80, ELGD-BS-WD 100)')}</li>
-                <li>{t('ELGT, EGC: 취부 옵션 없음')}</li>
+                <li>{t('ELGT: 취부 옵션 없음')}</li>
                 <li>{t('3D 도면: M은 M 사양 모델, M7은 표준 프로파일 모델')}</li>
               </ul>
             </HelpTip>
@@ -135,6 +137,27 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             value={mounting}
             label={(v) => t(mountingLabel[v])}
             onChange={(v) => onSettings({ ...settings, axisMounting: v === 'standard' ? null : v })}
+          />
+        </div>
+      )}
+      {egc && (
+        <div className="filter-group">
+          <span className="field-label">
+            {t('EGC 취부')}
+            <HelpTip title={t('EGC 취부')}>
+              <ul className="help-list">
+                <li>{t('MUE: 프로파일 옆면을 클램프 (프로파일 마운팅)')}</li>
+                <li>{t('EAHF-L5: 프로파일 아랫면 슬롯에 고정 (센터 서포트, EGC 70, 80, 120)')}</li>
+                <li>{t('EGC 50, 185와 EGC-HD는 MUE')}</li>
+                <li>{t('수량: 상세 설정의 지지 방식에 따름')}</li>
+              </ul>
+            </HelpTip>
+          </span>
+          <RadioGroup
+            options={['MUE', 'EAHF-L5'] as const}
+            value={settings.egcMounting ?? 'MUE'}
+            label={(v) => v}
+            onChange={(v) => onSettings({ ...settings, egcMounting: v })}
           />
         </div>
       )}

@@ -1,4 +1,4 @@
-import { bracketCount, PROFILE_MOUNTING, profileMountingCount, type AxisEvaluation } from '../calc/axisSelection'
+import { bracketCount, profileMountingCount, type AxisEvaluation } from '../calc/axisSelection'
 import { isDevelopmentKit, type KitEvaluation } from '../calc/kitSelection'
 import { gearboxStatus, type DriveEvaluation } from '../calc/motorSelection'
 import { worstStatus, type Settings, type Status } from '../calc/types'
@@ -13,7 +13,7 @@ export function partRows(
   drive: DriveEvaluation | null,
   kitEval: KitEvaluation | null,
   t: (text: string, args?: Record<string, string | number>) => string,
-  /** how the axis is supported (상세 설정 지지 방식): an ELGD on its standard mounting takes its profile mountings by it;
+  /** how the axis is supported (상세 설정 지지 방식): its profile mountings (`AxisEvaluation.profileMounting`) by it;
    *  null where it sits on a gantry kit */
   support: Settings['support'] | null,
 ): SelectionRow[] {
@@ -73,13 +73,13 @@ export function partRows(
       : layout.guides
         ? ([[t('LM 가이드'), '—', t('별도 선정 (참고값: 3장)'), null, layout.guides, null]] as SelectionRow[])
         : []),
-    ...(support && axis.axis.family === 'ELGD' && !axis.options?.mounting
+    ...(support && axis.profileMounting
       ? ([
           [
-            t('프로파일 마운팅'),
+            t(axis.profileMounting.spacing == null ? '센터 서포트' : '프로파일 마운팅'),
             'Festo',
-            PROFILE_MOUNTING.model,
-            PROFILE_MOUNTING.partNumber,
+            axis.profileMounting.model,
+            axis.profileMounting.partNumber,
             nAxes * profileMountingCount(support, axis.order.stroke ?? 0),
             null,
           ],

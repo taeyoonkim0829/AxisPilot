@@ -164,11 +164,17 @@ describe('axis order options', () => {
     expect(profileMountingCount('ends', 2000)).toBe(2)
     expect(profileMountingCount('cantilever', 2000)).toBe(1)
     const e = evaluateAxis(elgd, req, defaultSettings)!
-    const row = (ev: AxisEvaluation, support: Settings['support'] | null) => partRows(ev, null, null, (x) => x, support).find((r) => r[0] === '프로파일 마운팅')
+    const row = (ev: AxisEvaluation, support: Settings['support'] | null) => partRows(ev, null, null, (x) => x, support).find((r) => r[0] === '프로파일 마운팅' || r[0] === '센터 서포트')
     expect(row(e, 'floor')).toEqual(['프로파일 마운팅', 'Festo', 'EAHF-E24-60-P', '8197132', 3, null])
     // none on a gantry kit, nor with direct mounting
     expect(row(e, null)).toBeUndefined()
     expect(row(evaluateAxis(elgd, req, { ...defaultSettings, axisMounting: 'M' })!, 'floor')).toBeUndefined()
+    // EGC: MUE, or the central support EAHF-L5 where one fits the size (EGC-50 keeps MUE); EGC-HD: MUE
+    const egc = (id: string, egcMounting: Settings['egcMounting']) => evaluateAxis(axes.find((a) => a.id === id)!, { ...req, stroke: 500 }, { ...defaultSettings, egcMounting })!
+    expect(row(egc('EGC-80-...-TB-KF-GK', 'MUE'), 'ends')).toEqual(['프로파일 마운팅', 'Festo', 'MUE-70/80', '558043', 2, null])
+    expect(row(egc('EGC-80-...-TB-KF-GK', 'EAHF-L5'), 'floor')).toEqual(['센터 서포트', 'Festo', 'EAHF-L5-80-P', '3535188', 2, null])
+    expect(egc('EGC-50-...-TB-KF-GK', 'EAHF-L5').profileMounting?.model).toBe('MUE-50')
+    expect(egc('EGC-HD-220-…-TB-GK', 'EAHF-L5').profileMounting).toMatchObject({ model: 'MUE-120/185', spacing: 239 })
   })
 
   it('adds the mounting type to the type code, orders by module number and takes its stroke limit', () => {

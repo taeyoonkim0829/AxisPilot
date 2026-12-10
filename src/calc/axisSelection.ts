@@ -93,6 +93,8 @@ export interface AxisEvaluation {
   layout: ParallelLayout
   /** Additional slides and belt material; null for an axis without such options */
   options: AxisOptions | null
+  /** the profile mounting the axis is held by (`profileMountingFor`), ordered by the support (`profileMountingCount`) */
+  profileMounting: ProfileMounting | null
   /** Nm, no-load torque at the axis drive shaft (with the chosen belt) */
   noLoadTorque: number
   /** twinShaft: the Festo KSK connecting shaft fitted between the axes; null without one */
@@ -185,9 +187,46 @@ export function offersMounting(axis: Axis, settings: Settings, listed: Axis[]): 
   return axis.mountings?.[code] != null
 }
 
-/** ELGD standard mounting (profile slots and clamping jaws): the profile mounting EAHF-E24-60-P, a pair of jaws 70 mm
- *  long (data sheets: every size) */
-export const PROFILE_MOUNTING = { model: 'EAHF-E24-60-P', partNumber: '8197132', length: 70 }
+/**
+ * A profile mounting holding the axis by its profile (ELGD on its standard mounting, EGC, EGC-HD; data sheets): its
+ * order data, `length` mm along the travel and, for a pair of clamps on the profile's sides, `spacing` = their hole
+ * spacing B3 across the profile, with `fileSpacing` the B3 of the size its file is set for (moved apart in the drawing)
+ */
+export interface ProfileMounting {
+  model: string
+  partNumber: string
+  length: number
+  spacing: number | null
+  fileSpacing: number | null
+}
+const clampPair = (model: string, partNumber: string, length: number, fileSpacing: number) => (spacing: number): ProfileMounting => ({ model, partNumber, length, spacing, fileSpacing })
+const EAHF_E24 = clampPair('EAHF-E24-60-P', '8197132', 70, 72.5)
+const MUE_50 = clampPair('MUE-50', '558042', 40, 54)
+const MUE_70 = clampPair('MUE-70/80', '558043', 52, 79)
+const MUE_120 = clampPair('MUE-120/185', '558044', 90, 135)
+const centralSupport = (model: string, partNumber: string, length: number): ProfileMounting => ({ model, partNumber, length, spacing: null, fileSpacing: null })
+/** by series (EGC: by the choice) and size */
+const PROFILE_MOUNTINGS: Record<'ELGD' | 'EGC-HD' | Settings['egcMounting'], Record<number, ProfileMounting>> = {
+  ELGD: { 60: EAHF_E24(72.5), 80: EAHF_E24(92.5), 100: EAHF_E24(112.5), 120: EAHF_E24(132.5) },
+  MUE: { 50: MUE_50(54), 70: MUE_70(79), 80: MUE_70(92), 120: MUE_120(135), 185: MUE_120(201) },
+  'EGC-HD': { 125: MUE_70(134), 160: MUE_70(172), 220: MUE_120(239) },
+  'EAHF-L5': {
+    70: centralSupport('EAHF-L5-70-P', '2349256', 35),
+    80: centralSupport('EAHF-L5-80-P', '3535188', 35),
+    120: centralSupport('EAHF-L5-120-P', '2410274', 50),
+  },
+}
+
+/** The profile mounting an axis is held by: ELGD on its standard mounting (none with M / M7), EGC by
+ *  `Settings.egcMounting` (MUE where no EAHF-L5 fits the size), EGC-HD MUE; none for the other families */
+export function profileMountingFor(axis: Axis, settings: Pick<Settings, 'egcMounting'>, options: AxisOptions | null): ProfileMounting | null {
+  const size = axis.size ?? 0
+  const series = axisSeries(axis)
+  if (series === 'ELGD') return options?.mounting ? null : (PROFILE_MOUNTINGS.ELGD[size] ?? null)
+  if (series === 'EGC-HD') return PROFILE_MOUNTINGS['EGC-HD'][size] ?? null
+  if (series === 'EGC') return (settings.egcMounting === 'EAHF-L5' ? PROFILE_MOUNTINGS['EAHF-L5'][size] : null) ?? PROFILE_MOUNTINGS.MUE[size] ?? null
+  return null
+}
 
 /**
  * How many profile mountings (pairs) an ELGD on its standard mounting takes, by the support (the user's rule,
@@ -1196,6 +1235,7 @@ export function evaluateAxis(
     axisMass: mAxis,
     layout,
     options,
+    profileMounting: profileMountingFor(axis, settings, options),
     noLoadTorque: noLoad,
     spindleSupport: support != null,
     shaft: ksk,

@@ -1,4 +1,4 @@
-// Frame JSONs for the gantry kits in data/adapters/Festo/Drawings (EHAM-AK/-MA, EAHF-E24-…-P-D…/-B4), from their
+// Frame JSONs for the gantry kits in data/adapters/Festo/Drawings (EHAM-AK/-MA, EAHF-E24-…-P-D…/-B4, the profile mountings EAHF-E24-60-P, MUE, EAHF-L5), from their
 // geometry and the axes' hole patterns. `base`: the centre of the kit's pins into the base slide (the slide's pin
 // holes sit at its centre), axis +y into the kit, up across the carried travel. `carried`: where the carried axis's
 // profile underside sits (axis from the kit towards the carried slide, up along the carried travel, z in Festo's
@@ -351,6 +351,16 @@ for (const f of readdirSync(dir).filter((f) => /\.stp$/i.test(f))) {
     const end = dot(sub(fit.drive, base.origin), fit.body)
     const screws = above.filter((m) => isScrew(m.name)).map((m) => dot(sub(centre(m), base.origin), fit.body))
     info = `pinned end ${fixed(end)} body ${fit.body} threads ${fit.rows.filter((x) => x > 0).slice(0, 2)} screws ${fixed(Math.min(...screws))}…${fixed(Math.max(...screws))}`
+  } else if (/^MUE-/.test(model)) {
+    // profile mounting MUE (EGC, EGC-HD): a pair of clamps, the profile's underside at y = 0, its travel along z, the
+    // pair at x 0 and −B3 (the file's size): `carried` = the middle of the pair on the profile underside
+    base.origin = [0, 0, 0]
+    carried = { origin: [fixed(mid(ms, 0)), 0, 0], axis: [0, 1, 0], up: [0, 0, 1] }
+  } else if (/^EAHF-L5-/.test(model)) {
+    // central support EAHF-L5 (EGC): one body under the profile (top at y = 0), its slot pieces in the profile's two
+    // underside slots, across the file's z: the profile's travel along x
+    base.origin = [0, 0, 0]
+    carried = { origin: [0, 0, 0], axis: [0, 1, 0], up: [1, 0, 0] }
   } else {
     // EAHF: the jaws clamp the carried profile lying on the base slide
     base.origin = [0, 0, 0]

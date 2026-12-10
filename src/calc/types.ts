@@ -178,6 +178,9 @@ export interface Settings {
   beltMaterial: Partial<Record<AxisFamily, string | null>>
   /** ELGD mounting type (`Axis.mountings`); null = the standard profile slots with clamping jaws */
   axisMounting: AxisMounting | null
+  /** EGC (not EGC-HD) mounting: the profile mountings MUE on the profile's sides or the central supports EAHF-L5
+   *  under it (sizes 70, 80, 120; the others take MUE) */
+  egcMounting: 'MUE' | 'EAHF-L5'
   /** EGC: order the lubrication adapter C (`Axis.lubricationAdapter`) */
   lubricationAdapter: boolean
   /** m, motor cable length for the cable selection (Festo drives) */
@@ -226,6 +229,7 @@ export const defaultSettings: Settings = {
   slidePitchRight: 0,
   beltMaterial: { ELGD: 'PU2', EGC: null },
   axisMounting: null,
+  egcMounting: 'MUE',
   lubricationAdapter: false,
   standardStroke: false,
   spindleSupport: false,

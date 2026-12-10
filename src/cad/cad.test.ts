@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { axes, gearboxes, kits, motors, sensors, shafts } from '../data'
-import { bracketCount, sensingFor } from '../calc/axisSelection'
+import { bracketCount, profileMountingFor, sensingFor, type AxisOptions } from '../calc/axisSelection'
+import type { Settings } from '../calc/types'
 import {
   buildCombo,
   placeCoupling,
@@ -1422,52 +1423,95 @@ function dangling(f: StepFile): number[] {
   return [...f.entities.values()].flatMap((b) => refs(b)).filter((r) => !f.entities.has(r))
 }
 
-describe('ELGD standard mounting', () => {
-  it('draws the profile mountings EAHF-E24-60-P by the support: pairs flush with the profile ends, one more per 500 mm on the floor', async () => {
-    const path = 'data/axes/Festo/Drawings/ELGD/8192356_ELGD-TB-KF-80-500-0H-PU2.stp'
-    const kitPath = 'data/kits/Festo/Drawings/EAMM-A/' + allPaths.map((p) => p.split('/').pop()!).find((p) => p.endsWith('_EAMM-A-L48-60P.stp'))
-    const eahf = 'data/adapters/Festo/Drawings/8197132_EAHF-E24-60-P.stp'
-    const own = [path, kitPath, files[2], eahf].map((p) => ({ ...parseDrawingPath(p)!, url: p, meta: metas[`../../${p.replace(/\.stp$/, '.json')}`] ?? null }))
-    const build = async (stroke: number, support: ComboSelection['support'], mounting: ComboSelection['mounting'] = null) => {
-      const sel: ComboSelection = {
-        axis: axes.find((a) => a.id === 'ELGD-TB-KF-80')!,
-        axisModel: `ELGD-TB-KF-80-${stroke}-0H-PU2`,
-        stroke,
-        motor: motors.find((m) => m.model === 'EMMT-AS-60-S-HS')!,
-        gearbox: null,
-        kit: kits.find((k) => k.product === 'EAMM-A-L48-60P')!,
-        support,
-        mounting,
-      }
-      const combo = await buildCombo(sel, comboDrawings(sel, own), { mounting: 'floor', cog: { x: 0, y: 0, z: 0 } }, load)
-      const box = await meshBox(combo.step)
-      const profile = box.parts.reduce((a, b) => (b.hi[0] - b.lo[0] > a.hi[0] - a.lo[0] ? b : a))
-      const jaws = box.parts.filter((p) => /EAHF-E24-60-P/.test(p.name))
-      return { combo, profile, jaws, xs: [...new Set(jaws.map((j) => Math.round((j.lo[0] + j.hi[0]) / 2)))].sort((a, b) => a - b) }
+describe('profile mountings', () => {
+  const kitPath = (product: string) => 'data/kits/Festo/Drawings/EAMM-A/' + allPaths.map((p) => p.split('/').pop()!).find((p) => p.endsWith(`_${product}.stp`))
+  /** the axis floor-mounted with its profile mountings by the support; boxes of the profile and of the mountings' parts */
+  const build = async (
+    axisId: string,
+    path: string,
+    kit: string,
+    stroke: number,
+    support: Settings['support'] | null,
+    settings: Partial<Settings> = {},
+    mounting: ComboSelection['mounting'] = null,
+  ) => {
+    const axis = axes.find((a) => a.id === axisId)!
+    const held = profileMountingFor(axis, { egcMounting: 'MUE', ...settings }, mounting ? ({ mounting } as AxisOptions) : null)
+    const sel: ComboSelection = {
+      axis,
+      axisModel: axisId,
+      stroke,
+      motor: motors.find((m) => m.model === 'EMMT-AS-60-S-HS')!,
+      gearbox: null,
+      kit: kits.find((k) => k.product === kit && k.axisCode === axis.interfaceCode)!,
+      ...(held && support ? { profileMounting: { mounting: held, support } } : {}),
+      mounting,
     }
+    const mountingPath = held ? allPaths.map((p) => p.slice(6)).find((p) => p.includes(`/${held.partNumber}_`)) : null
+    const own = [path, kitPath(kit), files[2], ...(mountingPath ? [mountingPath] : [])].map((p) => ({ ...parseDrawingPath(p)!, url: p, meta: metas[`../../${p.replace(/\.stp$/, '.json')}`] ?? null }))
+    const combo = await buildCombo(sel, comboDrawings(sel, own), { mounting: 'floor', cog: { x: 0, y: 0, z: 0 } }, load)
+    const box = await meshBox(combo.step)
+    const profile = box.parts.reduce((a, b) => (b.hi[0] - b.lo[0] > a.hi[0] - a.lo[0] ? b : a))
+    const names = new Set(combo.parts.filter((p) => p.role === 'adapter').map((p) => p.name))
+    // the mountings' meshes: the parts of their files (by the product names in them)
+    const jaws = box.parts.filter((p) => /EAHF|MUE|MUP|DIN-912/.test(p.name) && p.lo[2] < profile.lo[2] + 30)
+    const xs = [...new Set(jaws.map((j) => Math.round((j.lo[0] + j.hi[0]) / 2 / 5) * 5))].sort((a, b) => a - b)
+    return { combo, profile, jaws, xs, names, held }
+  }
+
+  it('draws EAHF-E24-60-P on ELGD by the support: pairs flush with the profile ends, one more per 500 mm on the floor', async () => {
+    const path = 'data/axes/Festo/Drawings/ELGD/8192356_ELGD-TB-KF-80-500-0H-PU2.stp'
+    const elgd = (stroke: number, support: Settings['support'] | null, mounting: ComboSelection['mounting'] = null) => build('ELGD-TB-KF-80', path, 'EAMM-A-L48-60P', stroke, support, {}, mounting)
     // 500 mm on the floor: a pair at each end, flush with the profile ends, either side of the 80 profile (B3 92.5)
-    const short = await build(500, 'floor')
+    const short = await elgd(500, 'floor')
     expect(short.jaws).toHaveLength(4)
-    expect(short.xs).toHaveLength(2)
     expect(Math.min(...short.jaws.map((j) => j.lo[0]))).toBeCloseTo(short.profile.lo[0], 0)
     expect(Math.max(...short.jaws.map((j) => j.hi[0]))).toBeCloseTo(short.profile.hi[0], 0)
     for (const j of short.jaws) {
       // standing on the profile's underside, beside it, the lip over its edge
       expect(j.lo[2]).toBeCloseTo(short.profile.lo[2], 0)
-      const y = (j.lo[1] + j.hi[1]) / 2
-      expect(Math.abs(y)).toBeGreaterThan(40)
+      expect(Math.abs((j.lo[1] + j.hi[1]) / 2)).toBeGreaterThan(40)
       expect(Math.min(Math.abs(j.lo[1]), Math.abs(j.hi[1]))).toBeLessThan(40)
     }
     expect(short.combo.parts.filter((p) => p.name === 'EAHF-E24-60-P')).toHaveLength(2)
     // 1200 mm: two more pairs, evenly spaced
-    const long = await build(1200, 'floor')
-    expect(long.xs).toHaveLength(4)
-    const gaps = long.xs.slice(1).map((x, i) => x - long.xs[i])
-    expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1)
-    // held at both ends: two pairs; cantilever: one, at the drive end; direct mounting M: none
-    expect((await build(1200, 'ends')).xs).toHaveLength(2)
-    expect((await build(1200, 'cantilever')).xs).toHaveLength(1)
-    expect((await build(500, 'floor', 'M')).jaws).toHaveLength(0)
-    expect((await build(500, null)).jaws).toHaveLength(0)
+    const long = await elgd(1200, 'floor')
+    expect(long.combo.parts.filter((p) => p.name === 'EAHF-E24-60-P')).toHaveLength(4)
+    const at = long.combo.parts.filter((p) => p.name === 'EAHF-E24-60-P').map((p) => p.transform.t[0]).sort((a, b) => a - b)
+    const gaps = at.slice(1).map((x, i) => x - at[i])
+    expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.01)
+    // held at both ends: two pairs; cantilever: one; direct mounting M or on a gantry kit: none
+    expect((await elgd(1200, 'ends')).combo.parts.filter((p) => p.role === 'adapter')).toHaveLength(2)
+    expect((await elgd(1200, 'cantilever')).combo.parts.filter((p) => p.role === 'adapter')).toHaveLength(1)
+    expect((await elgd(500, 'floor', 'M')).jaws).toHaveLength(0)
+    expect((await elgd(500, null)).jaws).toHaveLength(0)
+  }, 120000)
+
+  it('draws MUE clamp pairs on EGC and EGC-HD at the size\'s hole spacing, or the central support EAHF-L5 under the EGC profile', async () => {
+    // EGC-70: MUE-70/80 as filed (B3 79), the clamps' lips over the profile's lower side grooves
+    const egc70 = await build('EGC-70-...-TB-KF-GK', 'data/axes/Festo/Drawings/EGC/3012494_EGC-70-500-TB-KF-0H-GK.stp', 'EAMM-A-L38-60P-G2', 500, 'floor')
+    expect([...egc70.names]).toEqual(['MUE-70/80'])
+    const across = (r: typeof egc70) => {
+      const clamps = r.jaws.filter((j) => /MUE-70\/80P1|MUE-120\/185P1/.test(j.name))
+      return { inner: Math.min(...clamps.map((j) => Math.min(Math.abs(j.lo[1]), Math.abs(j.hi[1])))), outer: Math.max(...clamps.map((j) => Math.max(Math.abs(j.lo[1]), Math.abs(j.hi[1])))) }
+    }
+    const half = (r: typeof egc70) => Math.max(-r.profile.lo[1], r.profile.hi[1])
+    expect(across(egc70).inner).toBeLessThan(half(egc70))
+    expect(across(egc70).outer).toBeCloseTo(91 / 2, 0)
+    // EGC-HD-125: the same MUE-70/80 moved apart to B3 134 (B1 146 overall)
+    const hd = await build('EGC-HD-125-…-TB-GK', 'data/axes/Festo/Drawings/EGC/556823_EGC-HD-125-500-TB-0H-GK.stp', 'EAMM-A-M43-60G', 500, 'ends')
+    expect(hd.held?.spacing).toBe(134)
+    expect(across(hd).outer).toBeCloseTo(146 / 2, 0)
+    expect(across(hd).inner).toBeLessThan(half(hd))
+    // EGC-80 with EAHF-L5 chosen: one support under the profile, its top on the profile underside, across it
+    const l5 = await build('EGC-80-...-TB-KF-GK', 'data/axes/Festo/Drawings/EGC/3013354_EGC-80-500-TB-KF-0H-GK.stp', 'EAMM-A-L48-60P', 500, 'floor', { egcMounting: 'EAHF-L5' })
+    expect([...l5.names]).toEqual(['EAHF-L5-80-P'])
+    const body = l5.jaws.filter((j) => /^\d+ EAHF-L5-80-P$/.test(j.name))
+    expect(body).toHaveLength(2)
+    for (const b of body) {
+      expect(b.hi[2]).toBeGreaterThan(l5.profile.lo[2] - 0.5)
+      expect(b.hi[1] - b.lo[1]).toBeCloseTo(112, 0)
+      expect(b.hi[0] - b.lo[0]).toBeCloseTo(35, 0)
+    }
   }, 120000)
 })

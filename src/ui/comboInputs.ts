@@ -18,7 +18,7 @@ export function standardSlideAxis(axis: Axis): Axis | null {
  * What one axis's combination drawing is built from (step 5, and each axis of the gantry drawing): the selection,
  * its drawing files, the requirements with the COG relative to the first axis, and the second axis of a twin
  * arrangement (its own drive train under motor sync, else the KSK when it has a drawing; LM guides are not drawn).
- * `support`: how the axis is held (an ELGD on its standard mounting is drawn with its profile mountings by it), null
+ * `support`: how the axis is held (its profile mountings, `AxisEvaluation.profileMounting`, are drawn by it), null
  * where it sits on a gantry kit.
  */
 export function comboInputs(
@@ -66,7 +66,7 @@ export function comboInputs(
             : {}),
           ...(axis.sensing ? { sensing: axis.sensing } : {}),
           ...(axis.options?.mounting ? { mounting: axis.options.mounting } : {}),
-          ...(support ? { support } : {}),
+          ...(support && axis.profileMounting ? { profileMounting: { mounting: axis.profileMounting, support } } : {}),
         }
       : null
   const found = selection ? comboDrawings(selection) : null
