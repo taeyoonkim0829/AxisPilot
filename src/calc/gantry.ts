@@ -261,5 +261,6 @@ export function gantryRequirements(
     movingProfile: a === 'z' && g.zMode === 'profile' ? { driveMass: provisionalMotorMass.z } : undefined,
     // the next axis's kit is bolted to the main slide
     ...(carried ? { mainSlide: true } : {}),
+    ...(a !== gantryBase(g.config) ? { onKit: true } : {}),
   }
 }

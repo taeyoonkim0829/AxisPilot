@@ -189,31 +189,32 @@ export function offersMounting(axis: Axis, settings: Settings, listed: Axis[]): 
 
 /**
  * A profile mounting holding the axis by its profile (ELGD on its standard mounting, EGC, EGC-HD; data sheets): its
- * order data, `length` mm along the travel and, for a pair of clamps on the profile's sides, `spacing` = their hole
+ * order data (one order unit: a pair of clamps, or one central support), `mass` kg of one, `length` mm along the travel and, for a pair of clamps on the profile's sides, `spacing` = their hole
  * spacing B3 across the profile, with `fileSpacing` the B3 of the size its file is set for (moved apart in the drawing)
  */
 export interface ProfileMounting {
   model: string
   partNumber: string
+  mass: number
   length: number
   spacing: number | null
   fileSpacing: number | null
 }
-const clampPair = (model: string, partNumber: string, length: number, fileSpacing: number) => (spacing: number): ProfileMounting => ({ model, partNumber, length, spacing, fileSpacing })
-const EAHF_E24 = clampPair('EAHF-E24-60-P', '8197132', 70, 72.5)
-const MUE_50 = clampPair('MUE-50', '558042', 40, 54)
-const MUE_70 = clampPair('MUE-70/80', '558043', 52, 79)
-const MUE_120 = clampPair('MUE-120/185', '558044', 90, 135)
-const centralSupport = (model: string, partNumber: string, length: number): ProfileMounting => ({ model, partNumber, length, spacing: null, fileSpacing: null })
+const clampPair = (model: string, partNumber: string, mass: number, length: number, fileSpacing: number) => (spacing: number): ProfileMounting => ({ model, partNumber, mass, length, spacing, fileSpacing })
+const EAHF_E24 = clampPair('EAHF-E24-60-P', '8197132', 0.071, 70, 72.5)
+const MUE_50 = clampPair('MUE-50', '558042', 0.02, 40, 54)
+const MUE_70 = clampPair('MUE-70/80', '558043', 0.08, 52, 79)
+const MUE_120 = clampPair('MUE-120/185', '558044', 0.29, 90, 135)
+const centralSupport = (model: string, partNumber: string, mass: number, length: number): ProfileMounting => ({ model, partNumber, mass, length, spacing: null, fileSpacing: null })
 /** by series (EGC: by the choice) and size */
 const PROFILE_MOUNTINGS: Record<'ELGD' | 'EGC-HD' | Settings['egcMounting'], Record<number, ProfileMounting>> = {
   ELGD: { 60: EAHF_E24(72.5), 80: EAHF_E24(92.5), 100: EAHF_E24(112.5), 120: EAHF_E24(132.5) },
   MUE: { 50: MUE_50(54), 70: MUE_70(79), 80: MUE_70(92), 120: MUE_120(135), 185: MUE_120(201) },
   'EGC-HD': { 125: MUE_70(134), 160: MUE_70(172), 220: MUE_120(239) },
   'EAHF-L5': {
-    70: centralSupport('EAHF-L5-70-P', '2349256', 35),
-    80: centralSupport('EAHF-L5-80-P', '3535188', 35),
-    120: centralSupport('EAHF-L5-120-P', '2410274', 50),
+    70: centralSupport('EAHF-L5-70-P', '2349256', 0.113, 35),
+    80: centralSupport('EAHF-L5-80-P', '3535188', 0.123, 35),
+    120: centralSupport('EAHF-L5-120-P', '2410274', 0.384, 50),
   },
 }
 
@@ -633,6 +634,7 @@ export function movingProfileCog(req: Requirements, axis: Axis, profile: number,
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10
+const round2 = (n: number) => Math.round(n * 100) / 100
 
 /** Labels of the LM guide loads (reference values for choosing the guides) */
 const LM_LOAD_LABELS: [keyof GuideLoads, string, string][] = [
@@ -798,6 +800,11 @@ export function evaluateAxis(
   const share = layout.share
   const slide = axis.slideMass + extraMass + ((axis.slideMassPer10mm ?? 0) * builtStroke) / 10
   const mAxis = axisMass(axis, builtStroke) + extraMass
+  // the profile mountings it stands on (not on a gantry kit, nor a moving Z profile): in the axis mass, not moving nor
+  // bending with it
+  const held = req.onKit || req.movingProfile ? null : profileMountingFor(axis, settings, options)
+  const heldCount = held ? profileMountingCount(settings.support, builtStroke) : 0
+  const heldMass = held ? held.mass * heldCount : 0
   // Moving profile (gantry Z): the slide is clamped, the profile and the drive on it move instead.
   const profile = req.movingProfile ? mAxis - axis.slideMass - extraMass : 0
   const driveMass = req.movingProfile ? Math.max(0, req.movingProfile.driveMass) : 0
@@ -1053,7 +1060,7 @@ export function evaluateAxis(
             ? { note: '프로파일 이동: 축 프로파일 {profile} kg + 구동부 {drive} kg', noteArgs: { profile: round1(profile), drive: round1(driveMass) } }
             : { note: '부하 + 슬라이드' }),
     },
-    { label: '축 질량', value: mAxis, unit: 'kg' },
+    { label: '축 질량', value: mAxis + heldMass, unit: 'kg', ...(held ? { note: '{model} {count}개 {mass} kg 포함', noteArgs: { model: held.model, count: heldCount, mass: round2(heldMass) } } : {}) },
     ...(axis.drive === 'spindle' && axis.spindleDiameter != null && axis.spindlePitch != null
       ? [
           { label: '볼스크류 직경 × 피치', value: axis.spindleDiameter, unit: 'mm', text: screwSize(axis.spindleDiameter, axis.spindlePitch) },
@@ -1232,10 +1239,10 @@ export function evaluateAxis(
     inertia: trainInertia,
     samples,
     guideFv: fv,
-    axisMass: mAxis,
+    axisMass: mAxis + heldMass,
     layout,
     options,
-    profileMounting: profileMountingFor(axis, settings, options),
+    profileMounting: held,
     noLoadTorque: noLoad,
     spindleSupport: support != null,
     shaft: ksk,

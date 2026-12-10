@@ -177,6 +177,18 @@ describe('axis order options', () => {
     expect(egc('EGC-HD-220-…-TB-GK', 'EAHF-L5').profileMounting).toMatchObject({ model: 'MUE-120/185', spacing: 239 })
   })
 
+  it('adds the profile mountings to the axis mass, not to the moving mass; none on a gantry kit', () => {
+    const egc80 = axes.find((a) => a.id === 'EGC-80-...-TB-KF-GK')!
+    const at = (support: Settings['support'], onKit = false) =>
+      evaluateAxis(egc80, { ...req, stroke: 1200, onKit }, { ...defaultSettings, support, egcMounting: 'EAHF-L5' })!
+    const kit = at('floor', true)
+    expect(kit.profileMounting).toBeNull()
+    // 1200 mm on the floor: 4 × EAHF-L5-80-P, 0.123 kg each
+    expect(at('floor').axisMass - kit.axisMass).toBeCloseTo(4 * 0.123, 6)
+    expect(at('ends').axisMass - kit.axisMass).toBeCloseTo(2 * 0.123, 6)
+    expect(at('floor').movingMass).toBe(kit.movingMass)
+  })
+
   it('adds the mounting type to the type code, orders by module number and takes its stroke limit', () => {
     const settings = { ...defaultSettings, axisMounting: 'M' as const }
     const e = evaluateAxis(elgd, req, settings)!

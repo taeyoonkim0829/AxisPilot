@@ -33,6 +33,8 @@ export interface Requirements {
   /** Gantry: the load sits on the main slide (the kit carrying the next axis is bolted to it); additional slides do
    *  not share it */
   mainSlide?: boolean
+  /** Gantry: the axis is carried on a gantry kit, so it stands on no profile mountings of its own */
+  onKit?: boolean
 }
 
 /**

@@ -332,6 +332,7 @@ export const en: Record<string, string> = {
     'For a support spacing of {span} mm — consider an intermediate support or enter the support spacing',
   '이동 질량': 'Moving mass',
   '부하 + 슬라이드': 'payload + slide',
+  '{model} {count}개 {mass} kg 포함': 'incl. {count} × {model}, {mass} kg',
   '축 관성 모멘트': 'Axis inertia',
   '구동축 기준': 'at the drive shaft',
   '구동축 기준, 2축 + 연결축': 'at the drive shaft, both axes + connecting shaft',
