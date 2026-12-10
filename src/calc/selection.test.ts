@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { axes, brakingResistors, cables, controllers, gearboxes, guides, kits, motors, shafts } from '../data'
 import type { Axis, AxisFamily, DriveKind, Gearbox, Motor } from '../data/types'
-import { axisOptions, axisOrder, curveAt, evaluateAxis, guideLoads, memberLoads, minSlidePitch, parallelLayout, selectAxes, G, type AxisEvaluation } from './axisSelection'
+import { profileMountingCount, axisOptions, axisOrder, curveAt, evaluateAxis, guideLoads, memberLoads, minSlidePitch, parallelLayout, selectAxes, G, type AxisEvaluation } from './axisSelection'
 import { attachController } from './controllerSelection'
 import { attachKit } from './kitSelection'
 import { evaluateDrive, gearboxOptionsFor, gearboxStatus, selectMotors, type DriveEvaluation } from './motorSelection'
 import { moveProfile } from './motionProfile'
 import { comboInputs, shaftTooShort } from '../ui/comboInputs'
+import { partRows } from '../ui/reportRows'
 import { computeSelection, motorList, noPicks, recommendedAxis } from '../selection'
 import { defaultParallel, defaultPress, defaultSettings as appDefaults, verticalForward, worstStatus, type Requirements, type Settings } from './types'
 
@@ -155,6 +156,19 @@ describe('axis order options', () => {
     expect(e.order.model).toBe('ELGD-TB-KF-80-1000-0H-PU2')
     expect(e.order.modular).toBe(false)
     expect(e.noLoadTorque).toBe(1.2)
+  })
+
+  it('orders the profile mountings EAHF-E24-60-P of the standard mounting by the support', () => {
+    // 바닥 지지: a pair at each end up to 500 mm, one more per further 500 mm started
+    expect([500, 501, 1000, 1001, 1500, 1501].map((s) => profileMountingCount('floor', s))).toEqual([2, 3, 3, 4, 4, 5])
+    expect(profileMountingCount('ends', 2000)).toBe(2)
+    expect(profileMountingCount('cantilever', 2000)).toBe(1)
+    const e = evaluateAxis(elgd, req, defaultSettings)!
+    const row = (ev: AxisEvaluation, support: Settings['support'] | null) => partRows(ev, null, null, (x) => x, support).find((r) => r[0] === '프로파일 마운팅')
+    expect(row(e, 'floor')).toEqual(['프로파일 마운팅', 'Festo', 'EAHF-E24-60-P', '8197132', 3, null])
+    // none on a gantry kit, nor with direct mounting
+    expect(row(e, null)).toBeUndefined()
+    expect(row(evaluateAxis(elgd, req, { ...defaultSettings, axisMounting: 'M' })!, 'floor')).toBeUndefined()
   })
 
   it('adds the mounting type to the type code, orders by module number and takes its stroke limit', () => {

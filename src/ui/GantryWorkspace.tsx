@@ -183,7 +183,7 @@ export function GantryWorkspace({
       </div>
       {exporting && unselected.length === 0 && (
         <div className="report-stage" ref={reportRef} aria-hidden="true">
-          <GantryOverview gantry={deferredGantry} axes={reportAxes} />
+          <GantryOverview gantry={deferredGantry} axes={reportAxes} support={deferredSettings[gantryBase(deferredGantry.config)].support} />
           {reportAxes.map(({ name, result: r }) => (
             <Report
               key={r.axis}
@@ -195,7 +195,7 @@ export function GantryWorkspace({
               kit={r.sel!.selectedKitEval}
               profileView={views[r.axis]}
               assembly={assemblies[r.axis]}
-              gantry={{ axis: name, rows: gantryReportRows(r, deferredGantry) }}
+              gantry={{ axis: name, rows: gantryReportRows(r, deferredGantry), base: r.axis === gantryBase(deferredGantry.config) }}
             />
           ))}
         </div>

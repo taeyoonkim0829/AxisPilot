@@ -1,7 +1,7 @@
-import { bracketCount, type AxisEvaluation } from '../calc/axisSelection'
+import { bracketCount, PROFILE_MOUNTING, profileMountingCount, type AxisEvaluation } from '../calc/axisSelection'
 import { isDevelopmentKit, type KitEvaluation } from '../calc/kitSelection'
 import { gearboxStatus, type DriveEvaluation } from '../calc/motorSelection'
-import { worstStatus, type Status } from '../calc/types'
+import { worstStatus, type Settings, type Status } from '../calc/types'
 import { cableRoleLabel } from './format'
 
 /** Part, maker, model, order number, quantity and verdict of everything to order for one axis */
@@ -13,6 +13,9 @@ export function partRows(
   drive: DriveEvaluation | null,
   kitEval: KitEvaluation | null,
   t: (text: string, args?: Record<string, string | number>) => string,
+  /** how the axis is supported (상세 설정 지지 방식): an ELGD on its standard mounting takes its profile mountings by it;
+   *  null where it sits on a gantry kit */
+  support: Settings['support'] | null,
 ): SelectionRow[] {
   const g = drive?.gearbox ?? null
   const kit = kitEval?.kit ?? null
@@ -70,6 +73,18 @@ export function partRows(
       : layout.guides
         ? ([[t('LM 가이드'), '—', t('별도 선정 (참고값: 3장)'), null, layout.guides, null]] as SelectionRow[])
         : []),
+    ...(support && axis.axis.family === 'ELGD' && !axis.options?.mounting
+      ? ([
+          [
+            t('프로파일 마운팅'),
+            'Festo',
+            PROFILE_MOUNTING.model,
+            PROFILE_MOUNTING.partNumber,
+            nAxes * profileMountingCount(support, axis.order.stroke ?? 0),
+            null,
+          ],
+        ] as SelectionRow[])
+      : []),
     ...(axis.shaft ? ([[t('연결축'), 'Festo', axis.shaft.model, axis.shaft.shaft.partNumber, 1, null]] as SelectionRow[]) : []),
     // one lug per axis, a bracket per switch (HWS-EGC: per axis end); the proximity switches by model (limit switches, home switch)
     ...(axis.sensing

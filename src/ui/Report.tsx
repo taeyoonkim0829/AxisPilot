@@ -3,7 +3,7 @@ import { maxStrokeOf, screwSize, type AxisEvaluation } from '../calc/axisSelecti
 import type { KitMatch } from '../calc/kitSelection'
 import { accelTimeFor, jerkOf } from '../calc/motionProfile'
 import { gearboxChecks, type DriveEvaluation } from '../calc/motorSelection'
-import type { GantryInputs } from '../calc/gantry'
+import { gantryBase, type GantryInputs } from '../calc/gantry'
 import { jointAccessories, type GantryJoint } from '../calc/gantryKits'
 import { adapters } from '../data'
 import { verticalForward, type Requirements, type Settings, type Status } from '../calc/types'
@@ -57,7 +57,7 @@ interface Props {
   /** Gantry: which axis this report is for and what it carries (labels are Korean source text). Its chapters
    *  follow the gantry overview (`GantryOverview`, which carries the date and the web link): titles start with the
    *  axis, no meta line */
-  gantry?: { axis: string; rows: [string, string][] }
+  gantry?: { axis: string; rows: [string, string][]; /** the base axis (on the floor, not on a gantry kit) */ base: boolean }
 }
 
 type Row = [label: string, value: ReactNode]
@@ -168,7 +168,7 @@ export function Report({ req, settings, axis, drive, kitMatch, kit: kitEval, pro
   const times = t('배')
   const [today] = useState(() => new Date().toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US'))
   const layout = axis.layout
-  const selection = partRows(axis, drive, kitEval, t)
+  const selection = partRows(axis, drive, kitEval, t, gantry && !gantry.base ? null : settings.support)
   const noMotor = <p className="empty">{t('모터를 선택하지 않았습니다.')}</p>
   const p = axis.profile
   const jerk = jerkOf(req.acceleration, req.jerk, settings.jerkLevel)
@@ -553,7 +553,7 @@ function axisVerdict(s: GantryAxisResult['sel']): Status | null {
  * First chapter of the gantry report: the arrangement, each axis's conditions and selection, the gantry kits and
  * every part to order; each axis's own chapters (`Report` with `gantry`) follow.
  */
-export function GantryOverview({ gantry, axes }: { gantry: GantryInputs; axes: GantryReportAxis[] }) {
+export function GantryOverview({ gantry, axes, support }: { gantry: GantryInputs; axes: GantryReportAxis[]; /** the base axis's support (상세 설정 지지 방식) */ support: Settings['support'] }) {
   const t = useT()
   const lang = useLang()
   const [today] = useState(() => new Date().toLocaleDateString(lang === 'ko' ? 'ko-KR' : 'en-US'))
@@ -698,9 +698,9 @@ export function GantryOverview({ gantry, axes }: { gantry: GantryInputs; axes: G
           </tr>
         </thead>
         <tbody>
-          {axes.flatMap(({ name, result: { sel } }) =>
+          {axes.flatMap(({ name, result: { sel, axis: which } }) =>
             sel?.selectedAxis
-              ? partRows(sel.selectedAxis, sel.selectedDrive, sel.selectedKitEval, t).map(
+              ? partRows(sel.selectedAxis, sel.selectedDrive, sel.selectedKitEval, t, which === gantryBase(gantry.config) ? support : null).map(
                   ([part, maker, model, partNumber, count, status], i) => (
                     <tr key={`${name}${part}${model}`}>
                       <td>{i === 0 ? name : ''}</td>

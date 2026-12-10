@@ -1,4 +1,4 @@
-import { bracketCount, type Sensing, type SwitchRole } from '../calc/axisSelection'
+import { bracketCount, PROFILE_MOUNTING, profileMountingCount, type Sensing, type SwitchRole } from '../calc/axisSelection'
 import type { Mounting, Requirements, Settings } from '../calc/types'
 import type { Axis, AxisMounting, Gearbox, GuideUnit, Kit, Motor, SensorPart } from '../data/types'
 import { assemble, sourceNotice, type AssemblyPart } from './assemble'
@@ -79,22 +79,18 @@ export interface ComboDrawings {
   missing: PartRole[]
 }
 
-/** ELGD standard mounting (profile slots and clamping jaws): the profile mounting EAHF-E24-60-P, a pair of jaws 70 mm
- *  long, the file's pair set for the 60 profile */
-export const PROFILE_MOUNTING = { model: 'EAHF-E24-60-P', partNumber: '8197132', length: 70 }
 /** ELGD size → the jaws' hole spacing B3 across the profile (data sheets, EAHF-E24-60-P dimensions) */
 const PROFILE_MOUNTING_B3: Record<number, number> = { 60: 72.5, 80: 92.5, 100: 112.5, 120: 132.5 }
 
 /**
- * Where an ELGD's profile mountings go, mm along the travel from the profile's middle (the user's rule, 2026-12-11;
- * the data sheets give only the support spacing graphs): 바닥 지지 a pair at each end up to 500 mm stroke and one more
- * per further 500 mm, evenly from end to end; 양단 지지 the two ends; 외팔보 the drive end (`toDrive`: its sign). The end
- * pairs sit flush with the profile ends.
+ * Where an ELGD's profile mountings go, mm along the travel from the profile's middle: `profileMountingCount` pairs
+ * evenly from end to end, or (외팔보) one at the drive end (`toDrive`: its sign); the end pairs flush with the profile
+ * ends (the file's pair is set for the 60 profile).
  */
 export function profileMountingPositions(support: Settings['support'], stroke: number, length: number, toDrive: number): number[] {
   const end = length / 2 - PROFILE_MOUNTING.length / 2
   if (support === 'cantilever') return [toDrive * end]
-  const n = support === 'floor' ? 2 + Math.ceil(Math.max(0, stroke - 500) / 500) : 2
+  const n = profileMountingCount(support, stroke)
   return Array.from({ length: n }, (_, i) => -end + (2 * end * i) / (n - 1))
 }
 

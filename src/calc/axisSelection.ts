@@ -185,6 +185,20 @@ export function offersMounting(axis: Axis, settings: Settings, listed: Axis[]): 
   return axis.mountings?.[code] != null
 }
 
+/** ELGD standard mounting (profile slots and clamping jaws): the profile mounting EAHF-E24-60-P, a pair of jaws 70 mm
+ *  long (data sheets: every size) */
+export const PROFILE_MOUNTING = { model: 'EAHF-E24-60-P', partNumber: '8197132', length: 70 }
+
+/**
+ * How many profile mountings (pairs) an ELGD on its standard mounting takes, by the support (the user's rule,
+ * 2026-12-11; the data sheets give only the support spacing graphs): 바닥 지지 a pair at each end up to 500 mm stroke and
+ * one more per further 500 mm started (501–1000 mm: 3, 1001–1500 mm: 4 …), 양단 지지 the two ends, 외팔보 one
+ */
+export function profileMountingCount(support: Settings['support'], stroke: number): number {
+  if (support === 'cantilever') return 1
+  return support === 'floor' ? 2 + Math.ceil(Math.max(0, stroke - 500) / 500) : 2
+}
+
 /** mm, the working stroke the axis takes with its options */
 export const maxStrokeOf = (axis: Axis, options: AxisOptions | null) =>
   (options?.mounting && axis.mountings?.[options.mounting]) || axis.maxStroke
