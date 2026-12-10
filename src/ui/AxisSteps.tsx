@@ -95,6 +95,7 @@ export function AxisSteps({ sel, req, calcSettings, settings, onSettings, picks,
           sides={assembly}
           onSides={onAssembly}
           facingChoice={!gantry}
+          support={calcSettings.support}
         />
       )}
     </>

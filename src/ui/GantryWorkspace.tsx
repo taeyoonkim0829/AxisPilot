@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { defaultComboOptions, type ComboOptions } from '../cad/combo'
-import { gantryAxes, gantryChain, type GantryAxis, type GantryInputs, type GantrySettings } from '../calc/gantry'
+import { gantryAxes, gantryBase, gantryChain, type GantryAxis, type GantryInputs, type GantrySettings } from '../calc/gantry'
 import { useT, type Lang } from '../i18n'
 import { jointList } from '../calc/gantryKits'
 import { computeGantry, noPicks, type GantryAxisResult, type Picks } from '../selection'
@@ -86,7 +86,7 @@ export function GantryWorkspace({
   const shownResult = drawingAxis ? results.find((r) => r.axis === drawingAxis) : null
   const drawingStep =
     drawingAxis == null ? (
-      <GantryDrawing no={drawingNo} gantry={deferredGantry} results={results} assemblies={assemblies} tabs={tabs} />
+      <GantryDrawing no={drawingNo} gantry={deferredGantry} results={results} assemblies={assemblies} support={deferredSettings[gantryBase(deferredGantry.config)].support} tabs={tabs} />
     ) : shownResult?.req ? (
       <DrawingStep
         no={drawingNo}
@@ -97,6 +97,7 @@ export function GantryWorkspace({
         sides={assemblies[drawingAxis]}
         onSides={(o) => setAssemblies({ ...assemblies, [drawingAxis]: o })}
         facingChoice={false}
+        support={drawingAxis === gantryBase(deferredGantry.config) ? deferredSettings[drawingAxis].support : null}
         tabs={tabs}
       />
     ) : (

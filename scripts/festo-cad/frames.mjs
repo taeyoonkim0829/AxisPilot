@@ -439,8 +439,9 @@ function frames(file, model) {
     ...(stretchable
       ? { stretch: { part: profile.name, ...(also.length ? { also } : {}), axis: 2, dir, range, ...(move.length ? { move } : {}) } }
       : {}),
-    // the profile's mounting face (underside), middle of its length: where a gantry kit holds a carried axis
-    profile: { origin: [fixed(x0), fixed(profile.lo[1]), fixed(centre(profile.lo, profile.hi, 2))], normal: [0, -1, 0] },
+    // the profile's mounting face (underside), middle of its length (and the length): where a gantry kit holds a
+    // carried axis, where the ELGD profile mountings go
+    profile: { origin: [fixed(x0), fixed(profile.lo[1]), fixed(centre(profile.lo, profile.hi, 2))], normal: [0, -1, 0], length: fixed(length) },
     ...(front ? { front } : {}),
   }
   return { json, info: `${guide ? 'guide axis' : family} motor ${motor > 0 ? '+z' : '-z'}${family === 'TB' ? ` side ${side > 0 ? '+x' : '-x'}` : ''}, ${stretchable ? `range ${range}, moving ${move.length}` : 'no length change'}, profile ${fixed(length)} mm` }

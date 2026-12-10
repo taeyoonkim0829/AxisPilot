@@ -22,8 +22,9 @@ export interface AxisMeta {
   slide: { origin: Vec3; normal: Vec3; travel: Vec3; front?: Vec3; pattern?: Vec3 }
   /** how to change the length for other strokes */
   stretch?: StretchSpec
-  /** the profile's mounting face (underside), middle of the length: where a gantry kit holds the axis */
-  profile?: { origin: Vec3; normal: Vec3 }
+  /** the profile's mounting face (underside), middle of the length: where a gantry kit holds the axis; `length` mm,
+   *  the profile's (where the ELGD profile mountings go) */
+  profile?: { origin: Vec3; normal: Vec3; length?: number }
   /** the jaw coupling hub on the drive shaft (ELGT-BS, ELGD-BS): its part name, the direction (across the shaft) of
    *  one of its `count` jaws; turned to the kit's `coupling` when assembled */
   coupling?: JawCoupling & { part: string }

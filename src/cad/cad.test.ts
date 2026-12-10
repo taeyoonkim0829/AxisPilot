@@ -1421,3 +1421,53 @@ function leftovers(f: StepFile, name: string): number[] {
 function dangling(f: StepFile): number[] {
   return [...f.entities.values()].flatMap((b) => refs(b)).filter((r) => !f.entities.has(r))
 }
+
+describe('ELGD standard mounting', () => {
+  it('draws the profile mountings EAHF-E24-60-P by the support: pairs flush with the profile ends, one more per 500 mm on the floor', async () => {
+    const path = 'data/axes/Festo/Drawings/ELGD/8192356_ELGD-TB-KF-80-500-0H-PU2.stp'
+    const kitPath = 'data/kits/Festo/Drawings/EAMM-A/' + allPaths.map((p) => p.split('/').pop()!).find((p) => p.endsWith('_EAMM-A-L48-60P.stp'))
+    const eahf = 'data/adapters/Festo/Drawings/8197132_EAHF-E24-60-P.stp'
+    const own = [path, kitPath, files[2], eahf].map((p) => ({ ...parseDrawingPath(p)!, url: p, meta: metas[`../../${p.replace(/\.stp$/, '.json')}`] ?? null }))
+    const build = async (stroke: number, support: ComboSelection['support'], mounting: ComboSelection['mounting'] = null) => {
+      const sel: ComboSelection = {
+        axis: axes.find((a) => a.id === 'ELGD-TB-KF-80')!,
+        axisModel: `ELGD-TB-KF-80-${stroke}-0H-PU2`,
+        stroke,
+        motor: motors.find((m) => m.model === 'EMMT-AS-60-S-HS')!,
+        gearbox: null,
+        kit: kits.find((k) => k.product === 'EAMM-A-L48-60P')!,
+        support,
+        mounting,
+      }
+      const combo = await buildCombo(sel, comboDrawings(sel, own), { mounting: 'floor', cog: { x: 0, y: 0, z: 0 } }, load)
+      const box = await meshBox(combo.step)
+      const profile = box.parts.reduce((a, b) => (b.hi[0] - b.lo[0] > a.hi[0] - a.lo[0] ? b : a))
+      const jaws = box.parts.filter((p) => /EAHF-E24-60-P/.test(p.name))
+      return { combo, profile, jaws, xs: [...new Set(jaws.map((j) => Math.round((j.lo[0] + j.hi[0]) / 2)))].sort((a, b) => a - b) }
+    }
+    // 500 mm on the floor: a pair at each end, flush with the profile ends, either side of the 80 profile (B3 92.5)
+    const short = await build(500, 'floor')
+    expect(short.jaws).toHaveLength(4)
+    expect(short.xs).toHaveLength(2)
+    expect(Math.min(...short.jaws.map((j) => j.lo[0]))).toBeCloseTo(short.profile.lo[0], 0)
+    expect(Math.max(...short.jaws.map((j) => j.hi[0]))).toBeCloseTo(short.profile.hi[0], 0)
+    for (const j of short.jaws) {
+      // standing on the profile's underside, beside it, the lip over its edge
+      expect(j.lo[2]).toBeCloseTo(short.profile.lo[2], 0)
+      const y = (j.lo[1] + j.hi[1]) / 2
+      expect(Math.abs(y)).toBeGreaterThan(40)
+      expect(Math.min(Math.abs(j.lo[1]), Math.abs(j.hi[1]))).toBeLessThan(40)
+    }
+    expect(short.combo.parts.filter((p) => p.name === 'EAHF-E24-60-P')).toHaveLength(2)
+    // 1200 mm: two more pairs, evenly spaced
+    const long = await build(1200, 'floor')
+    expect(long.xs).toHaveLength(4)
+    const gaps = long.xs.slice(1).map((x, i) => x - long.xs[i])
+    expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1)
+    // held at both ends: two pairs; cantilever: one, at the drive end; direct mounting M: none
+    expect((await build(1200, 'ends')).xs).toHaveLength(2)
+    expect((await build(1200, 'cantilever')).xs).toHaveLength(1)
+    expect((await build(500, 'floor', 'M')).jaws).toHaveLength(0)
+    expect((await build(500, null)).jaws).toHaveLength(0)
+  }, 120000)
+})

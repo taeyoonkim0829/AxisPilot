@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { gantryAxes, gantryChain, type GantryInputs } from '../calc/gantry'
+import { gantryAxes, gantryBase, gantryChain, type GantryInputs } from '../calc/gantry'
+import type { Settings } from '../calc/types'
 import type { AxisAdapter } from '../data/types'
 import type { GantryAxis } from '../calc/gantry'
 import type { ComboOptions } from '../cad/combo'
@@ -28,6 +29,7 @@ export function GantryDrawing({
   gantry,
   results,
   assemblies,
+  support,
   tabs,
 }: {
   /** step number (5 after a gearbox step, else 4) */
@@ -35,6 +37,8 @@ export function GantryDrawing({
   gantry: GantryInputs
   results: GantryAxisResult[]
   assemblies: Record<GantryAxis, ComboOptions>
+  /** the base axis's support (상세 설정 지지 방식): its profile mountings, an ELGD on its standard mounting */
+  support: Settings['support']
   /** step 5's tabs (each axis's drawing, the whole gantry's) */
   tabs?: ReactNode
 }) {
@@ -43,7 +47,7 @@ export function GantryDrawing({
   const inputs = order.map((a) => {
     const r = results.find((x) => x.axis === a)
     const s = r?.sel
-    return { a, r, ...(r?.req && s ? comboInputs(s.selectedAxis, s.selectedDrive, s.selectedKitEval?.kit ?? null, r.req) : null) }
+    return { a, r, ...(r?.req && s ? comboInputs(s.selectedAxis, s.selectedDrive, s.selectedKitEval?.kit ?? null, r.req, a === gantryBase(gantry.config) ? support : null) : null) }
   })
   const joints = results.flatMap((r) => (r.joint ? [r.joint] : []))
   const jointDrawings: GantryJointDrawing[] = joints.map((j) => ({

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { bracketCount, type AxisEvaluation } from '../calc/axisSelection'
 import type { DriveEvaluation } from '../calc/motorSelection'
-import type { Requirements } from '../calc/types'
+import type { Requirements, Settings } from '../calc/types'
 import {
   assemblyWarnings,
   buildCombo,
@@ -44,14 +44,17 @@ interface Props {
   tabs?: ReactNode
   /** false: no COG in the 3D view and the 2D drawing (퀵 드로잉, no payload) */
   cog?: boolean
+  /** how the axis is held (상세 설정 지지 방식): an ELGD on its standard mounting gets its profile mountings by it;
+   *  null where it sits on a gantry kit */
+  support?: Settings['support'] | null
 }
 
 const roleLabel: Record<PartRole, string> = { axis: '축', kit: '연결키트', gearbox: '감속기', motor: '모터', shaft: '연결축', adapter: '조합 키트', guide: '가이드', sensor: '센서' }
 
 /** Step 5: the manufacturers' CAD models of the selection, assembled — 3D preview, STEP and DXF export. */
-export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, facingChoice = true, tabs, cog = true }: Props) {
+export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, facingChoice = true, tabs, cog = true, support = null }: Props) {
   const t = useT()
-  const { selection, found, twin, req } = comboInputs(axis, drive, kit, input)
+  const { selection, found, twin, req } = comboInputs(axis, drive, kit, input, support)
   const parallel = kit?.type === 'parallel'
   const connector = connectorSide(sides, parallel)
   // belt axes: the motor on either drive shaft end, the axis either way round
