@@ -249,8 +249,8 @@ export const twinPositionWords = (meta: AxisMeta, mounting: Mounting, position: 
   drivePositionWords(meta, mounting, meta.slide.front ? { ...position, otherSide: !position.otherSide } : position, facing ? -1 : 0)
 
 /** The slide when it is a part of its own (EGC-TB-KF: …-GK-GPTB1--------(0); ELGD-TB: …---(high_s), WD …---(highs);
- *  ELGT-BS: …---(high_0_s)) */
-const SLIDE_PART = /TB1-{4,}|---\(high_?(0_)?s\)/
+ *  ELGT-BS: …---(high_0_s); EGC-HD: …-GK---------(Schli), TB (Schli_0)) */
+const SLIDE_PART = /TB1-{4,}|---\(high_?(0_)?s\)|-{4,}\(Schli(_0)?\)/
 
 /** the name given to a slide taken in from another axis's file (`importSlide`) */
 const IMPORTED_SLIDE = /\(ZSLIDE\)/

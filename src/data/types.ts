@@ -104,14 +104,22 @@ export interface Axis {
   /** EGC 70 … 185, EGC-HD: the lubrication adapter C can be ordered (central lubrication); mm, slide lengths with it
    *  (data sheet GK-C / GV-C: main slide L9/L10, additional slide L17), where an additional slide is offered */
   lubricationAdapter?: { slideLength?: number; additionalSlideLength?: number } | null
-  /** EGC 70 … 120: the protected slide GP / GQ (wiper seals) can be ordered in place of GK / GV, not with C */
+  /** EGC 70 … 120, EGC-HD 160 / 220: the protected slide GP / GQ (wiper seals) can be ordered in place of GK / GV, not with C */
   protectedSlide?: boolean
-  /** EGC 70 … 185: an incremental displacement encoder M1 / M2 can be ordered (max. 4 m/s) */
-  encoder?: boolean
+  /** An incremental displacement encoder can be ordered: its codes (EGC 70 … 185, EGC-HD M1 / M2; ELGD M3), m/s max.
+   *  travel speed with it, and whether its attachment position B (rear) / F (front) goes into the type code (EGC-HD, ELGD) */
+  encoder?: { codes: EncoderCode[]; maxSpeed: number; position: boolean } | null
+  /** ELGD: the lubrication nipple adapters GN can be ordered */
+  lubricationNipple?: boolean
+  /** The surface coating that can be ordered: ELGT-BS AR (anti-reflection, outer surfaces), ELGT-TB CP1 (corrosion protection) */
+  coating?: string | null
   /** EGC 80 … 185 with GK: the pneumatic clamping unit, 1-channel (1HL / 1HR) or 2-channel (2H), -PN: kg, kg·cm² (J_F),
    *  mm of working stroke it takes, N static holding force */
   clamping?: Record<'1H' | '2H', { mass: number; inertia: number; length: number; holdingForce: number }> | null
 }
+
+/** Displacement encoder type codes: EGC / EGC-HD M1 (2.5 µm), M2 (10 µm); ELGD M3 (2.5 µm) */
+export type EncoderCode = 'M1' | 'M2' | 'M3'
 
 /** ELGD type code: M = direct mounting (threads in the profile's underside), M7 = for front end use */
 export type AxisMounting = 'M' | 'M7'

@@ -36,6 +36,8 @@ const guideRatio = (e: AxisEvaluation) => ratioOf(e, '가이드 하중 비교값
 const slideLabel: Record<AdditionalSlideSide, string> = { none: '없음', left: '좌측', right: '우측', both: '양쪽' }
 /** Belt materials offered per family (`Axis.beltMaterials`; CR = EGC chloroprene rubber, no type code) */
 const beltOptions = { ELGD: ['PU2', 'PU1'], EGC: ['CR', 'PU2'] } as const
+/** EGC-HD shares the EGC family's belt choice */
+const beltKey = (series: 'ELGD' | 'EGC' | 'EGC-HD') => (series === 'EGC-HD' ? 'EGC' : series)
 const beltLabel: Record<string, string> = { PU2: 'PU2', PU1: 'PU1 FDA', CR: '클로로프렌' }
 const mountingLabel: Record<'standard' | AxisMounting, string> = { standard: '표준', M: '직접 체결 M', M7: '전면 사용 M7' }
 
@@ -89,8 +91,13 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
   const display = (pitch: number) => (pitch === 0 && min != null ? min : pitch)
   const low = (pitch: number) => min != null && pitch > 0 && pitch < min
   const choices = slideAxes(axes, settings)
-  const shown = settings.drives.includes('belt') ? (['ELGD', 'EGC'] as const).filter((f) => settings.families.includes(f)) : []
+  const shown = settings.drives.includes('belt') ? (['ELGD', 'EGC', 'EGC-HD'] as const).filter((f) => settings.families.includes(f)) : []
   const elgd = settings.families.includes('ELGD')
+  const hd = settings.families.includes('EGC-HD')
+  const elgt = settings.families.includes('ELGT')
+  // ELGD M3, EGC / EGC-HD M1 / M2; a code carried over from the other series shows as the series' first
+  const encoders = elgd ? (['none', 'M3'] as const) : (['none', 'M1', 'M2'] as const)
+  const encoder = settings.encoder === 'none' ? 'none' : (encoders as readonly string[]).includes(settings.encoder) ? settings.encoder : encoders[1]
   // M7 exists on ball screw axes only
   const mountings: ('standard' | AxisMounting)[] = settings.drives.includes('spindle') ? ['standard', 'M', 'M7'] : ['standard', 'M']
   // position sensing (ELGD, ELGT-BS, EGC, EGC-HD, ESBF): on / off, then the switches' maker, output and contacts
@@ -140,14 +147,14 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             )}
           </Row>
         )}
-        {egc && (
+        {(egc || hd) && (
           <Row
             label={
               <>
                 {t('슬라이드 보호')}
                 <HelpTip title={t('슬라이드 보호')}>
                   <ul className="help-list">
-                    <li>{t('GP / GQ: 와이퍼 씰로 가이드 레일 청소 (EGC 70, 80, 120)')}</li>
+                    <li>{t('GP / GQ: 와이퍼 씰로 가이드 레일 청소 (EGC 70, 80, 120, EGC-HD 160, 220)')}</li>
                     <li>{t('윤활 어댑터 C와 함께 사용 불가')}</li>
                     <li>{t('하중 · 질량 데이터는 GK / GV와 같음')}</li>
                   </ul>
@@ -199,29 +206,35 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             />
           </Row>
         )}
-        {egc && (
+        {(egc || hd || elgd) && (
           <Row
             label={
               <>
                 {t('변위 엔코더')}
                 <HelpTip title={t('변위 엔코더')}>
                   <ul className="help-list">
-                    <li>{t('M1: 분해능 2.5 µm, M2: 10 µm (인크리멘탈, EGC 70–185)')}</li>
-                    <li>{t('최대 속도 4 m/s')}</li>
+                    <li>{t('M1: 분해능 2.5 µm, M2: 10 µm (인크리멘탈, EGC 70–185, EGC-HD), 최대 속도 4 m/s')}</li>
+                    <li>{t('M3: 분해능 2.5 µm (인크리멘탈, ELGD), 최대 속도 7 m/s')}</li>
+                    <li>{t('EGC-HD, ELGD: 부착 위치 후방 B / 전방 F')}</li>
                   </ul>
                 </HelpTip>
               </>
             }
           >
-            <RadioGroup
-              options={['none', 'M1', 'M2'] as const}
-              value={settings.encoder ?? 'none'}
-              label={(v) => (v === 'none' ? t('없음') : v)}
-              onChange={(encoder) => onSettings({ ...settings, encoder })}
-            />
+            <div className="opt-pair">
+              <RadioGroup options={encoders} value={encoder} label={(v) => (v === 'none' ? t('없음') : v)} onChange={(v) => onSettings({ ...settings, encoder: v })} />
+              {(hd || elgd) && encoder !== 'none' && (
+                <RadioGroup
+                  options={['B', 'F'] as const}
+                  value={settings.encoderPosition ?? 'B'}
+                  label={(v) => (v === 'B' ? t('후방') : t('전방'))}
+                  onChange={(encoderPosition) => onSettings({ ...settings, encoderPosition })}
+                />
+              )}
+            </div>
           </Row>
         )}
-        {egc && (
+        {(egc || hd) && (
           <Row
             label={
               <>
@@ -238,15 +251,60 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             />
           </Row>
         )}
+        {elgd && (
+          <Row
+            label={
+              <>
+                {t('윤활')}
+                <HelpTip title={t('윤활')}>
+                  <ul className="help-list">
+                    <li>{t('GN: 슬라이드 윤활 니플 어댑터, 자동 급유 장치 연결 (니플은 별도)')}</li>
+                    <li>{t('형번 -GN, 모듈 번호로 주문')}</li>
+                  </ul>
+                </HelpTip>
+              </>
+            }
+          >
+            <RadioGroup
+              options={['standard', 'GN'] as const}
+              value={settings.lubricationNipple ? 'GN' : 'standard'}
+              label={(v) => (v === 'standard' ? t('표준') : t('니플'))}
+              onChange={(v) => onSettings({ ...settings, lubricationNipple: v === 'GN' })}
+            />
+          </Row>
+        )}
       </Card>
       <Card title={t('설치')}>
+        {elgt && (
+          <Row
+            label={
+              <>
+                {t('코팅')}
+                <HelpTip title={t('코팅')}>
+                  <ul className="help-list">
+                    <li>{t('ELGT-BS: 반사 방지 코팅 AR (외부 표면)')}</li>
+                    <li>{t('ELGT-TB: 부식 방지 코팅 CP1')}</li>
+                    <li>{t('형번에 추가, 표준 품번 대신 주문 코드로 주문')}</li>
+                  </ul>
+                </HelpTip>
+              </>
+            }
+          >
+            <RadioGroup
+              options={['standard', 'coated'] as const}
+              value={settings.coating ? 'coated' : 'standard'}
+              label={(v) => (v === 'standard' ? t('표준') : settings.drives.includes('belt') ? t('부식 방지') : t('반사 방지'))}
+              onChange={(v) => onSettings({ ...settings, coating: v === 'coated' })}
+            />
+          </Row>
+        )}
         {shown.map((family) => (
           <Row key={family} label={t('{family} 벨트', { family })}>
             <RadioGroup
-              options={beltOptions[family]}
-              value={settings.beltMaterial[family] ?? 'CR'}
+              options={beltOptions[beltKey(family)]}
+              value={settings.beltMaterial[beltKey(family)] ?? 'CR'}
               label={(v) => t(beltLabel[v])}
-              onChange={(v) => onSettings({ ...settings, beltMaterial: { ...settings.beltMaterial, [family]: v === 'CR' ? null : v } })}
+              onChange={(v) => onSettings({ ...settings, beltMaterial: { ...settings.beltMaterial, [beltKey(family)]: v === 'CR' ? null : v } })}
             />
           </Row>
         ))}
@@ -427,16 +485,6 @@ export function AxisStep({ results, selectedId, onSelect, settings, onSettings, 
               checked={settings.spindleSupport}
               onChange={(v) => onSettings({ ...settings, spindleSupport: v })}
             />
-          )}
-          {settings.families.includes('EGC-HD') && !settings.families.includes('EGC') && (
-            <>
-              <ToggleButton
-                label={t('윤활 어댑터 C')}
-                checked={settings.lubricationAdapter}
-                onChange={(v) => onSettings({ ...settings, lubricationAdapter: v, ...(v ? { protectedSlide: false } : {}) })}
-              />
-              <LubricationHelp />
-            </>
           )}
           {(['ELGD', 'ELGT', 'EGC', 'EGC-HD', 'ESBF'] as const).some((f) => settings.families.includes(f)) && (
             <ToggleButton label={t('위치 센서')} checked={settings.sensors} onChange={(v) => onSettings({ ...settings, sensors: v })} />

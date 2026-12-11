@@ -1,4 +1,4 @@
-import type { AxisFamily, AxisSeries, AxisMounting, DriveKind, MotorMaker, SensorContact, SensorMaker, SensorOutput } from '../data/types'
+import type { AxisFamily, AxisSeries, AxisMounting, DriveKind, EncoderCode, MotorMaker, SensorContact, SensorMaker, SensorOutput } from '../data/types'
 import type { JerkLevel } from './motionProfile'
 
 export type Mounting = 'floor' | 'wall' | 'vertical'
@@ -185,12 +185,18 @@ export interface Settings {
   egcMounting: 'MUE' | 'EAHF-L5'
   /** EGC: order the lubrication adapter C (`Axis.lubricationAdapter`) */
   lubricationAdapter: boolean
-  /** EGC: the protected slide GP / GQ in place of GK / GV (`Axis.protectedSlide`; not with C) */
+  /** EGC, EGC-HD: the protected slide GP / GQ in place of GK / GV (`Axis.protectedSlide`; not with C) */
   protectedSlide: boolean
   /** EGC-BS: the motor attachment position, left (the standard part numbers) or right */
   motorSide: 'ML' | 'MR'
-  /** EGC: the displacement encoder (`Axis.encoder`) */
-  encoder: 'none' | 'M1' | 'M2'
+  /** EGC, EGC-HD, ELGD: the displacement encoder (`Axis.encoder`; an axis without the code takes its first) and, on
+   *  EGC-HD / ELGD, its attachment position B (rear) / F (front) */
+  encoder: 'none' | EncoderCode
+  encoderPosition: 'B' | 'F'
+  /** ELGD: the lubrication nipple adapters GN (`Axis.lubricationNipple`) */
+  lubricationNipple: boolean
+  /** ELGT: the surface coating, ELGT-BS AR / ELGT-TB CP1 (`Axis.coating`) */
+  coating: boolean
   /** EGC: the pneumatic clamping unit (`Axis.clamping`; not with GV / GQ nor additional slides) */
   clamping: 'none' | '1HL' | '1HR' | '2H'
   /** m, motor cable length for the cable selection (Festo drives) */
@@ -244,6 +250,9 @@ export const defaultSettings: Settings = {
   protectedSlide: false,
   motorSide: 'ML',
   encoder: 'none',
+  encoderPosition: 'B',
+  lubricationNipple: false,
+  coating: false,
   clamping: 'none',
   standardStroke: false,
   spindleSupport: false,

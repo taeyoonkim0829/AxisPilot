@@ -255,6 +255,26 @@ describe('axis order options', () => {
     expect(selectAxes(axes, req, { ...open, protectedSlide: true }).some((e) => e.axis.size === 185)).toBe(false)
   })
 
+  it('orders the ELGD, EGC-HD and ELGT options (GN, M3 + position, KL / KR, belt, GP, coating) in the data sheet order', () => {
+    const order = (id: string, s: Partial<typeof defaultSettings>) => evaluateAxis(axes.find((a) => a.id === id)!, req, { ...defaultSettings, ...s })!
+    // ELGD: …-ZR-GN-M-M3-F-PU2, the encoder up to 7 m/s; an EGC code carried over takes M3
+    const elgdAll = order(elgd.id, { additionalSlide: 'right', lubricationNipple: true, axisMounting: 'M', encoder: 'M1', encoderPosition: 'F' })
+    expect(elgdAll.order.model).toBe('ELGD-TB-KF-80-1192-0H-ZR-GN-M-M3-F-PU2')
+    expect(elgdAll.checks.find((c) => c.label === '엔코더 최대 속도')?.limit).toBe(7)
+    // EGC-HD-TB: KL (L17 with C 220 mm), the belt before C, encoder and position
+    const hd = order('EGC-HD-125-…-TB-GK', { additionalSlide: 'left', lubricationAdapter: true, beltMaterial: { ELGD: null, EGC: 'PU2' }, encoder: 'M2' })
+    expect(hd.order.model).toBe('EGC-HD-125-1220-TB-0H-GK-KL-PU2-C-M2-B')
+    expect(order('EGC-HD-160-…-TB-GK', { protectedSlide: true }).order.model).toBe('EGC-HD-160-1000-TB-0H-GP')
+    // EGC-HD-125 has no GP
+    const open = { ...defaultSettings, families: ['EGC-HD'] as typeof defaultSettings.families, drives: ['belt'] as DriveKind[], protectedSlide: true }
+    expect(selectAxes(axes, req, open).some((e) => e.axis.size === 125)).toBe(false)
+    // ELGT: AR before nothing, CP1 before -CS (no part number for the coated customer solution)
+    expect(order('ELGT-BS-90-…10P', { coating: true }).order.model).toBe('ELGT-BS-90-1000-10P-AR')
+    const tb = order('ELGT-TB-120', { coating: true }).order
+    expect(tb.model).toBe('ELGT-TB-120-1000-CP1-CS')
+    expect(tb.partNumber).toBeNull()
+  })
+
   it('takes ELGD axes off the list whose mounting type does not reach the stroke', () => {
     const open = { ...defaultSettings, families: ['ELGD'] as AxisFamily[], drives: ['belt'] as DriveKind[] }
     const ids = (stroke: number, s = open) => selectAxes(axes, { ...req, stroke }, s).map((e) => e.axis.id)
@@ -318,11 +338,11 @@ describe('axis order options', () => {
     expect(e.inertia - evaluateAxis(egc, req, defaultSettings)!.inertia).toBeCloseTo(2 * 1.2673 + egc.inertiaJHPerMeter * 0.24)
     expect(e.checks.find((c) => c.label === '구동 토크')!.noteArgs).toEqual({ belt: 'PU2' })
     expect(evaluateAxis(egc, req, defaultSettings)!.order.model).toBe('EGC-80-1000-TB-KF-0H-GK')
-    // both slides exist on EGC only: ELGD-TB and ELGT-BS leave the list, so do axes without the option
+    // both slides exist on EGC and EGC-HD only: ELGD-TB and ELGT-BS leave the list
     const listed = selectAxes(axes, req, settings).map((x) => x.axis.id)
     expect(listed).toContain(egc.id)
     expect(listed).not.toContain(elgd.id)
-    expect(listed).not.toContain('EGC-HD-125-…-TB-GK')
+    expect(listed).toContain('EGC-HD-125-…-TB-GK')
     expect(listed).not.toContain('ELGT-BS-120-…10P')
     const left = selectAxes(axes, req, { ...settings, additionalSlide: 'left' }).map((x) => x.axis.id)
     expect(left).toEqual(expect.arrayContaining([elgd.id, 'ELGT-BS-120-…10P']))

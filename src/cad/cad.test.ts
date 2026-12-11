@@ -480,7 +480,7 @@ describe('combination', () => {
       expect(found.missing).toEqual([])
       const box = await meshBox((await buildCombo(sel, found, { mounting: 'floor', cog: { x: 0, y: 0, z: 0 } }, load)).step)
       // floor: the slides travel along x
-      return { box, slides: box.parts.filter((p) => /TB1-{4,}|high_?(0_)?s\)/.test(p.name)).map((p) => (p.lo[0] + p.hi[0]) / 2).sort((a, b) => a - b) }
+      return { box, slides: box.parts.filter((p) => /TB1-{4,}|high_?(0_)?s\)|\(Schli(_0)?\)/.test(p.name)).map((p) => (p.lo[0] + p.hi[0]) / 2).sort((a, b) => a - b) }
     }
     const egc = 'data/axes/Festo/Drawings/EGC/3012492_EGC-70-300-TB-KF-0H-GK.stp'
     const plain = await build('EGC-70-...-TB-KF-GK', egc, 'EAMM-A-L38-60P-G2', 'L38', 300, [])
@@ -509,6 +509,10 @@ describe('combination', () => {
     const elgt = await build('ELGT-BS-90-…20P', files[0], 'EAMM-A-T46-60P', 'T46-90', 500, ['right'], [155])
     expect(elgt.slides).toHaveLength(2)
     expect(elgt.slides[1] - elgt.slides[0]).toBeCloseTo(155, 0)
+    // EGC-HD (slide …-GK---------(Schli_0)): KL beside the 200 mm slide
+    const hd = await build('EGC-HD-125-…-TB-GK', 'data/axes/Festo/Drawings/EGC/556823_EGC-HD-125-500-TB-0H-GK.stp', 'EAMM-A-M43-60G', 'M43', 700, ['left'], [201])
+    expect(hd.slides).toHaveLength(2)
+    expect(hd.slides[1] - hd.slides[0]).toBeCloseTo(201, 0)
   }, 60000)
 
   it('adds a standard slide beside a long one (ELGD …-L), as PARTdataManager configures ELGD-TB-KF-60-500-0H-L-ZL', async () => {

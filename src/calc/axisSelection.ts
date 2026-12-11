@@ -1,6 +1,6 @@
 // Axis sizing: motion profile, required force/torque at the axis drive shaft,
 // guide load comparison value, deflection and life. Motor-independent.
-import { axisSeries, type AdditionalSlide, type Axis, type AxisMounting, type BeltMaterial, type ConnectingShaft, type GuideUnit, type SensorContact, type SensorPart } from '../data/types'
+import { axisSeries, type AdditionalSlide, type Axis, type AxisMounting, type BeltMaterial, type ConnectingShaft, type EncoderCode, type GuideUnit, type SensorContact, type SensorPart } from '../data/types'
 import { curveAt } from './curve'
 import { dwellPhase, jerkOf, moveProfile, samplePhases, type MoveProfile, type Phase } from './motionProfile'
 import { cylinderGuideFor, eagfLoads, guideAxisFor, guideChecks, guideFv, type GuideFit } from './guideSelection'
@@ -159,9 +159,6 @@ export const bracketCount = (sensing: Sensing) => (sensing.bracket?.perEnd ? 2 :
 const switchModels = (sensing: Sensing) => [...new Set(sensing.switches.map((s) => s.part.model))].join(' + ')
 
 /** Order options of an axis from the settings */
-/** m/s, the EGC displacement encoder's max. travel speed (EGC-TB-KF / BS-KF data sheets) */
-const ENCODER_MAX_SPEED = 4
-
 export interface AxisOptions {
   /** type codes of the additional slides, in type code order (ZL; KL, KR) */
   slides: string[]
@@ -178,11 +175,15 @@ export interface AxisOptions {
   mounting: AxisMounting | null
   /** the lubrication adapter C (EGC) */
   lubrication: boolean
-  /** EGC: the protected slide GP / GQ, the motor on the right (EGC-BS MR), the displacement encoder, the clamping unit */
+  /** EGC: the protected slide GP / GQ, the motor on the right (EGC-BS MR), the clamping unit; EGC, EGC-HD, ELGD: the
+   *  displacement encoder and (EGC-HD, ELGD) its attachment position; ELGD: the lubrication nipple GN; ELGT: the coating */
   protectedSlide?: boolean
   motorRight?: boolean
-  encoder?: 'M1' | 'M2' | null
+  encoder?: EncoderCode | null
+  encoderPosition?: 'B' | 'F' | null
   clamping?: '1HL' | '1HR' | '2H' | null
+  nipple?: boolean
+  coating?: string | null
 }
 
 /**
@@ -258,12 +259,13 @@ export const maxStrokeOf = (axis: Axis, options: AxisOptions | null) =>
 export const offersLubrication = (axis: Axis, settings: Settings) =>
   !settings.lubricationAdapter || axis.family !== 'EGC' || axis.lubricationAdapter != null
 
-/** Likewise the EGC (KF) order options: EGC axes without the chosen one (EGC-50, 185 for GP / GQ, GV for the clamping
- *  unit …) leave the list; EGC-HD and the other families stay */
+/** Likewise the other order options: axes of a family offering the chosen one that lack it (EGC-50, EGC 185 and
+ *  EGC-HD-125 for GP / GQ, EGC-50 for the encoder, GV and EGC-HD for the clamping unit …) leave the list; the families
+ *  without the option at all stay */
 export const offersEgcOptions = (axis: Axis, settings: Settings) =>
-  axis.family !== 'EGC' ||
-  axis.id.startsWith('EGC-HD') ||
-  ((!settings.protectedSlide || !!axis.protectedSlide) && (settings.encoder === 'none' || !!axis.encoder) && (settings.clamping === 'none' || axis.clamping != null))
+  (!settings.protectedSlide || axis.family !== 'EGC' || !!axis.protectedSlide) &&
+  (settings.encoder === 'none' || (axis.family !== 'EGC' && axis.family !== 'ELGD') || axis.encoder != null) &&
+  (settings.clamping === 'none' || axis.family !== 'EGC' || axis.id.startsWith('EGC-HD') || axis.clamping != null)
 
 /** Axes of the chosen families and drive that offer an additional slide: the choice is shown (and applies) when any do */
 export const slideAxes = (all: Axis[], settings: Settings) =>
@@ -301,12 +303,14 @@ export const minSlidePitch = (axis: Axis, lubrication = false): number | null =>
 export function axisOptions(axis: Axis, settings: Settings): AxisOptions | null {
   const extra = axis.additionalSlide
   const materials = axis.beltMaterials
-  const egc = axis.encoder || axis.protectedSlide || axis.clamping
-  if (!extra && !materials?.length && !axis.mountings && !axis.lubricationAdapter && !egc) return null
+  const more = axis.encoder || axis.protectedSlide || axis.clamping || axis.lubricationNipple || axis.coating
+  if (!extra && !materials?.length && !axis.mountings && !axis.lubricationAdapter && !more) return null
   const lubrication = settings.lubricationAdapter && axis.lubricationAdapter != null
   // the clamping unit goes with neither additional slides nor GV (its data only on GK); GP / GQ not with C
   const clamping = settings.clamping !== 'none' && axis.clamping ? settings.clamping : null
   const clamp = clamping ? axis.clamping![clamping === '2H' ? '2H' : '1H'] : null
+  // the series' own code: a choice carried over from another series (M1 on an ELGD) takes the axis's first
+  const encoder = axis.encoder && settings.encoder !== 'none' ? (axis.encoder.codes.includes(settings.encoder) ? settings.encoder : axis.encoder.codes[0]) : null
   const side = clamping ? 'none' : settings.additionalSlide
   const slides =
     !extra || side === 'none' ? [] : side === 'both' ? (extra.both ? [extra.left, extra.right] : []) : [side === 'left' ? extra.left : extra.right]
@@ -325,28 +329,40 @@ export function axisOptions(axis: Axis, settings: Settings): AxisOptions | null 
     lubrication,
     protectedSlide: !!axis.protectedSlide && settings.protectedSlide && !lubrication,
     motorRight: settings.motorSide === 'MR' && /-ML-/.test(axis.typeCode ?? ''),
-    encoder: axis.encoder && settings.encoder !== 'none' ? settings.encoder : null,
+    encoder,
+    encoderPosition: encoder && axis.encoder!.position ? settings.encoderPosition : null,
     clamping,
+    nipple: !!axis.lubricationNipple && settings.lubricationNipple,
+    coating: settings.coating ? (axis.coating ?? null) : null,
   }
 }
 
-/** Type code with the options: additional slides, the lubrication adapter, the mounting type, then the belt material
- *  (its last position) */
+/** Type code with the options in the data sheets' order: additional slides, (EGC-HD: the belt material), the
+ *  lubrication nipple / adapter, the mounting type, the encoder and its position, the clamping unit, the coating, then
+ *  the belt material (its last position) and ELGT-TB's -CS */
 function optionCode(axis: Axis, template: string, options: AxisOptions | null): string {
   if (!options) return template
   const standard = axis.beltMaterials?.[0]?.code
   let base = standard && template.endsWith(`-${standard}`) ? template.slice(0, -standard.length - 1) : template
+  const cs = base.endsWith('-CS')
+  if (cs) base = base.slice(0, -3)
+  const beltEarly = axisSeries(axis) === 'EGC-HD'
   if (options.motorRight) base = base.replace('-ML-', '-MR-')
   if (options.protectedSlide) base = base.replace(/-GK$/, '-GP').replace(/-GV$/, '-GQ')
   const belt = options.belt ? options.belt.code : standard
   return [
     base,
     ...options.slides,
+    ...(beltEarly && belt ? [belt] : []),
+    ...(options.nipple ? ['GN'] : []),
     ...(options.lubrication ? ['C'] : []),
-    ...(options.encoder ? [options.encoder] : []),
-    ...(options.clamping ? [options.clamping, 'PN'] : []),
     ...(options.mounting ? [options.mounting] : []),
-    ...(belt ? [belt] : []),
+    ...(options.encoder ? [options.encoder] : []),
+    ...(options.encoderPosition ? [options.encoderPosition] : []),
+    ...(options.clamping ? [options.clamping, 'PN'] : []),
+    ...(options.coating ? [options.coating] : []),
+    ...(!beltEarly && belt ? [belt] : []),
+    ...(cs ? ['CS'] : []),
   ].join('-')
 }
 
@@ -364,6 +380,8 @@ const customised = (axis: Axis, options: AxisOptions | null) =>
     !!options.motorRight ||
     options.encoder != null ||
     options.clamping != null ||
+    !!options.nipple ||
+    options.coating != null ||
     (options.belt != null && options.belt !== axis.beltMaterials?.[0]))
 
 /**
@@ -934,8 +952,8 @@ export function evaluateAxis(
     check('가속도', peakAcceleration, axis.maxAcceleration, 'm/s²'),
     feedForceCheck(axis, peakForce, builtStroke),
   ]
-  // EGC displacement encoder: max. 4 m/s (data sheet)
-  if (options?.encoder) checks.push({ ...check('엔코더 최대 속도', peakVelocity, ENCODER_MAX_SPEED, 'm/s'), note: '변위 엔코더 {code}', noteArgs: { code: options.encoder } })
+  // displacement encoder: EGC / EGC-HD 4 m/s, ELGD 7 m/s (data sheets)
+  if (options?.encoder) checks.push({ ...check('엔코더 최대 속도', peakVelocity, axis.encoder!.maxSpeed, 'm/s'), note: '변위 엔코더 {code}', noteArgs: { code: options.encoder } })
   // the clamping unit holds the load at standstill: on a vertical axis its static holding force against the weight
   if (clamp && vertical)
     checks.push({

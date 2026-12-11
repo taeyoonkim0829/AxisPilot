@@ -2,6 +2,8 @@
   "items": [
     {
       "id": "ELGD-BS-KF-60-…5P",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1000, "M7": 1000},
       "family": "ELGD",
       "variant": "",
@@ -121,6 +123,8 @@
     },
     {
       "id": "ELGD-BS-KF-60-…10P",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1000, "M7": 1000},
       "family": "ELGD",
       "variant": "",
@@ -240,6 +244,8 @@
     },
     {
       "id": "ELGD-BS-KF-80-…5P",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400, "M7": 1400},
       "family": "ELGD",
       "variant": "",
@@ -369,6 +375,8 @@
     },
     {
       "id": "ELGD-BS-KF-80-…10P",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400, "M7": 1400},
       "family": "ELGD",
       "variant": "",
@@ -496,6 +504,8 @@
     },
     {
       "id": "ELGD-BS-KF-80-…20P",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400, "M7": 1400},
       "family": "ELGD",
       "variant": "",
@@ -623,6 +633,8 @@
     },
     {
       "id": "ELGD-BS-KF-120-…5P",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400},
       "family": "ELGD",
       "variant": "",
@@ -740,6 +752,8 @@
     },
     {
       "id": "ELGD-BS-KF-120-…10P",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400},
       "family": "ELGD",
       "variant": "",
@@ -857,6 +871,8 @@
     },
     {
       "id": "ELGD-BS-KF-120-…30P",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400},
       "family": "ELGD",
       "variant": "",
@@ -975,6 +991,8 @@
     },
     {
       "id": "ELGD-BS-KF-60-…5P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1000, "M7": 1000},
       "family": "ELGD",
       "variant": "",
@@ -1079,6 +1097,8 @@
     },
     {
       "id": "ELGD-BS-KF-60-…10P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1000, "M7": 1000},
       "family": "ELGD",
       "variant": "",
@@ -1183,6 +1203,8 @@
     },
     {
       "id": "ELGD-BS-KF-80-…5P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400, "M7": 1400},
       "family": "ELGD",
       "variant": "",
@@ -1295,6 +1317,8 @@
     },
     {
       "id": "ELGD-BS-KF-80-…10P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400, "M7": 1400},
       "family": "ELGD",
       "variant": "",
@@ -1406,6 +1430,8 @@
     },
     {
       "id": "ELGD-BS-KF-80-…20P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400, "M7": 1400},
       "family": "ELGD",
       "variant": "",
@@ -1516,6 +1542,8 @@
     },
     {
       "id": "ELGD-BS-KF-120-…5P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1370},
       "family": "ELGD",
       "variant": "",
@@ -1616,6 +1644,8 @@
     },
     {
       "id": "ELGD-BS-KF-120-…10P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1370},
       "family": "ELGD",
       "variant": "",
@@ -1716,6 +1746,8 @@
     },
     {
       "id": "ELGD-BS-KF-120-…30P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1370},
       "family": "ELGD",
       "variant": "",
@@ -1817,6 +1849,8 @@
     },
     {
       "id": "ELGD-TB-KF-60",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400},
       "family": "ELGD",
       "variant": "",
@@ -1906,6 +1940,8 @@
     },
     {
       "id": "ELGD-TB-KF-80",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400},
       "family": "ELGD",
       "variant": "",
@@ -1995,6 +2031,8 @@
     },
     {
       "id": "ELGD-TB-KF-120",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400},
       "family": "ELGD",
       "variant": "",
@@ -2084,6 +2122,8 @@
     },
     {
       "id": "ELGD-TB-KF-60-…-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400},
       "family": "ELGD",
       "variant": "",
@@ -2151,6 +2191,8 @@
     },
     {
       "id": "ELGD-TB-KF-80-…-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400},
       "family": "ELGD",
       "variant": "",
@@ -2218,6 +2260,8 @@
     },
     {
       "id": "ELGD-TB-KF-120-…-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1370},
       "family": "ELGD",
       "variant": "",
@@ -2285,6 +2329,8 @@
     },
     {
       "id": "ELGD-BS-KF-WD-100-…5P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1000, "M7": 1000},
       "family": "ELGD",
       "variant": "WD",
@@ -2413,6 +2459,8 @@
     },
     {
       "id": "ELGD-BS-KF-WD-100-…10P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1000, "M7": 1000},
       "family": "ELGD",
       "variant": "WD",
@@ -2540,6 +2588,8 @@
     },
     {
       "id": "ELGD-BS-KF-WD-100-…20P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1000, "M7": 1000},
       "family": "ELGD",
       "variant": "WD",
@@ -2627,6 +2677,8 @@
     },
     {
       "id": "ELGD-BS-KF-WD-120-…5P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1370},
       "family": "ELGD",
       "variant": "WD",
@@ -2759,6 +2811,8 @@
     },
     {
       "id": "ELGD-BS-KF-WD-120-…10P-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1370},
       "family": "ELGD",
       "variant": "WD",
@@ -2893,6 +2947,8 @@
     },
     {
       "id": "ELGD-TB-KF-WD-100-…-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1400},
       "family": "ELGD",
       "variant": "WD",
@@ -2982,6 +3038,8 @@
     },
     {
       "id": "ELGD-TB-KF-WD-120-…-L",
+      "encoder": { "codes": ["M3"], "maxSpeed": 7, "position": true },
+      "lubricationNipple": true,
       "mountings": {"M": 1370},
       "family": "ELGD",
       "variant": "WD",
