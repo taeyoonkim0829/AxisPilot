@@ -1355,39 +1355,77 @@ details summary:hover {
   max-width: 100%;
 }
 
-/* order options of the toothed belt axes, a labelled group each */
-.step-filters.axis-options {
-  gap: 8px 20px;
+/* The axis step's filters and order options as a property sheet: muted keys right-aligned in one column, two pairs a
+   line where they fit, one on a narrow screen; section lines (주문 옵션, 위치 센서) across the sheet */
+.opt-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 8px 24px;
+  margin: 0 0 14px;
 }
 
-/* the position sensor choices on a line of their own below the other order options */
-.axis-options-row {
+.opt-row {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.opt-row.wide {
+  grid-column: 1 / -1;
+}
+
+.opt-key {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.opt-val {
   display: flex;
-  flex: 1 0 100%;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
 }
 
-.filter-group {
+.opt-val .segmented {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.opt-sec {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
 }
 
-/* A number field inline in a filter row (추가 슬라이드 · 슬라이드 사이 거리): label, a short input, the hint after it */
-.filter-group .field {
+.opt-sec .toggle.small {
+  font-size: 11px;
+  color: var(--accent);
+}
+
+/* A number field inline in a row (슬라이드 중심 간격): label, a short input, the hint after it */
+.opt-val .field {
   flex-direction: row;
   align-items: center;
   gap: 8px;
   margin-bottom: 0;
 }
 
-.filter-group .field-input {
+.opt-val .field-input {
   width: 96px;
   height: 32px;
 }
 
-.filter-group .field-hint {
+.opt-val .field-hint {
   white-space: nowrap;
 }
 

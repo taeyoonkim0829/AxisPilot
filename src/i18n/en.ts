@@ -132,6 +132,8 @@ export const en: Record<string, string> = {
     'No axis meets the conditions. Turn on Show failed to see which limits are exceeded.',
   '모델명': 'Model',
   '구동': 'Drive',
+  '주문': 'Order',
+  '주문 옵션': 'Order options',
   '축 질량': 'Axis mass',
   '이송력': 'Feed force',
   '구동 토크': 'Drive torque',

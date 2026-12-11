@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { minSlidePitch, slideAxes, type AxisEvaluation } from '../calc/axisSelection'
 import { axes } from '../data'
 import type { AdditionalSlideSide, Settings } from '../calc/types'
@@ -39,9 +39,20 @@ const beltOptions = { ELGD: ['PU2', 'PU1'], EGC: ['CR', 'PU2'] } as const
 const beltLabel: Record<string, string> = { PU2: 'PU2', PU1: 'PU1 FDA', CR: '클로로프렌' }
 const mountingLabel: Record<'standard' | AxisMounting, string> = { standard: '표준', M: '직접 체결 M', M7: '전면 사용 M7' }
 
+/** One line of the axis step's option sheet: muted key in an aligned column, the control beside it */
+function Row({ label, wide, children }: { label: ReactNode; wide?: boolean; children: ReactNode }) {
+  return (
+    <div className={wide ? 'opt-row wide' : 'opt-row'}>
+      <span className="opt-key">{label}</span>
+      <div className="opt-val">{children}</div>
+    </div>
+  )
+}
+
 /**
  * Order options of the axes that offer them (additional slide: ELGT-BS, ELGD-TB ZL/ZR, EGC-TB-KF KL/KR; belt: ELGD-TB
- * PU1/PU2, EGC-TB-KF chloroprene/PU2; mounting type: ELGD), shown while such axes are in the list.
+ * PU1/PU2, EGC-TB-KF chloroprene/PU2; mounting type: ELGD; EGC GP / GQ, ML / MR, M1 / M2, clamping unit) and the position
+ * sensing, as rows of the option sheet, shown while such axes are in the list.
  */
 function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'settings' | 'onSettings'> & { selected: AxisEvaluation | null }) {
   const t = useT()
@@ -56,8 +67,8 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
   const elgd = settings.families.includes('ELGD')
   // M7 exists on ball screw axes only
   const mountings: ('standard' | AxisMounting)[] = settings.drives.includes('spindle') ? ['standard', 'M', 'M7'] : ['standard', 'M']
-  // position sensing (ELGD, ELGT-BS, EGC, ESBF): the switches' output and contacts
-  const sensing = settings.sensors && (elgd || (['ELGT', 'EGC', 'EGC-HD', 'ESBF'] as const).some((f) => settings.families.includes(f)))
+  // position sensing (ELGD, ELGT-BS, EGC, EGC-HD, ESBF): on / off, then the switches' maker, output and contacts
+  const sensorFamilies = (['ELGD', 'ELGT', 'EGC', 'EGC-HD', 'ESBF'] as const).some((f) => settings.families.includes(f))
   const sensorMakers: SensorMaker[] = [
     'Festo',
     ...(elgd || settings.families.includes('ELGT') ? (['Omron'] as const) : []),
@@ -65,215 +76,228 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
   ]
   // EGC (not EGC-HD): held by the profile mountings MUE or the central supports EAHF-L5
   const egc = settings.families.includes('EGC')
-  if (choices.length === 0 && shown.length === 0 && !elgd && !egc && !sensing) return null
   const mounting = settings.axisMounting && mountings.includes(settings.axisMounting) ? settings.axisMounting : 'standard'
   const sides: AdditionalSlideSide[] = choices.some((a) => a.additionalSlide!.both) ? ['none', 'left', 'right', 'both'] : ['none', 'left', 'right']
+  const slide = choices.length > 0 && sides.includes(settings.additionalSlide) ? settings.additionalSlide : 'none'
   return (
-    <div className="step-filters axis-options">
-      {choices.length > 0 && (
-        <div className="filter-group">
-          <span className="field-label">{t('추가 슬라이드')}</span>
-          <RadioGroup
-            options={sides}
-            value={sides.includes(settings.additionalSlide) ? settings.additionalSlide : 'none'}
-            label={(v) => t(slideLabel[v])}
-            onChange={(v) => onSettings({ ...settings, additionalSlide: v, ...(v !== 'none' ? { clamping: 'none' } : {}) })}
-          />
-        </div>
-      )}
-      {choices.length > 0 && settings.additionalSlide !== 'none' && sides.includes(settings.additionalSlide) && (
-        <div className="filter-group slide-gap">
-          <NumberField
-            label={settings.additionalSlide === 'both' ? t('슬라이드 중심 간격 ({code})', { code: 'KL' }) : t('슬라이드 중심 간격')}
-            unit="mm"
-            value={display(settings.slidePitch)}
-            step={1}
-            hint={hint}
-            low={low(settings.slidePitch)}
-            onChange={(slidePitch) => onSettings({ ...settings, slidePitch })}
-          />
-        </div>
-      )}
-      {choices.length > 0 && settings.additionalSlide === 'both' && sides.includes('both') && (
-        <div className="filter-group slide-gap">
-          <NumberField
-            label={t('슬라이드 중심 간격 ({code})', { code: 'KR' })}
-            unit="mm"
-            value={display(settings.slidePitchRight)}
-            step={1}
-            low={low(settings.slidePitchRight)}
-            onChange={(slidePitchRight) => onSettings({ ...settings, slidePitchRight })}
-          />
-        </div>
-      )}
+    <>
       {shown.map((family) => (
-        <div className="filter-group" key={family}>
-          <span className="field-label">{t('{family} 벨트', { family })}</span>
+        <Row key={family} label={t('{family} 벨트', { family })}>
           <RadioGroup
             options={beltOptions[family]}
             value={settings.beltMaterial[family] ?? 'CR'}
             label={(v) => t(beltLabel[v])}
             onChange={(v) => onSettings({ ...settings, beltMaterial: { ...settings.beltMaterial, [family]: v === 'CR' ? null : v } })}
           />
-        </div>
+        </Row>
       ))}
       {elgd && (
-        <div className="filter-group">
-          <span className="field-label">
-            {t('ELGD 취부')}
-            <HelpTip title={t('ELGD 취부')}>
-              <img className="help-image" src={mountingImage} alt="" />
-              <ul className="help-list">
-                <li>{t('표준: 프로파일 슬롯 + 클램핑 조 (프로파일 마운팅 EAHF)')}</li>
-                <li>{t('M: 프로파일 아랫면 나사 · 센터링 구멍에 직접 체결, 최대 스트로크 1000–1400 mm')}</li>
-                <li>{t('M7: 모터 반대쪽 아랫면 + 앵글 키트 EAHM-E24-AK로 축 앞쪽에 부착 (ELGD-BS 60, 80, ELGD-BS-WD 100)')}</li>
-                <li>{t('ELGT: 취부 옵션 없음')}</li>
-                <li>{t('3D 도면: M은 M 사양 모델, M7은 표준 프로파일 모델')}</li>
-              </ul>
-            </HelpTip>
-          </span>
+        <Row
+          label={
+            <>
+              {t('ELGD 취부')}
+              <HelpTip title={t('ELGD 취부')}>
+                <img className="help-image" src={mountingImage} alt="" />
+                <ul className="help-list">
+                  <li>{t('표준: 프로파일 슬롯 + 클램핑 조 (프로파일 마운팅 EAHF)')}</li>
+                  <li>{t('M: 프로파일 아랫면 나사 · 센터링 구멍에 직접 체결, 최대 스트로크 1000–1400 mm')}</li>
+                  <li>{t('M7: 모터 반대쪽 아랫면 + 앵글 키트 EAHM-E24-AK로 축 앞쪽에 부착 (ELGD-BS 60, 80, ELGD-BS-WD 100)')}</li>
+                  <li>{t('ELGT: 취부 옵션 없음')}</li>
+                  <li>{t('3D 도면: M은 M 사양 모델, M7은 표준 프로파일 모델')}</li>
+                </ul>
+              </HelpTip>
+            </>
+          }
+        >
           <RadioGroup
             options={mountings}
             value={mounting}
             label={(v) => t(mountingLabel[v])}
             onChange={(v) => onSettings({ ...settings, axisMounting: v === 'standard' ? null : v })}
           />
-        </div>
+        </Row>
       )}
       {egc && (
-        <div className="filter-group">
-          <span className="field-label">
-            {t('EGC 취부')}
-            <HelpTip title={t('EGC 취부')}>
-              <ul className="help-list">
-                <li>{t('MUE: 프로파일 옆면을 클램프 (프로파일 마운팅)')}</li>
-                <li>{t('EAHF-L5: 프로파일 아랫면 슬롯에 고정 (센터 서포트, EGC 70, 80, 120)')}</li>
-                <li>{t('EGC 50, 185와 EGC-HD는 MUE')}</li>
-                <li>{t('수량: 상세 설정의 지지 방식에 따름')}</li>
-              </ul>
-            </HelpTip>
-          </span>
+        <Row
+          label={
+            <>
+              {t('EGC 취부')}
+              <HelpTip title={t('EGC 취부')}>
+                <ul className="help-list">
+                  <li>{t('MUE: 프로파일 옆면을 클램프 (프로파일 마운팅)')}</li>
+                  <li>{t('EAHF-L5: 프로파일 아랫면 슬롯에 고정 (센터 서포트, EGC 70, 80, 120)')}</li>
+                  <li>{t('EGC 50, 185와 EGC-HD는 MUE')}</li>
+                  <li>{t('수량: 상세 설정의 지지 방식에 따름')}</li>
+                </ul>
+              </HelpTip>
+            </>
+          }
+        >
           <RadioGroup
             options={['MUE', 'EAHF-L5'] as const}
             value={settings.egcMounting ?? 'MUE'}
             label={(v) => v}
             onChange={(v) => onSettings({ ...settings, egcMounting: v })}
           />
-        </div>
+        </Row>
+      )}
+      {(choices.length > 0 || egc) && <div className="opt-sec">{t('주문 옵션')}</div>}
+      {choices.length > 0 && (
+        <Row label={t('추가 슬라이드')} wide={slide !== 'none'}>
+          <RadioGroup
+            options={sides}
+            value={slide}
+            label={(v) => t(slideLabel[v])}
+            onChange={(v) => onSettings({ ...settings, additionalSlide: v, ...(v !== 'none' ? { clamping: 'none' } : {}) })}
+          />
+          {slide !== 'none' && (
+            <NumberField
+              label={slide === 'both' ? t('슬라이드 중심 간격 ({code})', { code: 'KL' }) : t('슬라이드 중심 간격')}
+              unit="mm"
+              value={display(settings.slidePitch)}
+              step={1}
+              hint={hint}
+              low={low(settings.slidePitch)}
+              onChange={(slidePitch) => onSettings({ ...settings, slidePitch })}
+            />
+          )}
+          {slide === 'both' && (
+            <NumberField
+              label={t('슬라이드 중심 간격 ({code})', { code: 'KR' })}
+              unit="mm"
+              value={display(settings.slidePitchRight)}
+              step={1}
+              low={low(settings.slidePitchRight)}
+              onChange={(slidePitchRight) => onSettings({ ...settings, slidePitchRight })}
+            />
+          )}
+        </Row>
       )}
       {egc && (
-        <div className="axis-options-row">
-          <div className="filter-group">
-            <span className="field-label">
-              {t('슬라이드 보호')}
-              <HelpTip title={t('슬라이드 보호')}>
-                <ul className="help-list">
-                  <li>{t('GP / GQ: 와이퍼 씰로 가이드 레일 청소 (EGC 70, 80, 120)')}</li>
-                  <li>{t('윤활 어댑터 C와 함께 사용 불가')}</li>
-                  <li>{t('하중 · 질량 데이터는 GK / GV와 같음')}</li>
-                </ul>
-              </HelpTip>
-            </span>
+        <>
+          <Row
+            label={
+              <>
+                {t('슬라이드 보호')}
+                <HelpTip title={t('슬라이드 보호')}>
+                  <ul className="help-list">
+                    <li>{t('GP / GQ: 와이퍼 씰로 가이드 레일 청소 (EGC 70, 80, 120)')}</li>
+                    <li>{t('윤활 어댑터 C와 함께 사용 불가')}</li>
+                    <li>{t('하중 · 질량 데이터는 GK / GV와 같음')}</li>
+                  </ul>
+                </HelpTip>
+              </>
+            }
+          >
             <RadioGroup
               options={['standard', 'protected'] as const}
               value={settings.protectedSlide ? 'protected' : 'standard'}
               label={(v) => (v === 'standard' ? t('표준') : t('보호형 GP / GQ'))}
               onChange={(v) => onSettings({ ...settings, protectedSlide: v === 'protected', ...(v === 'protected' ? { lubricationAdapter: false } : {}) })}
             />
-          </div>
-          {settings.drives.includes('spindle') && (
-            <div className="filter-group">
-              <span className="field-label">{t('모터 부착 위치')}</span>
-              <RadioGroup
-                options={['ML', 'MR'] as const}
-                value={settings.motorSide ?? 'ML'}
-                label={(v) => (v === 'ML' ? t('좌측 ML') : t('우측 MR'))}
-                onChange={(motorSide) => onSettings({ ...settings, motorSide })}
-              />
-            </div>
-          )}
-          <div className="filter-group">
-            <span className="field-label">
-              {t('변위 엔코더')}
-              <HelpTip title={t('변위 엔코더')}>
-                <ul className="help-list">
-                  <li>{t('M1: 분해능 2.5 µm, M2: 10 µm (인크리멘탈, EGC 70–185)')}</li>
-                  <li>{t('최대 속도 4 m/s')}</li>
-                </ul>
-              </HelpTip>
-            </span>
-            <RadioGroup
-              options={['none', 'M1', 'M2'] as const}
-              value={settings.encoder ?? 'none'}
-              label={(v) => (v === 'none' ? t('없음') : v)}
-              onChange={(encoder) => onSettings({ ...settings, encoder })}
-            />
-          </div>
-          <div className="filter-group">
-            <span className="field-label">
-              {t('클램핑 유닛')}
-              <HelpTip title={t('클램핑 유닛')}>
-                <ul className="help-list">
-                  <li>{t('공압 해제, 스프링 클램핑 (-PN, EGC 80, 120, 185)')}</li>
-                  <li>{t('1HL / 1HR: 1채널 좌 / 우, 2H: 2채널')}</li>
-                  <li>{t('작업 스트로크 감소: 1채널 87 / 124 / 131 mm, 2채널 174 / 248 / 262 mm')}</li>
-                  <li>{t('GV / GQ, 추가 슬라이드와 함께 사용 불가')}</li>
-                </ul>
-              </HelpTip>
-            </span>
+          </Row>
+          <Row
+            label={
+              <>
+                {t('클램핑 유닛')}
+                <HelpTip title={t('클램핑 유닛')}>
+                  <ul className="help-list">
+                    <li>{t('공압 해제, 스프링 클램핑 (-PN, EGC 80, 120, 185)')}</li>
+                    <li>{t('1HL / 1HR: 1채널 좌 / 우, 2H: 2채널')}</li>
+                    <li>{t('작업 스트로크 감소: 1채널 87 / 124 / 131 mm, 2채널 174 / 248 / 262 mm')}</li>
+                    <li>{t('GV / GQ, 추가 슬라이드와 함께 사용 불가')}</li>
+                  </ul>
+                </HelpTip>
+              </>
+            }
+          >
             <RadioGroup
               options={['none', '1HL', '1HR', '2H'] as const}
               value={settings.clamping ?? 'none'}
               label={(v) => (v === 'none' ? t('없음') : v)}
               onChange={(clamping) => onSettings({ ...settings, clamping, ...(clamping !== 'none' ? { additionalSlide: 'none' } : {}) })}
             />
-          </div>
+          </Row>
+          {settings.drives.includes('spindle') && (
+            <Row label={t('모터 부착 위치')}>
+              <RadioGroup
+                options={['ML', 'MR'] as const}
+                value={settings.motorSide ?? 'ML'}
+                label={(v) => (v === 'ML' ? t('좌측 ML') : t('우측 MR'))}
+                onChange={(motorSide) => onSettings({ ...settings, motorSide })}
+              />
+            </Row>
+          )}
+          <Row
+            label={
+              <>
+                {t('변위 엔코더')}
+                <HelpTip title={t('변위 엔코더')}>
+                  <ul className="help-list">
+                    <li>{t('M1: 분해능 2.5 µm, M2: 10 µm (인크리멘탈, EGC 70–185)')}</li>
+                    <li>{t('최대 속도 4 m/s')}</li>
+                  </ul>
+                </HelpTip>
+              </>
+            }
+          >
+            <RadioGroup
+              options={['none', 'M1', 'M2'] as const}
+              value={settings.encoder ?? 'none'}
+              label={(v) => (v === 'none' ? t('없음') : v)}
+              onChange={(encoder) => onSettings({ ...settings, encoder })}
+            />
+          </Row>
+        </>
+      )}
+      {sensorFamilies && (
+        <div className="opt-sec">
+          <label className="toggle small">
+            <input type="checkbox" checked={settings.sensors} onChange={(e) => onSettings({ ...settings, sensors: e.target.checked })} />
+            <span>{t('위치 센서')}</span>
+          </label>
         </div>
       )}
-      {sensing && (
-        <div className="axis-options-row">
+      {sensorFamilies && settings.sensors && (
+        <>
           {/* Omron EE-SX674 on a Festo sensor bracket: ELGD and ELGT; Festo's round SIEN-M8B on HWS-EGC: EGC-HD and EGC 70 … 185 (EGC-50 falls back to Festo's) */}
           {sensorMakers.length > 1 && (
-            <div className="filter-group">
-              <span className="field-label">{t('센서 제조사')}</span>
+            <Row label={t('센서 제조사')}>
               <RadioGroup
                 options={sensorMakers}
                 value={settings.sensorMaker}
                 label={(v) => (v === 'Festo M8' ? t('Festo M8 (원형)') : v)}
                 onChange={(sensorMaker) => onSettings({ ...settings, sensorMaker })}
               />
-            </div>
+            </Row>
           )}
-          <div className="filter-group">
-            <span className="field-label">{t('센서 출력')}</span>
+          <Row label={t('센서 출력')}>
             <RadioGroup
               options={['PNP', 'NPN'] as SensorOutput[]}
               value={settings.sensorOutput}
               label={(v) => v}
               onChange={(sensorOutput) => onSettings({ ...settings, sensorOutput })}
             />
-          </div>
-          <div className="filter-group">
-            <span className="field-label">{t('Limit 센서')}</span>
+          </Row>
+          <Row label={t('Limit 센서')}>
             <RadioGroup
               options={['NO', 'NC'] as SensorContact[]}
               value={settings.limitContact}
               label={(v) => v}
               onChange={(limitContact) => onSettings({ ...settings, limitContact })}
             />
-          </div>
-          <div className="filter-group">
-            <span className="field-label">{t('Home 센서')}</span>
+          </Row>
+          <Row label={t('Home 센서')}>
             <RadioGroup
               options={['none', 'NO', 'NC'] as const}
               value={settings.homeContact ?? 'none'}
               label={(v) => (v === 'none' ? t('미사용') : v)}
               onChange={(v) => onSettings({ ...settings, homeContact: v === 'none' ? null : v })}
             />
-          </div>
-        </div>
+          </Row>
+        </>
       )}
-    </div>
+    </>
   )
 }
 
@@ -319,67 +343,70 @@ export function AxisStep({ results, selectedId, onSelect, settings, onSettings, 
           <span>{t('부적합 포함')}</span>
         </label>
       </header>
-      <div className="step-filters">
-        <RadioGroup
-          options={drives}
-          value={settings.drives[0] ?? 'spindle'}
-          label={(d) => t(driveLabel[d])}
-          onChange={(v) =>
-            onSettings({
-              ...settings,
-              drives: [v],
-              // ESBF has no belt version: the first family that does comes on
-              ...(v === 'belt' && settings.families.includes('ESBF') ? { families: [beltFamilies[0]] } : {}),
-            })
-          }
-        />
-        <RadioGroup
-          options={shownFamilies}
-          value={settings.families.find((f) => shownFamilies.includes(f)) ?? shownFamilies[0]}
-          label={(f) => f}
-          // both additional slides exist on EGC only
-          onChange={(v) =>
-            onSettings({
-              ...settings,
-              families: [v],
-              ...(v !== 'EGC' && settings.additionalSlide === 'both' ? { additionalSlide: 'none' } : {}),
-            })
-          }
-        />
-        <ToggleButton
-          label={t('표준 스트로크')}
-          checked={settings.standardStroke}
-          onChange={(v) => onSettings({ ...settings, standardStroke: v })}
-        />
-        {settings.drives.includes('spindle') && settings.families.some((f) => f === 'ELGD' || f === 'EGC' || f === 'EGC-HD') && (
-          <ToggleButton
-            label={t('스핀들 서포트')}
-            checked={settings.spindleSupport}
-            onChange={(v) => onSettings({ ...settings, spindleSupport: v })}
+      <div className="opt-sheet">
+        <Row label={t('구동')}>
+          <RadioGroup
+            options={drives}
+            value={settings.drives[0] ?? 'spindle'}
+            label={(d) => t(driveLabel[d])}
+            onChange={(v) =>
+              onSettings({
+                ...settings,
+                drives: [v],
+                // ESBF has no belt version: the first family that does comes on
+                ...(v === 'belt' && settings.families.includes('ESBF') ? { families: [beltFamilies[0]] } : {}),
+              })
+            }
           />
-        )}
-        {settings.families.some((f) => f === 'EGC' || f === 'EGC-HD') && (
-          <>
+        </Row>
+        <Row label={t('시리즈')}>
+          <RadioGroup
+            options={shownFamilies}
+            value={settings.families.find((f) => shownFamilies.includes(f)) ?? shownFamilies[0]}
+            label={(f) => f}
+            // both additional slides exist on EGC only
+            onChange={(v) =>
+              onSettings({
+                ...settings,
+                families: [v],
+                ...(v !== 'EGC' && settings.additionalSlide === 'both' ? { additionalSlide: 'none' } : {}),
+              })
+            }
+          />
+        </Row>
+        <Row label={t('주문')}>
+          <ToggleButton
+            label={t('표준 스트로크')}
+            checked={settings.standardStroke}
+            onChange={(v) => onSettings({ ...settings, standardStroke: v })}
+          />
+          {settings.drives.includes('spindle') && settings.families.some((f) => f === 'ELGD' || f === 'EGC' || f === 'EGC-HD') && (
             <ToggleButton
-              label={t('윤활 어댑터 C')}
-              checked={settings.lubricationAdapter}
-              onChange={(v) => onSettings({ ...settings, lubricationAdapter: v, ...(v ? { protectedSlide: false } : {}) })}
+              label={t('스핀들 서포트')}
+              checked={settings.spindleSupport}
+              onChange={(v) => onSettings({ ...settings, spindleSupport: v })}
             />
-            <HelpTip title={t('윤활 어댑터 C')}>
-              <ul className="help-list">
-                <li>{t('EGC 70–185, EGC-HD: 슬라이드 양 끝 윤활 어댑터, 집중 급유 연결')}</li>
-                <li>{t('형번 -C, 모듈 번호로 주문 (EGC-50 제외)')}</li>
-                <li>{t('축 치수는 같음, 추가 슬라이드는 어댑터만큼 길어져 작업 스트로크 감소')}</li>
-                <li>{t('보호형 슬라이드 GP/GQ, 쇼크 업소버와 함께 사용 불가')}</li>
-              </ul>
-            </HelpTip>
-          </>
-        )}
-        {(['ELGD', 'ELGT', 'EGC', 'EGC-HD', 'ESBF'] as const).some((f) => settings.families.includes(f)) && (
-          <ToggleButton label={t('위치 센서')} checked={settings.sensors} onChange={(v) => onSettings({ ...settings, sensors: v })} />
-        )}
+          )}
+          {settings.families.some((f) => f === 'EGC' || f === 'EGC-HD') && (
+            <>
+              <ToggleButton
+                label={t('윤활 어댑터 C')}
+                checked={settings.lubricationAdapter}
+                onChange={(v) => onSettings({ ...settings, lubricationAdapter: v, ...(v ? { protectedSlide: false } : {}) })}
+              />
+              <HelpTip title={t('윤활 어댑터 C')}>
+                <ul className="help-list">
+                  <li>{t('EGC 70–185, EGC-HD: 슬라이드 양 끝 윤활 어댑터, 집중 급유 연결')}</li>
+                  <li>{t('형번 -C, 모듈 번호로 주문 (EGC-50 제외)')}</li>
+                  <li>{t('축 치수는 같음, 추가 슬라이드는 어댑터만큼 길어져 작업 스트로크 감소')}</li>
+                  <li>{t('보호형 슬라이드 GP/GQ, 쇼크 업소버와 함께 사용 불가')}</li>
+                </ul>
+              </HelpTip>
+            </>
+          )}
+        </Row>
+        <AxisOptionFilters settings={settings} onSettings={onSettings} selected={selected ?? null} />
       </div>
-      <AxisOptionFilters settings={settings} onSettings={onSettings} selected={selected ?? null} />
       {suggestGuide && settings.families.includes('ESBF') && settings.drives.includes('spindle') && (
         <p className="field-hint application-hint">{t('ESBF 수평 설치: 로드는 횡하중에 약하므로 가이드 축 추가를 권장합니다')}</p>
       )}
