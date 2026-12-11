@@ -1355,78 +1355,62 @@ details summary:hover {
   max-width: 100%;
 }
 
-/* The axis step's filters and order options as a property sheet: muted keys right-aligned in one column, two pairs a
-   line where they fit, one on a narrow screen; section lines (주문 옵션, 위치 센서) across the sheet */
-.opt-sheet {
+/* The axis step's order options in cards by topic (슬라이드, 구동 · 계측, 설치, 위치 센서) below the filter row: each
+   card a titled column of options, label above its control; as many cards a line as fit */
+.opt-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
-  gap: 8px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 10px;
   margin: 0 0 14px;
 }
 
-.opt-row {
-  display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
+.opt-cards:empty {
+  display: none;
 }
 
-.opt-row.wide {
-  grid-column: 1 / -1;
-}
-
-.opt-key {
-  font-size: 12px;
-  color: var(--muted);
-  text-align: right;
-}
-
-.opt-val {
+.opt-card {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 12px;
+  flex-direction: column;
+  gap: 10px;
   min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
 }
 
-.opt-val .segmented {
-  flex-wrap: wrap;
-  max-width: 100%;
-}
-
-.opt-sec {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  margin-top: 2px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
+.opt-card-title {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--accent);
 }
 
-.opt-sec .toggle.small {
-  font-size: 11px;
-  color: var(--accent);
+.opt-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
 }
 
-/* A number field inline in a row (슬라이드 중심 간격): label, a short input, the hint after it */
-.opt-val .field {
+.opt-field .segmented {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+/* A number field in a card (슬라이드 중심 간격): label, a short input, the hint after it */
+.opt-field .field {
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 0;
+  gap: 4px 8px;
+  margin: 2px 0 0;
 }
 
-.opt-val .field-input {
+.opt-field .field-input {
   width: 96px;
   height: 32px;
-}
-
-.opt-val .field-hint {
-  white-space: nowrap;
 }
 
 .table-wrap {
