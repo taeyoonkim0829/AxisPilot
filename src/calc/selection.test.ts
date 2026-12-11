@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { axes, brakingResistors, cables, controllers, gearboxes, guides, kits, motors, shafts } from '../data'
 import type { Axis, AxisFamily, DriveKind, Gearbox, Motor } from '../data/types'
-import { profileMountingCount, axisOptions, axisOrder, curveAt, evaluateAxis, guideLoads, memberLoads, minSlidePitch, parallelLayout, selectAxes, G, type AxisEvaluation } from './axisSelection'
+import { profileMountingCount, axisOptions, axisOrder, curveAt, evaluateAxis, guideLoads, memberLoads, minSlidePitch, optionDrawingCodes, parallelLayout, selectAxes, G, type AxisEvaluation } from './axisSelection'
 import { attachController } from './controllerSelection'
 import { attachKit } from './kitSelection'
 import { evaluateDrive, gearboxOptionsFor, gearboxStatus, selectMotors, type DriveEvaluation } from './motorSelection'
@@ -261,6 +261,15 @@ describe('axis order options', () => {
     const elgdAll = order(elgd.id, { additionalSlide: 'right', lubricationNipple: true, axisMounting: 'M', encoder: 'M1', encoderPosition: 'F' })
     expect(elgdAll.order.model).toBe('ELGD-TB-KF-80-1192-0H-ZR-GN-M-M3-F-PU2')
     expect(elgdAll.checks.find((c) => c.label === '엔코더 최대 속도')?.limit).toBe(7)
+    // drawn from each option's file alone at stroke 500 (the mounting type and the slide are the file's own)
+    expect(optionDrawingCodes(elgdAll.axis, elgdAll.options)).toEqual(['ELGD-TB-KF-80-500-0H-GN-PU2', 'ELGD-TB-KF-80-500-0H-M3-F-PU2'])
+    const egc = order('EGC-80-...-BS-10P-KF-GK', { protectedSlide: true, motorSide: 'MR', encoder: 'M2', clamping: '2H' })
+    expect(optionDrawingCodes(egc.axis, egc.options)).toEqual([
+      'EGC-80-500-BS-10P-KF-0H-ML-GP',
+      'EGC-80-500-BS-10P-KF-0H-MR-GK',
+      'EGC-80-500-BS-10P-KF-0H-ML-GK-M1',
+      'EGC-80-500-BS-10P-KF-0H-ML-GK-2H-PN',
+    ])
     // EGC-HD-TB: KL (L17 with C 220 mm), the belt before C, encoder and position
     const hd = order('EGC-HD-125-…-TB-GK', { additionalSlide: 'left', lubricationAdapter: true, beltMaterial: { ELGD: null, EGC: 'PU2' }, encoder: 'M2' })
     expect(hd.order.model).toBe('EGC-HD-125-1220-TB-0H-GK-KL-PU2-C-M2-B')

@@ -1,0 +1,21 @@
+{
+  "option": "GP",
+  "origin": [
+    0,
+    111.5,
+    673
+  ],
+  "travel": [
+    0,
+    0,
+    -1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "556821 EGC-HD-220-BS-GP---------(Schli)",
+      "role": "slide",
+      "as": "556821 EGC-HD-220-BS-GK---------(Schli)"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "option": "M1",
+  "origin": [
+    0,
+    111.5,
+    -250
+  ],
+  "travel": [
+    0,
+    0,
+    -1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "EGC-120-BS846173GV0--0-ML-M10_0_R0L22000",
+      "role": "profile",
+      "as": "EGC-120-BS846173GV0--0-ML--0_0_R0L22000"
+    },
+    {
+      "name": "1529519 EGC-120-M",
+      "role": "slide"
+    },
+    {
+      "name": "1428315 M1",
+      "role": "slide"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "option": "C",
+  "origin": [
+    0,
+    64,
+    615.5
+  ],
+  "travel": [
+    0,
+    0,
+    -1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "556819 EGC-HD-125-BS-GK-C-------(Schli)",
+      "role": "slide",
+      "as": "556819 EGC-HD-125-BS-GK---------(Schli)"
+    },
+    {
+      "name": "ISO-4026 M3x4",
+      "role": "slide"
+    },
+    {
+      "name": "ISO-4026 M6x10",
+      "role": "slide"
+    }
+  ]
+}

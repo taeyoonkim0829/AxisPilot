@@ -1,0 +1,21 @@
+{
+  "option": "GP",
+  "origin": [
+    0,
+    111.5,
+    -250
+  ],
+  "travel": [
+    0,
+    0,
+    1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "EGC-120-GK-GPTB2--------(0)",
+      "role": "slide",
+      "as": "EGC-120-GK-GPTB1--------(0)"
+    }
+  ]
+}

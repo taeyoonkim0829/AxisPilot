@@ -462,6 +462,88 @@ describe('combination', () => {
     expect(turned.meshes).toBe(same.meshes)
   }, 60000)
 
+  it('draws order options from their PARTdataManager files: encoder on the slide and in the profile, clamping unit', async () => {
+    const axis = axes.find((a) => a.id === 'EGC-80-...-TB-KF-GK')!
+    const sel = (options: string[], clampLength = 0): ComboSelection => ({
+      axis,
+      axisModel: 'EGC-80-800-TB-KF-0H-GK',
+      stroke: 800,
+      ...(options.length ? { options, clampLength } : {}),
+      motor: motors.find((m) => m.model === 'EMMT-AS-60-S-HS')!,
+      gearbox: null,
+      kit: kits.find((k) => k.product === 'EAMM-A-L48-60P' && k.axisCode === 'L48')!,
+    })
+    const build = async (s: ComboSelection) => {
+      const own = allPaths.map((p) => p.slice(6)).filter((p) => /EGC-80-500-TB-KF-0H-GK|_EAMM-A-L48-60P\.stp/.test(p))
+      const found = comboDrawings(s, [...own, files[2]].map((p) => ({ ...parseDrawingPath(p)!, url: p, meta: metas[`../../${p.replace(/\.(stp|json)$/, '.json')}`] ?? null })))
+      expect(found.missing).toEqual([])
+      expect(found.optionsMissing ?? []).toEqual([])
+      const combo = await buildCombo(s, found, { mounting: 'floor', cog: { x: 0, y: 0, z: 0 } }, load)
+      return { combo, box: await meshBox(combo.step) }
+    }
+    const plain = await build(sel([]))
+    const { box } = await build(sel(['EGC-80-500-TB-KF-0H-GK-M1', 'EGC-80-500-TB-KF-0H-GK-1HR-PN'], 87))
+    const part = (re: RegExp) => box.parts.filter((p) => re.test(p.name))
+    // the encoder's holder and head and the clamping unit with its parts, on the slide, which stays the frame's origin
+    expect(part(/^1529504 EGC-80-M$/)).toHaveLength(1)
+    expect(part(/^1428315 M1$/)).toHaveLength(1)
+    const clamp = part(/EGS-80-1HR/)
+    expect(clamp).toHaveLength(1)
+    // PARTdataManager: the slide 73 mm in from the start, the unit 146 mm before and 60 mm after its centre
+    expect(clamp[0].lo[0]).toBeCloseTo(-146, 0)
+    expect(clamp[0].hi[0]).toBeCloseTo(60, 0)
+    const slide = part(/TB1-{4,}/)[0]
+    expect((slide.lo[0] + slide.hi[0]) / 2).toBeCloseTo(0, 0)
+    // the profile with the encoder's measuring tape (4.5 mm on its side), at the plain profile's length
+    const profile = (b: typeof box) => b.parts.find((p) => p.name.includes('TB65678GK0'))!
+    expect(profile(box).hi[0] - profile(box).lo[0]).toBeCloseTo(profile(plain.box).hi[0] - profile(plain.box).lo[0], 0)
+    expect(profile(box).hi[1] - profile(box).lo[1]).toBeCloseTo(profile(plain.box).hi[1] - profile(plain.box).lo[1] + 4.5, 0)
+  }, 60000)
+
+  it('draws the ELGD encoder tape at the ordered stroke, on the direct mounting file too, and EGC-BS MR from its own file', async () => {
+    const build = async (axisId: string, files: RegExp, kit: string, code: string, s: Partial<ComboSelection>) => {
+      const sel: ComboSelection = {
+        axis: axes.find((a) => a.id === axisId)!,
+        axisModel: axisId,
+        stroke: 800,
+        motor: motors.find((m) => m.model === 'EMMT-AS-60-S-HS')!,
+        gearbox: null,
+        kit: kits.find((k) => k.product === kit && k.axisCode === code)!,
+        ...s,
+      }
+      const own = allPaths.map((p) => p.slice(6)).filter((p) => files.test(p) || p.endsWith(`_${kit}.stp`))
+      const found = comboDrawings(sel, [...own, testDrawings[2].path].map((p) => ({ ...parseDrawingPath(p)!, url: p, meta: metas[`../../${p.replace(/\.stp$/, '.json')}`] ?? null })))
+      expect(found.missing).toEqual([])
+      expect(found.optionsMissing ?? []).toEqual([])
+      const combo = await buildCombo(sel, found, { mounting: 'floor', cog: { x: 0, y: 0, z: 0 } }, load)
+      return { found, combo, box: await meshBox(combo.step) }
+    }
+    // ELGD-TB-KF-80 M3 + GN on the M file: the tape (630 mm at stroke 500) 300 mm longer, the nipples on the slide
+    const elgd = await build('ELGD-TB-KF-80', /ELGD-TB-KF-80-500-0H-(M-)?(M3-B-|GN-)?PU2/, 'EAMM-A-L48-60P', 'L48', {
+      mounting: 'M',
+      options: ['ELGD-TB-KF-80-500-0H-GN-PU2', 'ELGD-TB-KF-80-500-0H-M3-B-PU2'],
+    })
+    expect(elgd.found.axis!.path).toContain('-M-PU2')
+    const tape = elgd.box.parts.filter((p) => /ELGA/.test(p.name))
+    expect(tape).toHaveLength(1)
+    expect(tape[0].hi[0] - tape[0].lo[0]).toBeCloseTo(930, 0)
+    expect(elgd.box.parts.filter((p) => /Lubricating nipple/.test(p.name))).toHaveLength(1)
+    expect(elgd.box.parts.filter((p) => /^8200750 M3$/.test(p.name))).toHaveLength(1)
+    // EGC-80-BS MR: the drive drawn at the same end, so the slide stands out to the other side than ML's
+    const bs = (options: string[]) => build('EGC-80-...-BS-10P-KF-GK', /EGC-80-500-BS-10P-KF-0H-M[LR]-GK/, 'EAMM-A-S48-60P-G3', 'S48', options.length ? { options } : {})
+    const side = (b: Awaited<ReturnType<typeof bs>>) => {
+      const y = (re: RegExp) => {
+        const p = b.box.parts.find((q) => re.test(q.name))!
+        return (p.lo[1] + p.hi[1]) / 2
+      }
+      return Math.sign(y(/BS\d[A-Z]?-{4,}/) - y(/BS65678/))
+    }
+    const ml = await bs([])
+    const mr = await bs(['EGC-80-500-BS-10P-KF-0H-MR-GK'])
+    expect(mr.found.axis!.path).toContain('-MR-GK')
+    expect(side(mr)).toBe(-side(ml))
+  }, 120000)
+
   it('draws additional slides as copies of the slide, the slide frame at the centre of the group', async () => {
     const build = async (axisId: string, path: string, kit: string, code: string, stroke: number, sides: ('left' | 'right')[], pitches = sides.map(() => 150)) => {
       const axis = axes.find((a) => a.id === axisId)!

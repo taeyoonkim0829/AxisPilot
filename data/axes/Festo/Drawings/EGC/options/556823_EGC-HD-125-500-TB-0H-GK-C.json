@@ -1,0 +1,25 @@
+{
+  "option": "C",
+  "origin": [
+    0,
+    64,
+    115.5
+  ],
+  "travel": [
+    0,
+    0,
+    1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "556823 EGC-HD-125-TB-GK-C-------(Schli_0)",
+      "role": "slide",
+      "as": "556823 EGC-HD-125-TB-GK---------(Schli_0)"
+    },
+    {
+      "name": "ISO-4026 M6x10",
+      "role": "slide"
+    }
+  ]
+}

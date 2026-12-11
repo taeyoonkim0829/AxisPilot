@@ -1,4 +1,4 @@
-import { axisCog, type AxisEvaluation } from '../calc/axisSelection'
+import { axisCog, optionDrawingCodes, type AxisEvaluation } from '../calc/axisSelection'
 import type { DriveEvaluation } from '../calc/motorSelection'
 import type { Requirements, Settings } from '../calc/types'
 import { comboDrawings, type ComboDrawings, type ComboSelection, type TwinAxis } from '../cad/combo'
@@ -66,6 +66,8 @@ export function comboInputs(
             : {}),
           ...(axis.sensing ? { sensing: axis.sensing } : {}),
           ...(axis.options?.mounting ? { mounting: axis.options.mounting } : {}),
+          ...(optionDrawingCodes(axis.axis, axis.options).length ? { options: optionDrawingCodes(axis.axis, axis.options) } : {}),
+          ...(axis.options?.clamping ? { clampLength: axis.options.extension } : {}),
           ...(support && axis.profileMounting ? { profileMounting: { mounting: axis.profileMounting, support } } : {}),
         }
       : null
@@ -96,6 +98,7 @@ export const comboKey = (selection: ComboSelection, req: Requirements, twin: Twi
     selection.axis.id,
     selection.stroke,
     selection.extraSlides?.map((s) => `${s.side}@${s.pitch}`).join('+') ?? '',
+    selection.options?.join('+') ?? '',
     selection.motor.id,
     selection.gearbox?.id,
     selection.kit.id,

@@ -1,0 +1,21 @@
+{
+  "option": "GQ",
+  "origin": [
+    0,
+    111.5,
+    -250
+  ],
+  "travel": [
+    0,
+    0,
+    -1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "EGC-120-GV-GQBS2--------(0)",
+      "role": "slide",
+      "as": "EGC-120-GV-GQBS1--------(0)"
+    }
+  ]
+}

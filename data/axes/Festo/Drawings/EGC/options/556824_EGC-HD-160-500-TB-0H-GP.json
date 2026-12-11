@@ -1,0 +1,21 @@
+{
+  "option": "GP",
+  "origin": [
+    0,
+    76.5,
+    128
+  ],
+  "travel": [
+    0,
+    0,
+    1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "556824 EGC-HD-160-TB-GP---------(Schli_0)",
+      "role": "slide",
+      "as": "556824 EGC-HD-160-TB-GK---------(Schli_0)"
+    }
+  ]
+}

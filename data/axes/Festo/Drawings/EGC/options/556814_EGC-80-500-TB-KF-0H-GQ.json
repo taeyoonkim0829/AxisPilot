@@ -1,0 +1,21 @@
+{
+  "option": "GQ",
+  "origin": [
+    0,
+    76.5,
+    -250
+  ],
+  "travel": [
+    0,
+    0,
+    1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "EGC-80-GV-GQTB2--------(0)",
+      "role": "slide",
+      "as": "EGC-80-GV-GQTB1--------(0)"
+    }
+  ]
+}

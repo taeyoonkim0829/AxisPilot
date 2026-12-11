@@ -1,0 +1,21 @@
+{
+  "option": "C",
+  "origin": [
+    0,
+    76.5,
+    -250
+  ],
+  "travel": [
+    0,
+    0,
+    -1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "EGC-80-GV-GQBS1C-------(0)",
+      "role": "slide",
+      "as": "EGC-80-GV-GQBS1--------(0)"
+    }
+  ]
+}

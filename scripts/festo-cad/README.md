@@ -52,6 +52,11 @@ node scripts/festo-cad/import.mjs <folder>           # copy them (--move to move
 - Motors of other makers whose flange is not at z = 0 with the shaft along +z (Siemens 1FK2 / 1FL6):
   `node scripts/festo-cad/motor-frames.mjs [--dry-run] file.stp …` writes their `flange` JSON from the geometry
   (shaft, flange face, connector side; rules in its header).
+- Order options (axis step 주문 옵션): `export-gui.ps1 -TypeCode -List <csv>` takes full type codes in the list's
+  `partNumber` column (each option alone at stroke 500, `EGC-80-500-TB-KF-0H-GK-M1`); the empty search's 주문 번호 /
+  타입 코드를 검색 opens the module configured with them. `options.test.ts` (run with `AXISPILOT_OPTIONS=<folder>
+  AXISPILOT_OPTIONS_LIST=<csv>`, rows `<type code>,<axis id>;<option>`, `plain` for a type without a file at 500)
+  files them (data/README.md, "axis option"); run `frames.mjs` on the plain files it copies, then it again.
 - Export as STEP AP214 or AP242 with the default (CADENAS) file name; only `.stp`/`.step` is read.
 - Guides without drive (`data/guides/Festo/Drawings/<family>/`): exported with `export-gui.ps1 -List <csv>` from a
   hand-made list (EAGF-V2-KF: the 400 mm standard part numbers; EGC-FA / ELFD: the module numbers, which open at

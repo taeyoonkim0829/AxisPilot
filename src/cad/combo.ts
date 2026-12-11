@@ -9,6 +9,7 @@ import {
   guideDrawingFor,
   kitDrawingFor,
   motorDrawingFor,
+  optionDrawingsFor,
   sensorDrawingFor,
   type AdapterMeta,
   type AxisMeta,
@@ -17,6 +18,7 @@ import {
   type GuideMeta,
   type KitMeta,
   type MotorMeta,
+  type OptionMeta,
   type SensorMeta,
   type ShaftMeta,
 } from './drawings'
@@ -46,6 +48,10 @@ export interface ComboSelection {
   /** guide without drive: the EAGF on an electric cylinder (no `offsets`), or guide axes `offsets` mm beside the
    *  axis along the slide's lateral (+y) direction */
   guide?: { guide: GuideUnit; model: string; stroke: number; offsets: number[] }
+  /** order options drawn from their option files (`optionDrawingCodes`: each alone in the type code at stroke 500) */
+  options?: string[]
+  /** mm of the ordered stroke the slide does not travel for a clamping unit beside it */
+  clampLength?: number
   /** ELGD mounting type ordered (direct mounting M, front end M7): drawn from its own file when there is one */
   mounting?: AxisMounting | null
   /** position sensing: the switch lug on the (main) slide, the limit switches at the ends of the travel and the home
@@ -70,6 +76,10 @@ export interface ComboDrawings {
   /** the switch lug's, the switch bracket's and each proximity switch's drawing (as `sensing.switches`); null (left
    *  out) without one of them or the axis's `sensor` seats */
   sensors: { lug: Drawing<SensorMeta> | null; bracket: Drawing<SensorMeta> | null; switches: Drawing<SensorMeta>[]; fixing?: Drawing<SensorMeta> | null } | null
+  /** the order options' files (`ComboSelection.options`), taken into the axis's file at stroke 500 */
+  options?: Drawing<OptionMeta>[]
+  /** ordered options without a file (or without the type's file at stroke 500): not drawn */
+  optionsMissing?: string[]
   /** a mounting type was ordered but has no file of its own: the standard profile is drawn */
   mountingMissing: boolean
   /** the standard-slide axis's drawing, whose slide the additional slides take (`ComboSelection.slideAxis`) */
@@ -94,7 +104,16 @@ export function profileMountingPositions(support: Settings['support'], stroke: n
 export function comboDrawings(sel: ComboSelection, all?: Drawing[]): ComboDrawings {
   // the mounting type's own file (its profile's underside), else the standard one
   const mounted = sel.mounting ? (axisDrawingsFor(sel.axis, sel.stroke, all, sel.mounting)[0] ?? null) : null
-  const axis = mounted ?? axisDrawingsFor(sel.axis, sel.stroke, all)[0] ?? null
+  const plain = mounted ?? axisDrawingsFor(sel.axis, sel.stroke, all)[0] ?? null
+  // the motor on the right (EGC-BS MR): the drive at the other end, a file of its own at stroke 500
+  const rightCode = sel.options?.find((c) => c.includes('-MR-'))
+  const right = rightCode ? (((all ?? drawings).find((d) => d.kind === 'axes' && d.meta && !d.path.includes('/options/') && d.names.includes(rightCode)) as Drawing<AxisMeta> | undefined) ?? null) : null
+  // order options: their parts go into the type's file at stroke 500, which they were exported against
+  const codes = (sel.options ?? []).filter((c) => c !== rightCode)
+  const at500 = right ?? (codes.length ? ((sel.mounting ? axisDrawingsFor(sel.axis, 500, all, sel.mounting)[0] : null) ?? axisDrawingsFor(sel.axis, 500, all)[0]) : null)
+  const optionFiles = at500?.meta?.stroke === 500 ? optionDrawingsFor(codes, all) : codes.map(() => null)
+  const options = optionFiles.filter((d): d is Drawing<OptionMeta> => d != null)
+  const axis = right ?? (options.length ? at500 : plain)
   const motor = motorDrawingFor(sel.motor, all)
   const gearbox = sel.gearbox ? gearboxDrawingFor(sel.gearbox, sel.motor, all) : null
   const kit = kitDrawingFor(sel.kit, all)
@@ -121,6 +140,7 @@ export function comboDrawings(sel: ComboSelection, all?: Drawing[]): ComboDrawin
     kit,
     guide: guide && (sel.guide!.guide.kind === 'axis' || axis?.meta?.front) ? guide : null,
     mountingMissing: !!sel.mounting && !mounted,
+    ...(sel.options?.length ? { options, optionsMissing: [...(rightCode && !right ? [rightCode] : []), ...codes.filter((_, i) => !optionFiles[i])] } : {}),
     extraSlide: sel.extraSlides?.length && sel.slideAxis ? (axisDrawingsFor(sel.slideAxis, sel.stroke, all)[0] ?? null) : null,
     sensors:
       sel.sensing &&
@@ -256,35 +276,43 @@ const SLIDE_PART = /TB1-{4,}|---\(high_?(0_)?s\)|-{4,}\(Schli(_0)?\)/
 const IMPORTED_SLIDE = /\(ZSLIDE\)/
 
 /**
- * Adds the slide of another axis file `source` (same module, same orientation: a standard slide where the axis has
- * a long one) at `targets` (file mm, slide centres; `sourceOrigin` its slide centre there): its part definition and
- * geometry copied with new ids, one instance per target under this file's root. False when either has no slide part.
+ * Adds a part of another file `source` to this one: its definition and geometry copied with new ids (sub-parts
+ * included), renamed by `rename`, one instance under this file's root at each location `at` gives for each of its
+ * occurrences in the source's root (file mm; orientation kept). Returns the new instances' placement ids (none when
+ * the source has no such part or this file no root shape).
  */
-function importSlide(file: StepFile, source: StepFile, sourceOrigin: Vec3, targets: Vec3[]): boolean {
+function importPart(file: StepFile, source: StepFile, name: string | RegExp, rename: (name: string) => string, at: (location: Vec3) => Vec3[]): number[] {
   const src = source.entities
-  const pd = definitionByName(source, SLIDE_PART)
-  const find = (type: string, test: (r: number[]) => boolean) => [...src].find(([, b]) => typeOf(b) === type && test(refs(b)))
-  const nauo = pd == null ? undefined : find('NEXT_ASSEMBLY_USAGE_OCCURRENCE', (r) => r[1] === pd)
-  const pds = nauo && find('PRODUCT_DEFINITION_SHAPE', (r) => r.at(-1) === nauo[0])
-  const cdsr = pds && find('CONTEXT_DEPENDENT_SHAPE_REPRESENTATION', (r) => r[1] === pds[0])
-  const rel = cdsr ? src.get(refs(cdsr[1])[0]) : undefined
-  const idt = rel ? refs(rel)[2] : undefined
-  const placement = idt != null ? refs(src.get(idt) ?? '')[1] : undefined
-  const location = placement != null ? refs(src.get(placement) ?? '')[0] : undefined
-  const at = location != null ? pointOf(src.get(location) ?? '') : null
+  const pd = definitionByName(source, name)
+  const sourceRoot = rootDefinition(source)
   const rootPd = rootDefinition(file)
   const rootRep = shapeOf(file, rootPd)
-  if (pd == null || !nauo || !pds || !cdsr || !rel || idt == null || placement == null || location == null || !at || rootRep == null) return false
-  // the slide's own definition and shape, with its sub-parts (usages under it and their shapes): grown until no
-  // usage, shape definition or placed shape hangs on what is kept; not its usage in the source file's root
-  const keep = new Set<number>([...closure(source, pd), ...closure(source, idt)])
+  if (pd == null || rootRep == null) return []
+  const nauos = [...src].filter(([, b]) => typeOf(b) === 'NEXT_ASSEMBLY_USAGE_OCCURRENCE' && refs(b)[1] === pd && refs(b)[0] === sourceRoot)
+  const find = (type: string, test: (r: number[]) => boolean) => [...src].find(([, b]) => typeOf(b) === type && test(refs(b)))
+  const uses = nauos.flatMap((nauo) => {
+    const pds = find('PRODUCT_DEFINITION_SHAPE', (r) => r.at(-1) === nauo[0])
+    const cdsr = pds && find('CONTEXT_DEPENDENT_SHAPE_REPRESENTATION', (r) => r[1] === pds[0])
+    const rel = cdsr ? src.get(refs(cdsr[1])[0]) : undefined
+    const idt = rel ? refs(rel)[2] : undefined
+    const placement = idt != null ? refs(src.get(idt) ?? '')[1] : undefined
+    const location = placement != null ? refs(src.get(placement) ?? '')[0] : undefined
+    const p = location != null ? pointOf(src.get(location) ?? '') : null
+    return pds && cdsr && rel && idt != null && placement != null && location != null && p ? [{ nauo, pds, cdsr, rel, idt, placement, location, p }] : []
+  })
+  if (!uses.length) return []
+  // the part's own definition and shape, with its sub-parts (usages under it and their shapes): grown until no
+  // usage, shape definition or placed shape hangs on what is kept; not its usages in the source file's root
+  const skip = new Set(uses.flatMap((u) => [u.nauo[0], u.pds[0], u.cdsr[0], refs(u.cdsr[1])[0]]))
+  const keep = new Set<number>(closure(source, pd))
   const grow = (id: number) => {
     for (const k of closure(source, id)) keep.add(k)
   }
+  for (const u of uses) grow(u.idt)
   for (let size = -1; size !== keep.size; ) {
     size = keep.size
     for (const [id, b] of src) {
-      if (keep.has(id) || id === nauo[0] || id === pds[0] || id === cdsr[0] || id === refs(cdsr[1])[0]) continue
+      if (keep.has(id) || skip.has(id)) continue
       const type = typeOf(b)
       const r = refs(b)
       if (
@@ -304,26 +332,39 @@ function importSlide(file: StepFile, source: StepFile, sourceOrigin: Vec3, targe
   let low = Infinity
   for (const id of keep) if (id < low) low = id
   const offset = next - low
+  const product = refs(src.get(pd)!)[0] != null ? refs(src.get(refs(src.get(pd)!)[0]) ?? '')[0] : undefined
   for (const id of keep) {
     let body = mapRefs(src.get(id)!, (r) => r + offset)
-    // its PRODUCT renamed, so moveSlide finds it apart from this file's slide
-    if (id === refs(src.get(refs(src.get(pd)!)[0]) ?? '')[0] && typeOf(body) === 'PRODUCT') body = body.replace(/^(\s*PRODUCT\s*\(\s*'[^']*)'/, "$1 (ZSLIDE)'")
+    if (id === product && typeOf(body) === 'PRODUCT') body = body.replace(/^(\s*PRODUCT\s*\(\s*\x27)([^\x27]*)\x27/, (_, head, old) => head + rename(old) + "'")
     e.set(id + offset, body)
   }
   for (const id of keep) if (id + offset >= next) next = id + offset + 1
-  targets.forEach((target, i) => {
-    const [p, pl, t, r, n, s, c] = [next, next + 1, next + 2, next + 3, next + 4, next + 5, next + 6]
-    next += 7
-    e.set(p, pointBody(add(at, sub(target, sourceOrigin))))
-    e.set(pl, mapRefs(src.get(placement)!, (id) => (id === location ? p : id + offset)))
-    e.set(t, mapRefs(src.get(idt)!, (id) => (id === placement ? pl : id + offset)))
-    // the relationship: the slide's shape in this file's root shape
-    e.set(r, mapRefs(rel, (id) => (id === idt ? t : id === refs(rel)[1] ? rootRep : id + offset)))
-    e.set(n, mapRefs(nauo[1], (id) => (id === pd ? pd + offset : rootPd)).replace(/^(\s*NEXT_ASSEMBLY_USAGE_OCCURRENCE\s*\(\s*')[^']*/, `$1ZSLIDE${i + 1}`))
-    e.set(s, mapRefs(pds[1], () => n))
-    e.set(c, mapRefs(cdsr[1], (id) => (id === refs(cdsr[1])[0] ? r : s)))
-  })
-  return true
+  const placed: number[] = []
+  let n = 0
+  for (const u of uses)
+    for (const target of at(u.p)) {
+      const [p, pl, t, r, nauo, s, c] = [next, next + 1, next + 2, next + 3, next + 4, next + 5, next + 6]
+      next += 7
+      e.set(p, pointBody(target))
+      e.set(pl, mapRefs(src.get(u.placement)!, (id) => (id === u.location ? p : id + offset)))
+      e.set(t, mapRefs(src.get(u.idt)!, (id) => (id === u.placement ? pl : id + offset)))
+      // the relationship: the part's shape in this file's root shape
+      e.set(r, mapRefs(u.rel, (id) => (id === u.idt ? t : id === refs(u.rel)[1] ? rootRep : id + offset)))
+      e.set(nauo, mapRefs(u.nauo[1], (id) => (id === pd ? pd + offset : rootPd)).replace(/^(\s*NEXT_ASSEMBLY_USAGE_OCCURRENCE\s*\(\s*')[^']*/, `$1Z${pd + offset}-${++n}`))
+      e.set(s, mapRefs(u.pds[1], () => nauo))
+      e.set(c, mapRefs(u.cdsr[1], (id) => (id === refs(u.cdsr[1])[0] ? r : s)))
+      placed.push(pl)
+    }
+  return placed
+}
+
+/**
+ * Adds the slide of another axis file `source` (same module, same orientation: a standard slide where the axis has
+ * a long one) at `targets` (file mm, slide centres; `sourceOrigin` its slide centre there). False when either has no
+ * slide part.
+ */
+function importSlide(file: StepFile, source: StepFile, sourceOrigin: Vec3, targets: Vec3[]): boolean {
+  return importPart(file, source, SLIDE_PART, (name) => `${name} (ZSLIDE)`, (at) => targets.map((t) => add(at, sub(t, sourceOrigin)))).length > 0
 }
 
 /**
@@ -359,16 +400,67 @@ function copySlide(file: StepFile, shifts: Vec3[]): boolean {
   return true
 }
 
-/** Parts of their own that sit on the slide: ELGT-BS's grease nipples, ELGD's set screws */
-const SLIDE_FITTINGS = /ELGT-M6X0,75|ISO-4026 M\d+x\d+/
+/** Parts of their own that sit on the slide: ELGT-BS's grease nipples, ELGD's set screws, an order option's
+ *  (`withOptions`) */
+const SLIDE_FITTINGS = /ELGT-M6X0,75|ISO-4026 M\d+x\d+|\(ZFIT\)/
 
 /** Moves the slide part with its fittings by `shift` (file mm). False when it is no part of its own. */
 function moveSlide(file: StepFile, shift: Vec3): boolean {
   // the slide, and a standard slide taken in for additional slides (`importSlide`): a definition of its own
   const moved = placePart(file, SLIDE_PART, { r: identity.r, t: shift })
   placePart(file, IMPORTED_SLIDE, { r: identity.r, t: shift })
-  if (moved) placePart(file, SLIDE_FITTINGS, { r: identity.r, t: shift })
+  // every fitting part (placePart takes the first part a pattern names)
+  const fittings = [...file.entities.values()].filter((b) => typeOf(b) === 'PRODUCT' && SLIDE_FITTINGS.test(args(b)[0])).map((b) => args(b)[0])
+  if (moved) for (const name of new Set(fittings)) placePart(file, name, { r: identity.r, t: shift })
   return moved
+}
+
+/**
+ * Takes the order options' parts into the axis file (the type's file at stroke 500 they were exported against, or
+ * its mounting type's: offset by the slide origins): the parts they replace or leave out removed, the slide moved by
+ * their `shift`, then each part added where its file has it (a slide part moved on by the other options' shift).
+ * Returns the stretch spec with the parts along the profile (`also`) and those at its moving end (on the slide too
+ * where the slide sits there) moving with it.
+ */
+export function withOptions(file: StepFile, meta: AxisMeta, options: { meta: OptionMeta; file: StepFile }[]): { file: StepFile; spec: AxisMeta['stretch'] } {
+  const spec = meta.stretch && { ...meta.stretch, also: [...(meta.stretch.also ?? [])], move: [...(meta.stretch.move ?? [])] }
+  const instances = (f: StepFile, name: string | RegExp) => {
+    const pd = definitionByName(f, name)
+    const rep = pd != null ? shapeOf(f, pd) : null
+    return rep != null ? placementIdsOf(f, rep) : []
+  }
+  const moving = new Set(spec?.move ?? [])
+  // the slide beyond the cut, at the moving end (EGC-BS files): what sits on it moves with that end
+  const slideAtEnd = !!spec && (spec.dir > 0 ? meta.slide.origin[spec.axis] > spec.range[1] : meta.slide.origin[spec.axis] < spec.range[0])
+  // the profile body replaced is this file's, whatever its name (EGC-BS MR's differs from ML's, which the options took)
+  const profile = spec && [...file.entities.values()].filter((b) => typeOf(b) === 'PRODUCT').map((b) => args(b)[0].slice(1, -1)).find((name) => name.includes(spec.part))
+  const asOf = (p: OptionMeta['parts'][number]) => (p.role === 'profile' && profile ? profile : p.as)
+  const replaced = new Set<string>()
+  for (const o of options)
+    for (const name of [...(o.meta.remove ?? []), ...o.meta.parts.flatMap((p) => asOf(p) ?? [])]) {
+      const placements = instances(file, `'${name}'`)
+      if (placements.some((p) => moving.has(p))) replaced.add(name)
+      file = withoutInstances(file, placements)
+      // its PRODUCT stays behind: renamed, so the name (also as a part of a name) finds the replacement
+      for (const [id, b] of file.entities) if (typeOf(b) === 'PRODUCT' && args(b)[0] === `'${name}'`) file.entities.set(id, b.replace(`'${name}'`, `'REMOVED-${id}'`))
+    }
+  file = { header: file.header, entities: new Map(file.entities) }
+  const shift = options.reduce((sum, o) => sum + o.meta.shift, 0)
+  if (shift) moveSlide(file, scale(meta.slide.travel, shift))
+  let n = 0
+  for (const o of options) {
+    const offset = sub(meta.slide.origin, o.meta.origin)
+    for (const p of o.meta.parts) {
+      const at = p.role === 'slide' ? add(offset, scale(meta.slide.travel, shift - o.meta.shift)) : offset
+      // renamed apart (a fitting for moveSlide, a long part for the stretch), a replacement under the old name
+      const as = asOf(p)
+      const name = as ?? p.name + (p.role === 'slide' ? ' (ZFIT)' : ` (ZPART${++n})`)
+      const placed = importPart(file, o.file, "'" + p.name + "'", () => name, (location) => [add(location, at)])
+      if (p.role === 'long') spec?.also.push(name)
+      if (p.role === 'end' || (p.role === 'slide' && slideAtEnd) || (as && replaced.has(as))) spec?.move.push(...placed)
+    }
+  }
+  return { file, spec }
 }
 
 /**
@@ -988,13 +1080,21 @@ export async function comboParts(
   let stretched = parseStep(axisText)
   const stretch = sel.stroke - axisMeta.stroke
   let base = { drive: axisMeta.drive, slide: axisMeta.slide }
+  // the order options' parts (their files exported against this one), the slide moved by theirs
+  let spec = axisMeta.stretch
+  if (found.options?.length) {
+    const options = await Promise.all(found.options.map(async (d) => ({ meta: d.meta!, file: parseStep(await load(d)) })))
+    ;({ file: stretched, spec } = withOptions(stretched, axisMeta, options))
+    const shift = options.reduce((sum, o) => sum + o.meta.shift, 0)
+    base = { ...base, slide: { ...base.slide, origin: add(base.slide.origin, scale(base.slide.travel, shift)) } }
+  }
   if (stretch !== 0) {
-    if (!axisMeta.stretch) throw new Error(`no stretch data for ${found.axis.model}`)
-    stretched = stretchPart(stretched, axisMeta.stretch, stretch).file
+    if (!spec) throw new Error(`no stretch data for ${found.axis.model}`)
+    stretched = stretchPart(stretched, spec, stretch).file
     // a slide or drive at the moving end moves with it
     base = {
-      drive: { ...base.drive, origin: stretchedOrigin(base.drive.origin, axisMeta.stretch, stretch) },
-      slide: { ...base.slide, origin: stretchedOrigin(base.slide.origin, axisMeta.stretch, stretch) },
+      drive: { ...base.drive, origin: stretchedOrigin(base.drive.origin, spec, stretch) },
+      slide: { ...base.slide, origin: stretchedOrigin(base.slide.origin, spec, stretch) },
     }
   }
   // the profile's mounting face, its middle moved by half the length change (older JSONs: below the slide)
@@ -1032,7 +1132,7 @@ export async function comboParts(
   // the main slide's centre at the start and the end of its travel (the group travels the stroke less its span); a
   // file with its slide at the end of the travel (EGC-BS: past the profile's middle along `travel`) starts a stroke back
   // (an ESBF's rod end, its `slide`, lies past the body's middle retracted)
-  const travelLength = sel.stroke - (extra ?? []).reduce((sum, s) => sum + s.pitch, 0)
+  const travelLength = sel.stroke - (extra ?? []).reduce((sum, s) => sum + s.pitch, 0) - (sel.clampLength ?? 0)
   const atEnd = sel.axis.family !== 'ESBF' && dot(sub(base.slide.origin, middle), base.slide.travel) > 0
   const travelStart = add(add(base.slide.origin, mainOffset), scale(base.slide.travel, atEnd ? -travelLength : 0))
   const travelEnd = add(travelStart, scale(base.slide.travel, travelLength))

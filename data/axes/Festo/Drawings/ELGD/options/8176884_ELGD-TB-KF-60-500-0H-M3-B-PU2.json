@@ -1,0 +1,28 @@
+{
+  "option": "M3-B",
+  "origin": [
+    0,
+    82,
+    -57.5
+  ],
+  "travel": [
+    0,
+    0,
+    -1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "8197122 EAPM-E24-SHO---(400)",
+      "role": "slide"
+    },
+    {
+      "name": "8200750 M3",
+      "role": "slide"
+    },
+    {
+      "name": "1701891 ELGA-...-M---(605)",
+      "role": "long"
+    }
+  ]
+}

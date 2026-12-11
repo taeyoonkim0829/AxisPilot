@@ -366,6 +366,25 @@ function optionCode(axis: Axis, template: string, options: AxisOptions | null): 
   ].join('-')
 }
 
+/**
+ * The option files to draw the ordered options from (scripts/festo-cad/options.test.ts): each option alone in the
+ * type code at stroke 500, as PARTdataManager exported it; M2 drawn as M1 (the same head)
+ */
+export function optionDrawingCodes(axis: Axis, options: AxisOptions | null): string[] {
+  if (!options || !axis.typeCode) return []
+  const none: AxisOptions = { slides: [], extension: 0, gaps: [], pitches: [], belt: null, mounting: null, lubrication: false }
+  const one = (o: Partial<AxisOptions>) => optionCode(axis, axis.typeCode!.replace('…', '500'), { ...none, ...o })
+  return [
+    ...(options.protectedSlide ? [one({ protectedSlide: true })] : []),
+    ...(options.motorRight ? [one({ motorRight: true })] : []),
+    ...(options.nipple ? [one({ nipple: true })] : []),
+    ...(options.lubrication ? [one({ lubrication: true })] : []),
+    ...(options.encoder && axis.encoder ? [one({ encoder: axis.encoder.codes[0], encoderPosition: options.encoderPosition ?? null })] : []),
+    ...(options.clamping ? [one({ clamping: options.clamping })] : []),
+    ...(options.coating ? [one({ coating: options.coating })] : []),
+  ]
+}
+
 /** The type code with a mounting type (ELGD `…-0H-M-PU2`, `…-0H-5P-M`), as ordered: its drawing's name */
 export const mountedTypeCode = (axis: Axis, mounting: AxisMounting) =>
   optionCode(axis, axis.typeCode ?? axis.model, { slides: [], extension: 0, gaps: [], pitches: [], belt: null, mounting, lubrication: false })

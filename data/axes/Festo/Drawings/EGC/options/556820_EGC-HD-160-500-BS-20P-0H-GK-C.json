@@ -1,0 +1,33 @@
+{
+  "option": "C",
+  "origin": [
+    0,
+    76.5,
+    627.7
+  ],
+  "travel": [
+    0,
+    0,
+    -1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "556820 EGC-HD-160-BS-GK-C-------(Schli)",
+      "role": "slide",
+      "as": "556820 EGC-HD-160-BS-GK---------(Schli)"
+    },
+    {
+      "name": "ISO-4026 M3x4",
+      "role": "slide"
+    },
+    {
+      "name": "ISO-4026 M4x5",
+      "role": "slide"
+    },
+    {
+      "name": "ISO-4026 M6x10",
+      "role": "slide"
+    }
+  ]
+}

@@ -11,6 +11,24 @@ import type { Vec3 } from './step'
 
 export type DrawingKind = 'axes' | 'motors' | 'gearboxes' | 'kits' | 'shafts' | 'adapters' | 'guides' | 'sensors'
 
+/**
+ * An order option's parts, from PARTdataManager (`Drawings/<family>/options/<module>_<type code at 500>.stp`, the
+ * option alone; scripts/festo-cad/options.test.ts): what it adds to or replaces in the plain type's file at stroke 500
+ */
+export interface OptionMeta {
+  option: string
+  /** the plain file's slide origin: the parts' offset in another file of the type is its slide origin − this */
+  origin: Vec3
+  travel: Vec3
+  /** mm the option moves the slide along `travel` at the start (a clamping unit on the start side) */
+  shift: number
+  /** profile: the profile body (stretched, in place of the file's own, whatever its name); slide: moves with the slide; long: along the profile, stretched with it; end: at the profile's moving end;
+   *  fixed. `as`: the plain part it replaces, taken in under that name */
+  parts: { name: string; role: 'profile' | 'slide' | 'long' | 'end' | 'fixed'; as?: string }[]
+  /** plain parts the option leaves out */
+  remove?: string[]
+}
+
 export interface AxisMeta {
   /** mm, stroke of the model in the file */
   stroke: number
@@ -237,10 +255,14 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 export function axisDrawingsFor(axis: Axis, stroke: number, all = drawings, mounting: AxisMounting | null = null): Drawing<AxisMeta>[] {
   const code = mounting ? mountedTypeCode(axis, mounting) : (axis.typeCode ?? axis.model)
   const re = new RegExp(`^${code.split('…').map(escape).join('\\d+')}$`)
-  return (all.filter((d) => d.kind === 'axes' && d.meta && d.names.some((n) => re.test(n))) as Drawing<AxisMeta>[]).sort(
+  return (all.filter((d) => d.kind === 'axes' && d.meta && !d.path.includes('/options/') && d.names.some((n) => re.test(n))) as Drawing<AxisMeta>[]).sort(
     (a, b) => Math.abs(a.meta!.stroke - stroke) - Math.abs(b.meta!.stroke - stroke),
   )
 }
+
+/** The option files of these type codes (`optionDrawingCodes`), in order; null for a code without one */
+export const optionDrawingsFor = (codes: string[], all = drawings): (Drawing<OptionMeta> | null)[] =>
+  codes.map((code) => (all.find((d) => d.kind === 'axes' && d.meta && d.path.includes('/options/') && d.names.includes(code)) as Drawing<OptionMeta> | undefined) ?? null)
 
 export interface MotorDrawingMatch {
   drawing: Drawing<MotorMeta>

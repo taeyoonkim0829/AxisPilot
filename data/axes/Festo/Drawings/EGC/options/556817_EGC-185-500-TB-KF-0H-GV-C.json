@@ -1,0 +1,25 @@
+{
+  "option": "C",
+  "origin": [
+    0,
+    172.5,
+    -250
+  ],
+  "travel": [
+    0,
+    0,
+    1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "EGC-185-GV-GQTB1C-------(0)",
+      "role": "slide",
+      "as": "EGC-185-GV-GQTB1--------(0)"
+    },
+    {
+      "name": "DIN-913 - M6x6",
+      "role": "slide"
+    }
+  ]
+}

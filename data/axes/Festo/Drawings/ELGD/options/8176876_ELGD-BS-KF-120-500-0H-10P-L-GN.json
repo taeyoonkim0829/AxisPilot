@@ -1,0 +1,20 @@
+{
+  "option": "GN",
+  "origin": [
+    0,
+    126.5,
+    -142
+  ],
+  "travel": [
+    0,
+    0,
+    -1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "Lubricating nipple cupped type DIN 3405 A M6",
+      "role": "slide"
+    }
+  ]
+}

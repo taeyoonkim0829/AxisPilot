@@ -297,7 +297,8 @@ function frames(file, model) {
   const others = ms.filter((m) => m !== profile)
 
   // motor end (±z) and, for belt axes, the kit side (±x)
-  let motor = /^ESBF/.test(model) ? -1 : 1
+  // (EGC-BS MR, the motor on the right: the drive head at the other end, −z)
+  let motor = /^ESBF/.test(model) || /-BS-.*-MR-/.test(model) ? -1 : 1
   let side = 1
   // shaft cover caps: CADENAS names them (CUP); the ELGT-TB-…-CS models (Creo, from Festo) name no parts, so there
   // a cap is a thin square-boxed disc across x at the profile's side
@@ -852,7 +853,8 @@ const typeRe = (code) => new RegExp(`^${code.split('…').map((s) => s.replace(/
 
 function strokeOf(model) {
   // ELGD with a mounting type (direct mounting M, front end M7) in the type code: the axis type without it
-  model = model.replace(/^(ELGD-.*)-M7?(?=-|$)/, '$1')
+  // (EGC-BS MR, the motor on the right: the type with ML)
+  model = model.replace(/^(ELGD-.*)-M7?(?=-|$)/, '$1').replace(/^(EGC-.*-BS-.*)-MR-/, '$1-ML-')
   for (const g of guideItems) {
     const m = typeRe(g.typeCode).exec(model)
     if (m) return Number(m[1])

@@ -1,0 +1,24 @@
+{
+  "option": "2H-PN",
+  "origin": [
+    0,
+    172.5,
+    -250
+  ],
+  "travel": [
+    0,
+    0,
+    -1
+  ],
+  "shift": -137,
+  "parts": [
+    {
+      "name": "558868 EGS-185-2H",
+      "role": "slide"
+    },
+    {
+      "name": "8210498 ZBH-9",
+      "role": "slide"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "option": "1HL-PN",
+  "origin": [
+    0,
+    111.5,
+    -250
+  ],
+  "travel": [
+    0,
+    0,
+    1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "558866 EGS-120-1HL",
+      "role": "slide"
+    },
+    {
+      "name": "8210498 ZBH-9",
+      "role": "slide"
+    }
+  ]
+}

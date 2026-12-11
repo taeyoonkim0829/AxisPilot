@@ -1,0 +1,28 @@
+{
+  "option": "M1-B",
+  "origin": [
+    0,
+    64,
+    615.5
+  ],
+  "travel": [
+    0,
+    0,
+    -1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "8125847 EGC-HD-125-M",
+      "role": "slide"
+    },
+    {
+      "name": "1428315 M1",
+      "role": "slide"
+    },
+    {
+      "name": "1701891 EGC-HD...-M---(125_721)",
+      "role": "long"
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 # Exports STEP files from the Festo PARTdataManager by driving its window (search the part number, open the first
 # result, 파일로 내보내기 → STEP). The free Festo edition runs no own scripts, so this clicks like a user would.
-#   powershell -File scripts/festo-cad/export-gui.ps1 -List missing.csv [-Out C:\Users\…\Documents\FestoCAD] [-Priority 1] [-Kind axes] [-Max 10]
+#   powershell -File scripts/festo-cad/export-gui.ps1 -List missing.csv [-Out C:\Users\…\Documents\FestoCAD] [-Priority 1] [-Kind axes] [-Max 10] [-TypeCode]
+# -TypeCode: the list's partNumber column holds full type codes (EGC-80-500-TB-KF-0H-GP-M1); the search finds none and
+# offers 주문 번호 / 타입 코드를 검색, which finds the module and opens it configured with those options.
 # Before: PARTdataManager open and maximised, STEP picked once in 파일로 내보내기 ▸ 3D 시스템 중립 ▸ STEP (the
 # toolbar button then reads "STEP"). Do not use the PC while it runs. Files already in -Out are skipped, so a
 # stopped run continues where it ended. Results go to <Out>\export-log.csv; then run import.mjs on <Out>.
@@ -11,13 +13,15 @@ param(
   [int]$Priority = 0,
   [string]$Kind = '',
   [int]$Max = 0,
-  [int]$OpenWait = 7000
+  [int]$OpenWait = 7000,
+  [switch]$TypeCode
 )
 
 $pos = @{
   search    = 225, 97     # search box
   result    = 1190, 280   # first search result row (right of the filter panel)
   export    = 340, 62     # toolbar export button (after STEP was chosen once), not its drop-down arrow
+  typeCode  = 1144, 351   # 주문 번호 / 타입 코드를 검색 on the empty search result
 }
 # in the STEP export dialog, from its top left corner (it opens at varying heights)
 $dialogPos = @{ target = 386, 110; ok = 606, 189 }
@@ -112,6 +116,7 @@ foreach ($r in $rows) {
     Click $pos.search; Start-Sleep -Milliseconds 150
     Send '^a'; Send (Literal $r.partNumber); Send '{ENTER}'
     Start-Sleep -Milliseconds 3500
+    if ($TypeCode) { Click $pos.typeCode; Start-Sleep -Milliseconds 4000 }
     Click $pos.result -Double
     Start-Sleep -Milliseconds 1500
     # a discontinued part asks whether to open it or its successor (the only dialog opening a part brings up; its
@@ -148,7 +153,9 @@ foreach ($r in $rows) {
     }
     if (-not (Test-Path $file)) { throw 'no file written' }
     $product = FirstProduct $file
-    if ($product -notlike "$($r.partNumber) *") { $result = 'other part' }
+    # a type code opens its module: the file's first product is "<module> <type code>…"
+    $wanted = if ($TypeCode) { "* $($r.partNumber)*" } else { "$($r.partNumber) *" }
+    if ($product -notlike $wanted) { $result = 'other part' }
   } catch {
     $result = "failed: $($_.Exception.Message)"
     if ($result -like '*foreground*') {

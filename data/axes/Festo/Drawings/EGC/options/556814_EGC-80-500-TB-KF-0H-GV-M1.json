@@ -1,0 +1,29 @@
+{
+  "option": "M1",
+  "origin": [
+    0,
+    76.5,
+    -250
+  ],
+  "travel": [
+    0,
+    0,
+    1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "EGC-80-TB756128GV0--0---M10_0_R0L22000",
+      "role": "profile",
+      "as": "EGC-80-TB756128GV0--0----0_0_R0L22000"
+    },
+    {
+      "name": "1529504 EGC-80-M",
+      "role": "slide"
+    },
+    {
+      "name": "1428315 M1",
+      "role": "slide"
+    }
+  ]
+}
