@@ -185,6 +185,14 @@ export interface Settings {
   egcMounting: 'MUE' | 'EAHF-L5'
   /** EGC: order the lubrication adapter C (`Axis.lubricationAdapter`) */
   lubricationAdapter: boolean
+  /** EGC: the protected slide GP / GQ in place of GK / GV (`Axis.protectedSlide`; not with C) */
+  protectedSlide: boolean
+  /** EGC-BS: the motor attachment position, left (the standard part numbers) or right */
+  motorSide: 'ML' | 'MR'
+  /** EGC: the displacement encoder (`Axis.encoder`) */
+  encoder: 'none' | 'M1' | 'M2'
+  /** EGC: the pneumatic clamping unit (`Axis.clamping`; not with GV / GQ nor additional slides) */
+  clamping: 'none' | '1HL' | '1HR' | '2H'
   /** m, motor cable length for the cable selection (Festo drives) */
   cableLength: number
   /** Order the axis at the next standard stroke (standard part number) instead of the modular product system's */
@@ -233,6 +241,10 @@ export const defaultSettings: Settings = {
   axisMounting: null,
   egcMounting: 'MUE',
   lubricationAdapter: false,
+  protectedSlide: false,
+  motorSide: 'ML',
+  encoder: 'none',
+  clamping: 'none',
   standardStroke: false,
   spindleSupport: false,
   sensors: false,

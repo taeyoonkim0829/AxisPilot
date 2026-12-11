@@ -232,6 +232,29 @@ describe('axis order options', () => {
     expect(ids.some((id) => id.startsWith('EGC-50'))).toBe(false)
   })
 
+  it('orders the EGC options GP / GQ, MR, M1 / M2 and the clamping unit in the data sheet code order', () => {
+    const base = evaluateAxis(egc, req, defaultSettings)!
+    // protected slide, encoder, 2-channel clamping: stroke + 174 mm, the unit's mass moving with the slide
+    const all = evaluateAxis(egc, req, { ...defaultSettings, protectedSlide: true, encoder: 'M1', clamping: '2H' })!
+    expect(all.order.model).toBe('EGC-80-1174-TB-KF-0H-GP-M1-2H-PN')
+    expect(all.order.partNumber).toBe(egc.moduleNumber)
+    // (and over 1000 mm one more profile mounting MUE-70/80, 0.08 kg)
+    expect(all.axisMass - base.axisMass).toBeCloseTo(1.3 + (174 * egc.massPer10mm) / 10 + 0.08, 6)
+    expect(all.checks.find((c) => c.label === '엔코더 최대 속도')?.limit).toBe(4)
+    // GP not with C (C wins), the clamping unit not with an additional slide
+    expect(evaluateAxis(egc, req, { ...defaultSettings, protectedSlide: true, lubricationAdapter: true })!.order.model).toBe('EGC-80-1000-TB-KF-0H-GK-C')
+    expect(evaluateAxis(egc, req, { ...defaultSettings, clamping: '1HL', additionalSlide: 'left' })!.order.model).toBe('EGC-80-1087-TB-KF-0H-GK-1HL-PN')
+    // EGC-BS: motor on the right; vertical: the holding force against the weight
+    const bs = axes.find((a) => a.id === 'EGC-80-...-BS-10P-KF-GK')!
+    const right = evaluateAxis(bs, { ...req, stroke: 500, velocity: 0.3, mounting: 'vertical' }, { ...defaultSettings, motorSide: 'MR', clamping: '1HR' })!
+    expect(right.order.model).toBe('EGC-80-587-BS-10P-KF-0H-MR-GK-1HR-PN')
+    expect(right.checks.find((c) => c.label === '클램핑 유지력')?.limit).toBe(320)
+    // GV (no clamping unit) and EGC-185 (no GP) leave the list
+    const open = { ...defaultSettings, families: ['EGC'] as AxisFamily[], drives: ['belt'] as DriveKind[] }
+    expect(selectAxes(axes, req, { ...open, clamping: '2H' }).some((e) => e.axis.slide === 'GV')).toBe(false)
+    expect(selectAxes(axes, req, { ...open, protectedSlide: true }).some((e) => e.axis.size === 185)).toBe(false)
+  })
+
   it('takes ELGD axes off the list whose mounting type does not reach the stroke', () => {
     const open = { ...defaultSettings, families: ['ELGD'] as AxisFamily[], drives: ['belt'] as DriveKind[] }
     const ids = (stroke: number, s = open) => selectAxes(axes, { ...req, stroke }, s).map((e) => e.axis.id)

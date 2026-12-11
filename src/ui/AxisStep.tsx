@@ -77,7 +77,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             options={sides}
             value={sides.includes(settings.additionalSlide) ? settings.additionalSlide : 'none'}
             label={(v) => t(slideLabel[v])}
-            onChange={(v) => onSettings({ ...settings, additionalSlide: v })}
+            onChange={(v) => onSettings({ ...settings, additionalSlide: v, ...(v !== 'none' ? { clamping: 'none' } : {}) })}
           />
         </div>
       )}
@@ -159,6 +159,75 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             label={(v) => v}
             onChange={(v) => onSettings({ ...settings, egcMounting: v })}
           />
+        </div>
+      )}
+      {egc && (
+        <div className="axis-options-row">
+          <div className="filter-group">
+            <span className="field-label">
+              {t('슬라이드 보호')}
+              <HelpTip title={t('슬라이드 보호')}>
+                <ul className="help-list">
+                  <li>{t('GP / GQ: 와이퍼 씰로 가이드 레일 청소 (EGC 70, 80, 120)')}</li>
+                  <li>{t('윤활 어댑터 C와 함께 사용 불가')}</li>
+                  <li>{t('하중 · 질량 데이터는 GK / GV와 같음')}</li>
+                </ul>
+              </HelpTip>
+            </span>
+            <RadioGroup
+              options={['standard', 'protected'] as const}
+              value={settings.protectedSlide ? 'protected' : 'standard'}
+              label={(v) => (v === 'standard' ? t('표준') : t('보호형 GP / GQ'))}
+              onChange={(v) => onSettings({ ...settings, protectedSlide: v === 'protected', ...(v === 'protected' ? { lubricationAdapter: false } : {}) })}
+            />
+          </div>
+          {settings.drives.includes('spindle') && (
+            <div className="filter-group">
+              <span className="field-label">{t('모터 부착 위치')}</span>
+              <RadioGroup
+                options={['ML', 'MR'] as const}
+                value={settings.motorSide ?? 'ML'}
+                label={(v) => (v === 'ML' ? t('좌측 ML') : t('우측 MR'))}
+                onChange={(motorSide) => onSettings({ ...settings, motorSide })}
+              />
+            </div>
+          )}
+          <div className="filter-group">
+            <span className="field-label">
+              {t('변위 엔코더')}
+              <HelpTip title={t('변위 엔코더')}>
+                <ul className="help-list">
+                  <li>{t('M1: 분해능 2.5 µm, M2: 10 µm (인크리멘탈, EGC 70–185)')}</li>
+                  <li>{t('최대 속도 4 m/s')}</li>
+                </ul>
+              </HelpTip>
+            </span>
+            <RadioGroup
+              options={['none', 'M1', 'M2'] as const}
+              value={settings.encoder ?? 'none'}
+              label={(v) => (v === 'none' ? t('없음') : v)}
+              onChange={(encoder) => onSettings({ ...settings, encoder })}
+            />
+          </div>
+          <div className="filter-group">
+            <span className="field-label">
+              {t('클램핑 유닛')}
+              <HelpTip title={t('클램핑 유닛')}>
+                <ul className="help-list">
+                  <li>{t('공압 해제, 스프링 클램핑 (-PN, EGC 80, 120, 185)')}</li>
+                  <li>{t('1HL / 1HR: 1채널 좌 / 우, 2H: 2채널')}</li>
+                  <li>{t('작업 스트로크 감소: 1채널 87 / 124 / 131 mm, 2채널 174 / 248 / 262 mm')}</li>
+                  <li>{t('GV / GQ, 추가 슬라이드와 함께 사용 불가')}</li>
+                </ul>
+              </HelpTip>
+            </span>
+            <RadioGroup
+              options={['none', '1HL', '1HR', '2H'] as const}
+              value={settings.clamping ?? 'none'}
+              label={(v) => (v === 'none' ? t('없음') : v)}
+              onChange={(clamping) => onSettings({ ...settings, clamping, ...(clamping !== 'none' ? { additionalSlide: 'none' } : {}) })}
+            />
+          </div>
         </div>
       )}
       {sensing && (
@@ -294,7 +363,7 @@ export function AxisStep({ results, selectedId, onSelect, settings, onSettings, 
             <ToggleButton
               label={t('윤활 어댑터 C')}
               checked={settings.lubricationAdapter}
-              onChange={(v) => onSettings({ ...settings, lubricationAdapter: v })}
+              onChange={(v) => onSettings({ ...settings, lubricationAdapter: v, ...(v ? { protectedSlide: false } : {}) })}
             />
             <HelpTip title={t('윤활 어댑터 C')}>
               <ul className="help-list">

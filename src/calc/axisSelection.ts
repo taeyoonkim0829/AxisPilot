@@ -159,6 +159,9 @@ export const bracketCount = (sensing: Sensing) => (sensing.bracket?.perEnd ? 2 :
 const switchModels = (sensing: Sensing) => [...new Set(sensing.switches.map((s) => s.part.model))].join(' + ')
 
 /** Order options of an axis from the settings */
+/** m/s, the EGC displacement encoder's max. travel speed (EGC-TB-KF / BS-KF data sheets) */
+const ENCODER_MAX_SPEED = 4
+
 export interface AxisOptions {
   /** type codes of the additional slides, in type code order (ZL; KL, KR) */
   slides: string[]
@@ -175,6 +178,11 @@ export interface AxisOptions {
   mounting: AxisMounting | null
   /** the lubrication adapter C (EGC) */
   lubrication: boolean
+  /** EGC: the protected slide GP / GQ, the motor on the right (EGC-BS MR), the displacement encoder, the clamping unit */
+  protectedSlide?: boolean
+  motorRight?: boolean
+  encoder?: 'M1' | 'M2' | null
+  clamping?: '1HL' | '1HR' | '2H' | null
 }
 
 /**
@@ -250,6 +258,13 @@ export const maxStrokeOf = (axis: Axis, options: AxisOptions | null) =>
 export const offersLubrication = (axis: Axis, settings: Settings) =>
   !settings.lubricationAdapter || axis.family !== 'EGC' || axis.lubricationAdapter != null
 
+/** Likewise the EGC (KF) order options: EGC axes without the chosen one (EGC-50, 185 for GP / GQ, GV for the clamping
+ *  unit …) leave the list; EGC-HD and the other families stay */
+export const offersEgcOptions = (axis: Axis, settings: Settings) =>
+  axis.family !== 'EGC' ||
+  axis.id.startsWith('EGC-HD') ||
+  ((!settings.protectedSlide || !!axis.protectedSlide) && (settings.encoder === 'none' || !!axis.encoder) && (settings.clamping === 'none' || axis.clamping != null))
+
 /** Axes of the chosen families and drive that offer an additional slide: the choice is shown (and applies) when any do */
 export const slideAxes = (all: Axis[], settings: Settings) =>
   all.filter((a) => a.additionalSlide && settings.families.includes(axisSeries(a)) && settings.drives.includes(a.drive))
@@ -286,9 +301,13 @@ export const minSlidePitch = (axis: Axis, lubrication = false): number | null =>
 export function axisOptions(axis: Axis, settings: Settings): AxisOptions | null {
   const extra = axis.additionalSlide
   const materials = axis.beltMaterials
-  if (!extra && !materials?.length && !axis.mountings && !axis.lubricationAdapter) return null
+  const egc = axis.encoder || axis.protectedSlide || axis.clamping
+  if (!extra && !materials?.length && !axis.mountings && !axis.lubricationAdapter && !egc) return null
   const lubrication = settings.lubricationAdapter && axis.lubricationAdapter != null
-  const side = settings.additionalSlide
+  // the clamping unit goes with neither additional slides nor GV (its data only on GK); GP / GQ not with C
+  const clamping = settings.clamping !== 'none' && axis.clamping ? settings.clamping : null
+  const clamp = clamping ? axis.clamping![clamping === '2H' ? '2H' : '1H'] : null
+  const side = clamping ? 'none' : settings.additionalSlide
   const slides =
     !extra || side === 'none' ? [] : side === 'both' ? (extra.both ? [extra.left, extra.right] : []) : [side === 'left' ? extra.left : extra.right]
   const chosen = settings.beltMaterial[axis.family]
@@ -298,12 +317,16 @@ export function axisOptions(axis: Axis, settings: Settings): AxisOptions | null 
   const gaps = extra ? slides.map((_, i) => Math.max((i === 1 ? settings.slidePitchRight : settings.slidePitch) - half, extra.gap)) : []
   return {
     slides,
-    extension: extra ? gaps.reduce((sum, gap) => sum + extraLength + gap, 0) : 0,
+    extension: (extra ? gaps.reduce((sum, gap) => sum + extraLength + gap, 0) : 0) + (clamp?.length ?? 0),
     gaps,
     pitches: gaps.map((gap) => (half + gap) / 1000),
     belt: materials?.length ? (materials.find((m) => m.code === chosen) ?? materials[0]) : null,
     mounting: settings.axisMounting && axis.mountings?.[settings.axisMounting] != null ? settings.axisMounting : null,
     lubrication,
+    protectedSlide: !!axis.protectedSlide && settings.protectedSlide && !lubrication,
+    motorRight: settings.motorSide === 'MR' && /-ML-/.test(axis.typeCode ?? ''),
+    encoder: axis.encoder && settings.encoder !== 'none' ? settings.encoder : null,
+    clamping,
   }
 }
 
@@ -312,9 +335,19 @@ export function axisOptions(axis: Axis, settings: Settings): AxisOptions | null 
 function optionCode(axis: Axis, template: string, options: AxisOptions | null): string {
   if (!options) return template
   const standard = axis.beltMaterials?.[0]?.code
-  const base = standard && template.endsWith(`-${standard}`) ? template.slice(0, -standard.length - 1) : template
+  let base = standard && template.endsWith(`-${standard}`) ? template.slice(0, -standard.length - 1) : template
+  if (options.motorRight) base = base.replace('-ML-', '-MR-')
+  if (options.protectedSlide) base = base.replace(/-GK$/, '-GP').replace(/-GV$/, '-GQ')
   const belt = options.belt ? options.belt.code : standard
-  return [base, ...options.slides, ...(options.lubrication ? ['C'] : []), ...(options.mounting ? [options.mounting] : []), ...(belt ? [belt] : [])].join('-')
+  return [
+    base,
+    ...options.slides,
+    ...(options.lubrication ? ['C'] : []),
+    ...(options.encoder ? [options.encoder] : []),
+    ...(options.clamping ? [options.clamping, 'PN'] : []),
+    ...(options.mounting ? [options.mounting] : []),
+    ...(belt ? [belt] : []),
+  ].join('-')
 }
 
 /** The type code with a mounting type (ELGD `…-0H-M-PU2`, `…-0H-5P-M`), as ordered: its drawing's name */
@@ -323,7 +356,15 @@ export const mountedTypeCode = (axis: Axis, mounting: AxisMounting) =>
 
 /** Options that leave the standard product (no additional slide, the type code's belt, standard mounting) */
 const customised = (axis: Axis, options: AxisOptions | null) =>
-  !!options && (options.slides.length > 0 || options.mounting != null || options.lubrication || (options.belt != null && options.belt !== axis.beltMaterials?.[0]))
+  !!options &&
+  (options.slides.length > 0 ||
+    options.mounting != null ||
+    options.lubrication ||
+    !!options.protectedSlide ||
+    !!options.motorRight ||
+    options.encoder != null ||
+    options.clamping != null ||
+    (options.belt != null && options.belt !== axis.beltMaterials?.[0]))
 
 /**
  * Loads on the most loaded of several slides on one guide carrying the payload as a rigid plate: slides at
@@ -767,7 +808,9 @@ export function evaluateAxis(
   // Additional slides move with the main one; the belt material changes the no-load torque.
   const extra: AdditionalSlide | null = options?.slides.length ? axis.additionalSlide! : null
   const slideCount = extra ? options!.slides.length : 0
-  const extraMass = slideCount * (extra?.mass ?? 0)
+  // the clamping unit rides on the guide rail beside the slide: it moves with it (data sheet weight and J_F)
+  const clamp = options?.clamping ? axis.clamping![options.clamping === '2H' ? '2H' : '1H'] : null
+  const extraMass = slideCount * (extra?.mass ?? 0) + (clamp?.mass ?? 0)
   const noLoad = options?.belt?.noLoadTorque ?? support?.noLoadTorque ?? axis.noLoadTorque
   // Parallel arrangement: with two axes each carries its share of the payload (the more loaded one is checked);
   // LM guides add their moving mass to the axis drive.
@@ -816,7 +859,8 @@ export function evaluateAxis(
   const axisInertia =
     axis.inertiaJ0 +
     (axis.inertiaJHPerMeter * builtStroke) / 1000 +
-    slideCount * (extra?.inertia ?? axis.inertiaJLPerKg * (extra?.mass ?? 0))
+    slideCount * (extra?.inertia ?? axis.inertiaJLPerKg * (extra?.mass ?? 0)) +
+    (clamp?.inertia ?? 0)
   const inertia = axisInertia + axis.inertiaJLPerKg * (axisPayload + moved - slide)
   const toRad = (2 * Math.PI) / (feed / 1000)
   const down = verticalForward(req) === 'down'
@@ -877,13 +921,28 @@ export function evaluateAxis(
           note: '추가 슬라이드 {codes}: 슬라이드 길이 + 간격 {extension} mm 포함',
           noteArgs: { codes: options!.slides.join(' + '), extension: options!.extension },
         }
-      : options?.mounting
+      : clamp
+        ? {
+            ...check('스트로크', req.stroke + options!.extension, maxStrokeOf(axis, options), 'mm'),
+            note: '클램핑 유닛 {code}: 작업 스트로크 감소 {extension} mm 포함',
+            noteArgs: { code: options!.clamping!, extension: options!.extension },
+          }
+        : options?.mounting
         ? { ...check('스트로크', req.stroke, maxStrokeOf(axis, options), 'mm'), note: '취부 방식 {code}의 최대 스트로크', noteArgs: { code: options.mounting } }
         : check('스트로크', req.stroke, axis.maxStroke, 'mm'),
     speedCheck(ordered, peakVelocity, builtStroke, support != null),
     check('가속도', peakAcceleration, axis.maxAcceleration, 'm/s²'),
     feedForceCheck(axis, peakForce, builtStroke),
   ]
+  // EGC displacement encoder: max. 4 m/s (data sheet)
+  if (options?.encoder) checks.push({ ...check('엔코더 최대 속도', peakVelocity, ENCODER_MAX_SPEED, 'm/s'), note: '변위 엔코더 {code}', noteArgs: { code: options.encoder } })
+  // the clamping unit holds the load at standstill: on a vertical axis its static holding force against the weight
+  if (clamp && vertical)
+    checks.push({
+      ...check('클램핑 유지력', mass * G, clamp.holdingForce, 'N'),
+      note: '클램핑 유닛 {code}: 정적 유지력 (공압 해제 시 스프링 클램핑)',
+      noteArgs: { code: options!.clamping! },
+    })
   // 구동 토크 only where the data sheet gives a max. driving torque (the ball screw axes give none: left out)
   if (axis.maxDrivingTorque != null)
     checks.push(
@@ -1264,7 +1323,7 @@ export function selectAxes(
   const choices = slideAxes(all, settings)
   const listed = all.filter((a) => settings.families.includes(axisSeries(a)) && settings.drives.includes(a.drive))
   return listed
-    .filter((a) => offersSlides(a, settings, choices) && offersMounting(a, settings, listed) && offersLubrication(a, settings))
+    .filter((a) => offersSlides(a, settings, choices) && offersMounting(a, settings, listed) && offersLubrication(a, settings) && offersEgcOptions(a, settings))
     .map((a) => evaluateAxis(a, req, settings, shafts, guides, sensors))
     .filter((e): e is AxisEvaluation => e !== null)
     // 표준 스트로크: only axes with a standard stroke long enough (no modular order)
