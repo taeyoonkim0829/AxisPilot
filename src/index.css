@@ -1394,6 +1394,13 @@ details summary:hover {
   min-width: 0;
 }
 
+/* two options on one line in a card (Limit 센서 | Home 센서), wrapping when the card is narrow */
+.opt-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
 .opt-field .segmented {
   flex-wrap: wrap;
   max-width: 100%;

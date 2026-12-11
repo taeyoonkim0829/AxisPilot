@@ -194,7 +194,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             <RadioGroup
               options={['ML', 'MR'] as const}
               value={settings.motorSide ?? 'ML'}
-              label={(v) => (v === 'ML' ? t('좌측 ML') : t('우측 MR'))}
+              label={(v) => (v === 'ML' ? t('좌측') : t('우측'))}
               onChange={(motorSide) => onSettings({ ...settings, motorSide })}
             />
           </Row>
@@ -233,7 +233,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             <RadioGroup
               options={['standard', 'C'] as const}
               value={settings.lubricationAdapter ? 'C' : 'standard'}
-              label={(v) => (v === 'standard' ? t('표준') : t('어댑터 C'))}
+              label={(v) => (v === 'standard' ? t('표준') : t('어댑터'))}
               onChange={(v) => onSettings({ ...settings, lubricationAdapter: v === 'C', ...(v === 'C' ? { protectedSlide: false } : {}) })}
             />
           </Row>
@@ -322,22 +322,25 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               onChange={(sensorOutput) => onSettings({ ...settings, sensorOutput })}
             />
           </Row>
-          <Row label={t('Limit 센서')}>
-            <RadioGroup
-              options={['NO', 'NC'] as SensorContact[]}
-              value={settings.limitContact}
-              label={(v) => v}
-              onChange={(limitContact) => onSettings({ ...settings, limitContact })}
-            />
-          </Row>
-          <Row label={t('Home 센서')}>
-            <RadioGroup
-              options={['none', 'NO', 'NC'] as const}
-              value={settings.homeContact ?? 'none'}
-              label={(v) => (v === 'none' ? t('미사용') : v)}
-              onChange={(v) => onSettings({ ...settings, homeContact: v === 'none' ? null : v })}
-            />
-          </Row>
+          {/* Limit and Home side by side */}
+          <div className="opt-pair">
+            <Row label={t('Limit 센서')}>
+              <RadioGroup
+                options={['NO', 'NC'] as SensorContact[]}
+                value={settings.limitContact}
+                label={(v) => v}
+                onChange={(limitContact) => onSettings({ ...settings, limitContact })}
+              />
+            </Row>
+            <Row label={t('Home 센서')}>
+              <RadioGroup
+                options={['none', 'NO', 'NC'] as const}
+                value={settings.homeContact ?? 'none'}
+                label={(v) => (v === 'none' ? t('미사용') : v)}
+                onChange={(v) => onSettings({ ...settings, homeContact: v === 'none' ? null : v })}
+              />
+            </Row>
+          </div>
         </Card>
       )}
     </div>
