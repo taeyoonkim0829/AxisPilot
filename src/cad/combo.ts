@@ -1388,7 +1388,10 @@ export async function comboParts(
   // Profile mountings (ELGD standard mounting, EGC, EGC-HD) on the profile's underside (`profileMountingPositions`), a
   // clamp pair moved apart from its file's size to the axis's hole spacing; a twin's axis gets the same
   const jaws: (AssemblyPart & { role: PartRole })[] = []
-  const profileLength = axisMeta.profile?.length
+  // the profile proper (`span`, heads left out) moves with the body's middle under a length change
+  const span = axisMeta.profile?.span
+  const profileLength = span?.length ?? axisMeta.profile?.length
+  const spanMiddle = span ? add(middle, sub(span.origin, axisMeta.profile!.origin)) : middle
   const held = sel.profileMounting
   if (held && found.profileMounting?.meta && mountingText && profileLength) {
     const { mounting, support } = held
@@ -1399,7 +1402,7 @@ export async function comboParts(
     const toDrive = Math.sign(dot(sub(drive.origin, middle), slide.travel)) || 1
     const into = scale(own.normal, -1)
     for (const at of profileMountingPositions(support, sel.stroke, profileLength + stretch, toDrive, mounting.length)) {
-      const seat = { origin: add(middle, scale(slide.travel, at)), axis: into, up: slide.travel }
+      const seat = { origin: add(spanMiddle, scale(slide.travel, at)), axis: into, up: slide.travel }
       jaws.push({ role: 'adapter', name: mounting.model, file, transform: mate(first.axisToWorld, seat, meta.carried) })
     }
     parts.push(...jaws)

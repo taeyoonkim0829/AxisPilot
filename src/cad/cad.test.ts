@@ -1462,11 +1462,12 @@ describe('profile mountings', () => {
   it('draws EAHF-E24-60-P on ELGD by the support: pairs flush with the profile ends, one more per 500 mm on the floor', async () => {
     const path = 'data/axes/Festo/Drawings/ELGD/8192356_ELGD-TB-KF-80-500-0H-PU2.stp'
     const elgd = (stroke: number, support: Settings['support'] | null, mounting: ComboSelection['mounting'] = null) => build('ELGD-TB-KF-80', path, 'EAMM-A-L48-60P', stroke, support, {}, mounting)
-    // 500 mm on the floor: a pair at each end, flush with the profile ends, either side of the 80 profile (B3 92.5)
+    // 500 mm on the floor: a pair at each end, flush with the profile ends (inside the 67.5 mm heads the file merges
+    // into the profile body, `profile.span`), either side of the 80 profile (B3 92.5)
     const short = await elgd(500, 'floor')
     expect(short.jaws).toHaveLength(4)
-    expect(Math.min(...short.jaws.map((j) => j.lo[0]))).toBeCloseTo(short.profile.lo[0], 0)
-    expect(Math.max(...short.jaws.map((j) => j.hi[0]))).toBeCloseTo(short.profile.hi[0], 0)
+    expect(Math.min(...short.jaws.map((j) => j.lo[0]))).toBeCloseTo(short.profile.lo[0] + 67.5, 0)
+    expect(Math.max(...short.jaws.map((j) => j.hi[0]))).toBeCloseTo(short.profile.hi[0] - 67.5, 0)
     for (const j of short.jaws) {
       // standing on the profile's underside, beside it, the lip over its edge
       expect(j.lo[2]).toBeCloseTo(short.profile.lo[2], 0)
@@ -1503,6 +1504,10 @@ describe('profile mountings', () => {
     expect(hd.held?.spacing).toBe(134)
     expect(across(hd).outer).toBeCloseTo(146 / 2, 0)
     expect(across(hd).inner).toBeLessThan(half(hd))
+    // the end clamps flush with the profile's ends, not under the 57.5 mm heads (merged into the profile body)
+    const mue = hd.jaws.filter((j) => /MUE/.test(j.name))
+    expect(Math.min(...mue.map((j) => j.lo[0]))).toBeCloseTo(hd.profile.lo[0] + 57.5, 0)
+    expect(Math.max(...mue.map((j) => j.hi[0]))).toBeCloseTo(hd.profile.hi[0] - 57.5, 0)
     // EGC-80 with EAHF-L5 chosen: one support under the profile, its top on the profile underside, across it
     const l5 = await build('EGC-80-...-TB-KF-GK', 'data/axes/Festo/Drawings/EGC/3013354_EGC-80-500-TB-KF-0H-GK.stp', 'EAMM-A-L48-60P', 500, 'floor', { egcMounting: 'EAHF-L5' })
     expect([...l5.names]).toEqual(['EAHF-L5-80-P'])

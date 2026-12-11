@@ -444,6 +444,14 @@ function frames(file, model) {
     profile: { origin: [fixed(x0), fixed(profile.lo[1]), fixed(centre(profile.lo, profile.hi, 2))], normal: [0, -1, 0], length: fixed(length) },
     ...(front ? { front } : {}),
   }
+  // `span`: the profile proper, where its underside runs (the profile mountings go there). EGC-HD and ELGD files merge
+  // the heads into the profile body, the heads' undersides standing a little higher, so the body's box reaches under them
+  const under = profile.faces.filter((f) => f.k === 1 && f.sign === -1 && f.pos < profile.lo[1] + 0.01)
+  if (under.length) {
+    const [lo, hi] = [Math.min(...under.map((f) => f.lo[2])), Math.max(...under.map((f) => f.hi[2]))]
+    if (hi - lo < length - 0.01)
+      json.profile.span = { origin: [json.profile.origin[0], json.profile.origin[1], fixed((lo + hi) / 2)], length: fixed(hi - lo) }
+  }
   return { json, info: `${guide ? 'guide axis' : family} motor ${motor > 0 ? '+z' : '-z'}${family === 'TB' ? ` side ${side > 0 ? '+x' : '-x'}` : ''}, ${stretchable ? `range ${range}, moving ${move.length}` : 'no length change'}, profile ${fixed(length)} mm` }
 }
 
@@ -877,7 +885,9 @@ const files = only.length
   : [axesDir, guidesDir, join(root, 'data/kits/Festo/Drawings'), join(root, 'data/gearboxes/Festo/Drawings'), join(root, 'data/gearboxes/Apex/Drawings')].flatMap(walk)
 let written = 0
 // --profile: add the `profile` frame to existing axis JSONs, keeping everything else
-const profileOnly = args.includes('--profile')
+// (--span: only its `span`, the profile proper without the heads, into JSONs that have a profile frame)
+const spanOnly = args.includes('--span')
+const profileOnly = args.includes('--profile') || spanOnly
 // --coupling: add the jaw coupling hub (`coupling`) to existing axis and kit JSONs, keeping everything else
 const couplingOnly = args.includes('--coupling')
 // --front: add the front flange frame (`front`) to existing ESBF JSONs, keeping everything else
@@ -1079,9 +1089,13 @@ for (const file of files) {
   if (profileOnly) {
     if (!existsSync(out) || !resolve(file).startsWith(axesDir)) continue
     const old = JSON.parse(readFileSync(out, 'utf8'))
-    if (old.profile && !force) continue
+    if (spanOnly ? !old.profile : old.profile && !force) continue
     try {
       const { json } = frames(file, /^\d+_(.+)\.stp$/i.exec(file.split(/[\\/]/).pop())[1])
+      if (spanOnly) {
+        if (!json.profile.span) continue
+        json.profile = { ...old.profile, span: json.profile.span }
+      }
       if (!dryRun) writeFileSync(out, format({ ...old, profile: json.profile }))
       else console.log(out, JSON.stringify(json.profile))
       written++
