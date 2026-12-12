@@ -432,8 +432,8 @@ function frames(file, model) {
       origin: slide.origin,
       normal: slide.normal,
       travel: slide.travel,
-      // belt axes: the side across the profile the slide stands out to (its front), when it is not centred
-      ...(family === 'TB' && Math.abs(centre(slide.part.lo, slide.part.hi, 0) - x0) > 1
+      // belt axes and EGC: the side across the profile the slide stands out to (its front), when it is not centred
+      ...((family === 'TB' || /^EGC-\d/.test(model)) && Math.abs(centre(slide.part.lo, slide.part.hi, 0) - x0) > 1
         ? { front: [Math.sign(centre(slide.part.lo, slide.part.hi, 0) - x0), 0, 0] }
         : {}),
     },
