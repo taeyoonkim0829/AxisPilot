@@ -500,6 +500,23 @@ describe('combination', () => {
     expect(profile(box).hi[1] - profile(box).lo[1]).toBeCloseTo(profile(plain.box).hi[1] - profile(plain.box).lo[1] + 4.5, 0)
   }, 60000)
 
+  it('keeps the position sensing off the side a displacement encoder takes (ELGD: F, EGC-HD: B on the filed side)', () => {
+    const meta = (path: string) => metas[`../../data/axes/Festo/Drawings/${path}.json`] as AxisMeta
+    for (const [path, clash] of [
+      ['ELGD/8192356_ELGD-TB-KF-80-500-0H-PU2', 'F'],
+      ['EGC/556823_EGC-HD-125-500-TB-0H-GK', 'B'],
+    ] as const) {
+      const other = clash === 'F' ? 'B' : 'F'
+      const free = sensorSides(meta(path), other)!
+      expect(free.encoder).not.toBe(free.filed)
+      expect(free.preferred).toBe(free.filed)
+      const taken = sensorSides(meta(path), clash)!
+      expect(taken.encoder).toBe(taken.filed)
+      expect(taken.preferred).not.toBe(taken.filed)
+      expect(sensorSides(meta(path))!.encoder).toBeNull()
+    }
+  })
+
   it('draws the ELGD encoder tape at the ordered stroke, on the direct mounting file too, and EGC-BS MR from its own file', async () => {
     const build = async (axisId: string, files: RegExp, kit: string, code: string, s: Partial<ComboSelection>) => {
       const sel: ComboSelection = {

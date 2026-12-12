@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { bracketCount, type AxisEvaluation } from '../calc/axisSelection'
 import type { DriveEvaluation } from '../calc/motorSelection'
 import type { Requirements, Settings } from '../calc/types'
@@ -122,8 +122,16 @@ export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, 
   const windowed = !parallel && kit?.window === true && (found?.kit?.meta as KitMeta | null | undefined)?.window != null
   const windowSide = sides.windowSide ?? 'up'
   // position sensing on the other side of the profile (ESBF: any face)
-  const sensing = selection?.sensing && found?.sensors ? sensorSides(axisMeta) : null
-  const sensorSide = sensing ? (sides.sensorSide && sensing.options.includes(sides.sensorSide) ? sides.sensorSide : sensing.filed) : null
+  const sensing = selection?.sensing && found?.sensors ? sensorSides(axisMeta, selection.encoderPosition) : null
+  const sensorSide = sensing ? (sides.sensorSide && sensing.options.includes(sides.sensorSide) ? sides.sensorSide : sensing.preferred) : null
+  // a new encoder position moves the sensing off the side its holder takes
+  const encoderSide = sensing?.encoder ?? null
+  const lastEncoder = useRef(encoderSide)
+  useEffect(() => {
+    if (lastEncoder.current === encoderSide) return
+    lastEncoder.current = encoderSide
+    if (encoderSide && sides.sensorSide === encoderSide) onSides({ ...sides, sensorSide: null })
+  }, [encoderSide, sides, onSides])
   const shaftDrawing = axis?.shaft ? shaftDrawingFor(axis.shaft.shaft) : null
   const key = selection
     ? [
@@ -326,6 +334,7 @@ export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, 
       ...assemblyWarnings(sides, parallel, cylinder),
       ...(twinMotor ? assemblyWarnings(twinSides, parallel, cylinder) : []),
       // a parallel kit's motor lies alongside the profile on its side
+      ...(encoderSide && sensorSide === encoderSide ? ['센서가 변위 엔코더와 같은 쪽에 있어 엔코더 홀더와 간섭합니다. 센서 취부 방향이나 엔코더 부착 위치를 바꾸세요.'] : []),
       ...(parallel && sensorSide === sides.kitSide ? ['센서가 병렬 키트의 모터 쪽에 있어 모터와 간섭할 수 있습니다. 센서 취부 방향이나 키트 조립 방향을 바꾸세요.'] : []),
     ]),
   ]

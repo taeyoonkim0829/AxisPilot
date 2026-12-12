@@ -68,6 +68,7 @@ export function comboInputs(
           ...(axis.options?.mounting ? { mounting: axis.options.mounting } : {}),
           ...(optionDrawingCodes(axis.axis, axis.options).length ? { options: optionDrawingCodes(axis.axis, axis.options) } : {}),
           ...(axis.options?.clamping ? { clampLength: axis.options.extension } : {}),
+          ...(axis.options?.encoderPosition ? { encoderPosition: axis.options.encoderPosition } : {}),
           ...(support && axis.profileMounting ? { profileMounting: { mounting: axis.profileMounting, support } } : {}),
         }
       : null

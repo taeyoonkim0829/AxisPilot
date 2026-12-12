@@ -52,6 +52,8 @@ export interface ComboSelection {
   options?: string[]
   /** mm of the ordered stroke the slide does not travel for a clamping unit beside it */
   clampLength?: number
+  /** the displacement encoder's attachment position (ELGD, EGC-HD): its holder takes that side of the slide */
+  encoderPosition?: 'B' | 'F' | null
   /** ELGD mounting type ordered (direct mounting M, front end M7): drawn from its own file when there is one */
   mounting?: AxisMounting | null
   /** position sensing: the switch lug on the (main) slide, the limit switches at the ends of the travel and the home
@@ -204,9 +206,11 @@ export interface ComboOptions {
  * either side of the profile; none for EGC, whose slide stands out to one side (the lug's face on the other side is
  * not measured). `turn` moves a seat frame to `side`: the cylinder's turned about its rod axis, the slide axis's
  * mirrored across the profile's middle plane (lug, slot and bracket seats are mirror images; the parts placed on
- * them come out turned, not mirrored).
+ * them come out turned, not mirrored). `encoder`: the side a displacement encoder attached at B / F takes (the option
+ * files put B at file −x, F at +x on ELGD and EGC-HD); `preferred`: the filed side, or the other one where the
+ * encoder takes it (the two collide).
  */
-export function sensorSides(meta: AxisMeta | null | undefined) {
+export function sensorSides(meta: AxisMeta | null | undefined, encoderPosition?: 'B' | 'F' | null) {
   const seats = meta?.sensor
   if (!meta || !seats || !meta.profile || meta.slide.front) return null
   const { normal: up, travel } = meta.slide
@@ -230,7 +234,10 @@ export function sensorSides(meta: AxisMeta | null | undefined) {
     const mirror = (w: Vec3) => sub(w, scale(n, 2 * dot(w, n)))
     return (f: Frame): Frame => ({ origin: add(o, mirror(sub(f.origin, o))), axis: mirror(f.axis), up: mirror(f.up) })
   }
-  return { filed, options, turn }
+  const encoder: Side | null =
+    !cylinder && encoderPosition ? (dot(right, [1, 0, 0]) > 0) === (encoderPosition === 'F') ? 'right' : 'left' : null
+  const preferred: Side = encoder === filed ? (filed === 'left' ? 'right' : 'left') : filed
+  return { filed, options, turn, encoder, preferred }
 }
 
 /**
@@ -1329,7 +1336,9 @@ export async function comboParts(
   // in the sensor slot (`switchPlacements`); without a lug (ESBF) the switches at fixed places on the body
   // (`bodySwitchPlacements`), each in a bracket hooked onto the profile's side
   if (sensors && switchTexts && axisMeta.sensor) {
-    const turn = options.sensorSide ? sensorSides(axisMeta)?.turn(options.sensorSide) : undefined
+    const choice = sensorSides(axisMeta, sel.encoderPosition)
+    const side = options.sensorSide ?? choice?.preferred
+    const turn = side ? choice?.turn(side) : undefined
     const filed = axisMeta.sensor
     const seats = turn
       ? { ...filed, slot: turn(filed.slot), ...(filed.lug ? { lug: turn(filed.lug) } : {}), ...(filed.bracket ? { bracket: turn(filed.bracket) } : {}) }
