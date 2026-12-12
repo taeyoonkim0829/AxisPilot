@@ -380,8 +380,10 @@ describe('axis order options', () => {
     expect(model({ saCoating: 'CP1', pcCover: true, shaftKey: true })).toBe('ELGT-BS-90-500-10P-CP1-SA')
     expect(model({ saCoating: 'CP1', coating: true })).toBe('ELGT-BS-90-500-10P-AR')
     expect(model({ centralLubrication: 'LF' })).toBe('ELGT-BS-90-500-10P-LF-SA')
-    const options = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, centralLubrication: 'LB' })!.options
-    expect(optionDrawingCodes(bs, options)).toEqual(['ELGT-BS-90-LB'])
+    const options = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, centralLubrication: 'LF' })!.options
+    expect(optionDrawingCodes(bs, options)).toEqual(['ELGT-BS-90-LF'])
+    // ELGT-BS lubricates one way only: LB (from an old link) is not ordered
+    expect(model({ centralLubrication: 'LB' })).toBe('ELGT-BS-90-500-10P')
     const tb = axes.find((a) => a.model === 'ELGT-TB-120')!
     expect(evaluateAxis(tb, { ...req, stroke: 500 }, { ...defaultSettings, families: ['ELGT'], drives: ['belt'], centralLubrication: 'LF', saCoating: 'CP2' })!.order.model).toBe('ELGT-TB-120-500-LF-CS')
   })

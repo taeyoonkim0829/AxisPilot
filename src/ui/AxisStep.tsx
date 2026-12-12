@@ -213,6 +213,29 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             />
           </Row>
         )}
+        {sa && (
+          <Row
+            label={
+              <>
+                {t('PC 커버')}
+                <HelpTip title={t('PC 커버')}>
+                  <ul className="help-list">
+                    <li>{t('PC: PC 커버, 페스토 코리아 특주 (형번 -SA)')}</li>
+                    <li>{t('CP2와 함께만, 반사 방지 AR과 함께 사용 불가')}</li>
+                  </ul>
+                </HelpTip>
+              </>
+            }
+          >
+            <RadioGroup
+              options={['off', 'on'] as const}
+              value={settings.pcCover ? 'on' : 'off'}
+              label={(v) => (v === 'off' ? t('미사용') : t('사용'))}
+              disabled={(v) => (v === 'on' && (settings.saCoating !== 'CP2' || settings.coating) ? t('CP2, AR 없이만') : null)}
+              onChange={(v) => onSettings({ ...settings, pcCover: v === 'on' })}
+            />
+          </Row>
+        )}
       </Card>
       <Card title={t('구동 · 계측')}>
         {egc && settings.drives.includes('spindle') && (
@@ -293,18 +316,56 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                 <HelpTip title={t('집중 급유')}>
                   <ul className="help-list">
                     <li>{t('페스토 코리아 특주: 슬라이드 옆면 급유 블록 + 니플')}</li>
-                    <li>{t('LF: 정면 (FESTO 표기 면), LB: 후면')}</li>
-                    <li>{t('ELGT-BS: 형번 -LF-SA / -LB-SA, ELGT-TB: -LF-CS / -LB-CS')}</li>
+                    {sa ? (
+                      <li>{t('ELGT-BS: 정면 (FESTO 표기 면) 한 방향, 형번 -LF-SA')}</li>
+                    ) : (
+                      <>
+                        <li>{t('LF: 정면 (FESTO 표기 면), LB: 후면')}</li>
+                        <li>{t('ELGT-TB: 형번 -LF-CS / -LB-CS')}</li>
+                      </>
+                    )}
+                  </ul>
+                </HelpTip>
+              </>
+            }
+          >
+            {sa ? (
+              <RadioGroup
+                options={['none', 'LF'] as const}
+                value={settings.centralLubrication === 'none' ? 'none' : 'LF'}
+                label={(v) => (v === 'none' ? t('미사용') : t('사용'))}
+                onChange={(centralLubrication) => onSettings({ ...settings, centralLubrication })}
+              />
+            ) : (
+              <RadioGroup
+                options={['none', 'LF', 'LB'] as const}
+                value={settings.centralLubrication ?? 'none'}
+                label={(v) => (v === 'none' ? t('없음') : v === 'LF' ? t('정면 LF') : t('후면 LB'))}
+                onChange={(centralLubrication) => onSettings({ ...settings, centralLubrication })}
+              />
+            )}
+          </Row>
+        )}
+        {sa && (
+          <Row
+            label={
+              <>
+                {t('구동축')}
+                <HelpTip title={t('구동축')}>
+                  <ul className="help-list">
+                    <li>{t('DK: 축 + 키 (어댑터), 페스토 코리아 특주 (형번 -SA)')}</li>
+                    <li>{t('CP2와 함께만')}</li>
                   </ul>
                 </HelpTip>
               </>
             }
           >
             <RadioGroup
-              options={['none', 'LF', 'LB'] as const}
-              value={settings.centralLubrication ?? 'none'}
-              label={(v) => (v === 'none' ? t('없음') : v === 'LF' ? t('정면 LF') : t('후면 LB'))}
-              onChange={(centralLubrication) => onSettings({ ...settings, centralLubrication })}
+              options={['off', 'on'] as const}
+              value={settings.shaftKey ? 'on' : 'off'}
+              label={(v) => (v === 'off' ? t('평축') : t('키 축 DK'))}
+              disabled={(v) => (v === 'on' && settings.saCoating !== 'CP2' ? t('CP2와 함께만') : null)}
+              onChange={(v) => onSettings({ ...settings, shaftKey: v === 'on' })}
             />
           </Row>
         )}
@@ -338,42 +399,25 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
           <Row
             label={
               <>
-                {t('SA 옵션')}
-                <HelpTip title={t('SA 옵션')}>
+                {t('Raydent 코팅')}
+                <HelpTip title={t('Raydent 코팅')}>
                   <ul className="help-list">
-                    <li>{t('페스토 코리아 특주 (형번 -SA), ELGT-BS')}</li>
-                    <li>{t('CP1: LM 가이드 Raydent 코팅, CP2: LM 가이드 + 볼스크류')}</li>
-                    <li>{t('PC: PC 커버, DK: 축 + 키 (어댑터), CP2와 함께만')}</li>
-                    <li>{t('CP1, PC는 반사 방지 AR과 함께 사용 불가')}</li>
+                    <li>{t('페스토 코리아 특주 (형번 -SA)')}</li>
+                    <li>{t('CP1: LM 가이드, CP2: LM 가이드 + 볼스크류')}</li>
+                    <li>{t('CP1은 반사 방지 AR과 함께 사용 불가')}</li>
                     <li>{t('질량 · 계산 변화 없음')}</li>
                   </ul>
                 </HelpTip>
               </>
             }
           >
-            <div className="opt-pair">
-              <RadioGroup
-                options={['none', 'CP1', 'CP2'] as const}
-                value={settings.saCoating ?? 'none'}
-                label={(v) => (v === 'none' ? t('표준') : v)}
-                disabled={(v) => (v === 'CP1' && settings.coating ? t('반사 방지 AR과 함께 사용 불가') : null)}
-                onChange={(saCoating) => onSettings({ ...settings, saCoating, ...(saCoating !== 'CP2' ? { pcCover: false, shaftKey: false } : {}) })}
-              />
-              <RadioGroup
-                options={['off', 'on'] as const}
-                value={settings.pcCover ? 'on' : 'off'}
-                label={(v) => (v === 'off' ? t('PC 커버 없음') : t('PC 커버'))}
-                disabled={(v) => (v === 'on' && (settings.saCoating !== 'CP2' || settings.coating) ? t('CP2, AR 없이만') : null)}
-                onChange={(v) => onSettings({ ...settings, pcCover: v === 'on' })}
-              />
-              <RadioGroup
-                options={['off', 'on'] as const}
-                value={settings.shaftKey ? 'on' : 'off'}
-                label={(v) => (v === 'off' ? t('평축') : t('키 축 DK'))}
-                disabled={(v) => (v === 'on' && settings.saCoating !== 'CP2' ? t('CP2와 함께만') : null)}
-                onChange={(v) => onSettings({ ...settings, shaftKey: v === 'on' })}
-              />
-            </div>
+            <RadioGroup
+              options={['none', 'CP1', 'CP2'] as const}
+              value={settings.saCoating ?? 'none'}
+              label={(v) => (v === 'none' ? t('표준') : v)}
+              disabled={(v) => (v === 'CP1' && settings.coating ? t('반사 방지 AR과 함께 사용 불가') : null)}
+              onChange={(saCoating) => onSettings({ ...settings, saCoating, ...(saCoating !== 'CP2' ? { pcCover: false, shaftKey: false } : {}) })}
+            />
           </Row>
         )}
         {shown.map((family) => (
