@@ -431,7 +431,8 @@
         "1000"
       ],
       "interfaceCode": "S38",
-      "lubricationAdapter": { "slideLength": 124.1 },
+      "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 100, "gap": 0, "mass": 0.3, "inertia": null },
+      "lubricationAdapter": { "slideLength": 124.1, "additionalSlideLength": 125 },
       "typeCode": "EGC-70-…-BS-10P-KF-0H-ML-GK",
       "strokePartNumbers": {
         "100": "3013388",
@@ -541,7 +542,8 @@
         2000
       ],
       "interfaceCode": "S48",
-      "lubricationAdapter": { "slideLength": 146 },
+      "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 120, "gap": 0, "mass": 0.55, "inertia": null },
+      "lubricationAdapter": { "slideLength": 146, "additionalSlideLength": 146 },
       "typeCode": "EGC-80-…-BS-10P-KF-0H-ML-GK",
       "strokePartNumbers": {
         "100": "3013532",
@@ -673,7 +675,8 @@
         2000
       ],
       "interfaceCode": "S48",
-      "lubricationAdapter": { "slideLength": 146 },
+      "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 120, "gap": 0, "mass": 0.55, "inertia": null },
+      "lubricationAdapter": { "slideLength": 146, "additionalSlideLength": 146 },
       "typeCode": "EGC-80-…-BS-20P-KF-0H-ML-GK",
       "strokePartNumbers": {
         "100": "3013539",
@@ -792,7 +795,8 @@
         2500
       ],
       "interfaceCode": "S62",
-      "lubricationAdapter": { "slideLength": 228.3 },
+      "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 200, "gap": 0, "mass": 2, "inertia": null },
+      "lubricationAdapter": { "slideLength": 228.3, "additionalSlideLength": 236 },
       "typeCode": "EGC-120-…-BS-10P-KF-0H-ML-GK",
       "strokePartNumbers": {
         "100": "3013571",
@@ -918,7 +922,8 @@
         2500
       ],
       "interfaceCode": "S62",
-      "lubricationAdapter": { "slideLength": 228.3 },
+      "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 200, "gap": 0, "mass": 2, "inertia": null },
+      "lubricationAdapter": { "slideLength": 228.3, "additionalSlideLength": 236 },
       "typeCode": "EGC-120-…-BS-25P-KF-0H-ML-GK",
       "strokePartNumbers": {
         "100": "3013578",
@@ -1030,7 +1035,8 @@
         3000
       ],
       "interfaceCode": "S95",
-      "lubricationAdapter": { "slideLength": 307.4 },
+      "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 280, "gap": 0, "mass": 6, "inertia": null },
+      "lubricationAdapter": { "slideLength": 307.4, "additionalSlideLength": 308 },
       "typeCode": "EGC-185-…-BS-40P-KF-0H-ML-GK",
       "strokePartNumbers": null,
       "moduleNumber": "556811",
@@ -2155,7 +2161,8 @@
         "900"
       ],
       "interfaceCode": "S38",
-      "lubricationAdapter": { "slideLength": 224.1 },
+      "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 100, "gap": 0, "mass": 0.3, "inertia": null },
+      "lubricationAdapter": { "slideLength": 224.1, "additionalSlideLength": 125 },
       "typeCode": "EGC-70-…-BS-10P-KF-0H-ML-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556807",
@@ -2255,7 +2262,8 @@
         1900
       ],
       "interfaceCode": "S48",
-      "lubricationAdapter": { "slideLength": 246 },
+      "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 120, "gap": 0, "mass": 0.55, "inertia": null },
+      "lubricationAdapter": { "slideLength": 246, "additionalSlideLength": 146 },
       "typeCode": "EGC-80-…-BS-10P-KF-0H-ML-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556808",
@@ -2376,7 +2384,8 @@
         1900
       ],
       "interfaceCode": "S48",
-      "lubricationAdapter": { "slideLength": 246 },
+      "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 120, "gap": 0, "mass": 0.55, "inertia": null },
+      "lubricationAdapter": { "slideLength": 246, "additionalSlideLength": 146 },
       "typeCode": "EGC-80-…-BS-20P-KF-0H-ML-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556808",
@@ -2485,7 +2494,8 @@
         2400
       ],
       "interfaceCode": "S62",
-      "lubricationAdapter": { "slideLength": 328.3 },
+      "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 200, "gap": 0, "mass": 2, "inertia": null },
+      "lubricationAdapter": { "slideLength": 328.3, "additionalSlideLength": 236 },
       "typeCode": "EGC-120-…-BS-10P-KF-0H-ML-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556809",
@@ -2601,7 +2611,8 @@
         2400
       ],
       "interfaceCode": "S62",
-      "lubricationAdapter": { "slideLength": 328.3 },
+      "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 200, "gap": 0, "mass": 2, "inertia": null },
+      "lubricationAdapter": { "slideLength": 328.3, "additionalSlideLength": 236 },
       "typeCode": "EGC-120-…-BS-25P-KF-0H-ML-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556809",
@@ -2703,7 +2714,8 @@
         2900
       ],
       "interfaceCode": "S95",
-      "lubricationAdapter": { "slideLength": 407.4 },
+      "additionalSlide": { "left": "KL", "right": "KR", "both": true, "length": 280, "gap": 0, "mass": 6, "inertia": null },
+      "lubricationAdapter": { "slideLength": 407.4, "additionalSlideLength": 308 },
       "typeCode": "EGC-185-…-BS-40P-KF-0H-ML-GV",
       "strokePartNumbers": null,
       "moduleNumber": "556811",

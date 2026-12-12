@@ -579,8 +579,14 @@ describe('combination', () => {
       expect(found.missing).toEqual([])
       const box = await meshBox((await buildCombo(sel, found, { mounting: 'floor', cog: { x: 0, y: 0, z: 0 } }, load)).step)
       // floor: the slides travel along x
-      return { box, slides: box.parts.filter((p) => /TB1-{4,}|high_?(0_)?s\)|\(Schli(_0)?\)/.test(p.name)).map((p) => (p.lo[0] + p.hi[0]) / 2).sort((a, b) => a - b) }
+      return { box, slides: box.parts.filter((p) => /(TB|BS)1-{4,}|high_?(0_)?s\)|\(Schli(_0)?\)/.test(p.name)).map((p) => (p.lo[0] + p.hi[0]) / 2).sort((a, b) => a - b) }
     }
+    // EGC-BS-KF: an additional slide on both sides
+    const egcBs = 'data/axes/Festo/Drawings/EGC/3013536_EGC-80-500-BS-10P-KF-0H-ML-GK.stp'
+    const bsBoth = await build('EGC-80-...-BS-10P-KF-GK', egcBs, 'EAMM-A-S48-60P-G3', 'S48', 500, ['left', 'right'])
+    expect(bsBoth.slides).toHaveLength(3)
+    expect(bsBoth.slides[1] - bsBoth.slides[0]).toBeCloseTo(150, 0)
+    expect(bsBoth.slides[2] - bsBoth.slides[1]).toBeCloseTo(150, 0)
     const egc = 'data/axes/Festo/Drawings/EGC/3012492_EGC-70-300-TB-KF-0H-GK.stp'
     const plain = await build('EGC-70-...-TB-KF-GK', egc, 'EAMM-A-L38-60P-G2', 'L38', 300, [])
     expect(plain.slides).toHaveLength(1)
