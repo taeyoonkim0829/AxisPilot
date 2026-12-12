@@ -148,27 +148,44 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
           </Row>
         )}
         {(egc || hd) && (
-          <Row
-            label={
-              <>
-                {t('슬라이드 보호')}
-                <HelpTip title={t('슬라이드 보호')}>
-                  <ul className="help-list">
-                    <li>{t('GP / GQ: 와이퍼 씰로 가이드 레일 청소 (EGC 70, 80, 120, EGC-HD 160, 220)')}</li>
-                    <li>{t('윤활 어댑터 C와 함께 사용 불가')}</li>
-                    <li>{t('하중 · 질량 데이터는 GK / GV와 같음')}</li>
-                  </ul>
-                </HelpTip>
-              </>
-            }
-          >
-            <RadioGroup
-              options={['standard', 'protected'] as const}
-              value={settings.protectedSlide ? 'protected' : 'standard'}
-              label={(v) => (v === 'standard' ? t('표준') : t('보호형 GP / GQ'))}
-              onChange={(v) => onSettings({ ...settings, protectedSlide: v === 'protected', ...(v === 'protected' ? { lubricationAdapter: false } : {}) })}
-            />
-          </Row>
+          <div className="opt-pair">
+            <Row
+              label={
+                <>
+                  {t('슬라이드 보호')}
+                  <HelpTip title={t('슬라이드 보호')}>
+                    <ul className="help-list">
+                      <li>{t('GP / GQ: 와이퍼 씰로 가이드 레일 청소 (EGC 70, 80, 120, EGC-HD 160, 220)')}</li>
+                      <li>{t('윤활 어댑터 C와 함께 사용 불가')}</li>
+                      <li>{t('하중 · 질량 데이터는 GK / GV와 같음')}</li>
+                    </ul>
+                  </HelpTip>
+                </>
+              }
+            >
+              <RadioGroup
+                options={['standard', 'protected'] as const}
+                value={settings.protectedSlide ? 'protected' : 'standard'}
+                label={(v) => (v === 'standard' ? t('표준') : t('보호형'))}
+                onChange={(v) => onSettings({ ...settings, protectedSlide: v === 'protected', ...(v === 'protected' ? { lubricationAdapter: false } : {}) })}
+              />
+            </Row>
+            <Row
+              label={
+                <>
+                  {t('윤활 어댑터')}
+                  {lubeHelp}
+                </>
+              }
+            >
+              <RadioGroup
+                options={['standard', 'C'] as const}
+                value={settings.lubricationAdapter ? 'C' : 'standard'}
+                label={(v) => (v === 'standard' ? t('미사용') : t('사용'))}
+                onChange={(v) => onSettings({ ...settings, lubricationAdapter: v === 'C', ...(v === 'C' ? { protectedSlide: false } : {}) })}
+              />
+            </Row>
+          </div>
         )}
         {egc && (
           <Row
@@ -206,6 +223,16 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             />
           </Row>
         )}
+        {settings.drives.includes('spindle') && (elgd || egc || hd) && (
+          <Row label={t('스핀들 서포트')}>
+            <RadioGroup
+              options={['off', 'on'] as const}
+              value={settings.spindleSupport ? 'on' : 'off'}
+              label={(v) => (v === 'off' ? t('미사용') : t('사용'))}
+              onChange={(v) => onSettings({ ...settings, spindleSupport: v === 'on' })}
+            />
+          </Row>
+        )}
         {(egc || hd || elgd) && (
           <Row
             label={
@@ -232,23 +259,6 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                 />
               )}
             </div>
-          </Row>
-        )}
-        {(egc || hd) && (
-          <Row
-            label={
-              <>
-                {t('윤활')}
-                {lubeHelp}
-              </>
-            }
-          >
-            <RadioGroup
-              options={['standard', 'C'] as const}
-              value={settings.lubricationAdapter ? 'C' : 'standard'}
-              label={(v) => (v === 'standard' ? t('표준') : t('어댑터'))}
-              onChange={(v) => onSettings({ ...settings, lubricationAdapter: v === 'C', ...(v === 'C' ? { protectedSlide: false } : {}) })}
-            />
           </Row>
         )}
         {elgd && (
@@ -479,13 +489,6 @@ export function AxisStep({ results, selectedId, onSelect, settings, onSettings, 
             checked={settings.standardStroke}
             onChange={(v) => onSettings({ ...settings, standardStroke: v })}
           />
-          {settings.drives.includes('spindle') && settings.families.some((f) => f === 'ELGD' || f === 'EGC' || f === 'EGC-HD') && (
-            <ToggleButton
-              label={t('스핀들 서포트')}
-              checked={settings.spindleSupport}
-              onChange={(v) => onSettings({ ...settings, spindleSupport: v })}
-            />
-          )}
           {(['ELGD', 'ELGT', 'EGC', 'EGC-HD', 'ESBF'] as const).some((f) => settings.families.includes(f)) && (
             <ToggleButton label={t('위치 센서')} checked={settings.sensors} onChange={(v) => onSettings({ ...settings, sensors: v })} />
           )}
