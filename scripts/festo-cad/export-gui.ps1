@@ -2,7 +2,11 @@
 # result, 파일로 내보내기 → STEP). The free Festo edition runs no own scripts, so this clicks like a user would.
 #   powershell -File scripts/festo-cad/export-gui.ps1 -List missing.csv [-Out C:\Users\…\Documents\FestoCAD] [-Priority 1] [-Kind axes] [-Max 10] [-TypeCode]
 # -TypeCode: the list's partNumber column holds full type codes (EGC-80-500-TB-KF-0H-GP-M1); the search finds none and
-# offers 주문 번호 / 타입 코드를 검색, which finds the module and opens it configured with those options.
+# offers 주문 번호 / 타입 코드를 검색, which finds the module and opens it configured with those options. That link
+# shows only in keyword mode (ABC) and leaves the search box in part-number mode, where an empty result puts
+# ABC 키워드 검색 in its place: so each search starts by pressing ABC. Some valid codes are not found (ELGD-BS …-ZL,
+# ELGD-BS-WD …-ZR): no part opens, and the export would repeat the last part; such a file is dropped as
+# `not found`. Configure those in the module's 수직 table by hand.
 # Before: PARTdataManager open and maximised, STEP picked once in 파일로 내보내기 ▸ 3D 시스템 중립 ▸ STEP (the
 # toolbar button then reads "STEP"). Do not use the PC while it runs. Files already in -Out are skipped, so a
 # stopped run continues where it ended. Results go to <Out>\export-log.csv; then run import.mjs on <Out>.
@@ -19,6 +23,7 @@ param(
 
 $pos = @{
   search    = 225, 97     # search box
+  keyword   = 55, 97      # ABC (keyword search) beside the search box; the barcode button next to it is part-number search
   result    = 1190, 280   # first search result row (right of the filter panel)
   export    = 340, 62     # toolbar export button (after STEP was chosen once), not its drop-down arrow
   typeCode  = 1144, 351   # 주문 번호 / 타입 코드를 검색 on the empty search result
@@ -91,6 +96,22 @@ function FirstProduct([string]$file) {
   $text = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::ASCII)
   if ($text -match "PRODUCT\('([^']*)'") { $Matches[1] } else { '' }
 }
+function Products([string]$file) {
+  $text = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::ASCII)
+  [regex]::Matches($text, "PRODUCT\('([^']*)'") | ForEach-Object { $_.Groups[1].Value }
+}
+# the DATA section, without the header's file name and time stamp: equal for two exports of the same open part
+function DataOf([string]$file) {
+  $text = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::ASCII)
+  $i = $text.IndexOf('DATA;'); if ($i -ge 0) { $text.Substring($i) } else { $text }
+}
+# a type code up to its stroke, the second number (ELGD-BS-KF-WD-100-500-…, EGC-80-500-…): some product of the
+# module's file is named so, while none needs to carry the whole code (ELGD-BS-WD: only …-500-0H-ZR---(highh))
+function StrokePrefix([string]$code) {
+  $parts = $code -split '-'; $n = 0
+  for ($i = 0; $i -lt $parts.Count; $i++) { if ($parts[$i] -match '^\d+$' -and ++$n -eq 2) { return ($parts[0..$i] -join '-') } }
+  $code
+}
 
 New-Item -ItemType Directory -Force $Out | Out-Null
 $log = Join-Path $Out 'export-log.csv'
@@ -105,6 +126,8 @@ if ($Max) { $rows = $rows | Select-Object -First $Max }
 Write-Host "$(@($rows).Count) parts to export into $Out"
 
 $done = 0
+# the last file written here: an export equal to it means the part did not open
+$lastData = Get-ChildItem $Out -Filter *.stp | Sort-Object LastWriteTime | Select-Object -Last 1 | ForEach-Object { DataOf $_.FullName }
 foreach ($r in $rows) {
   $file = Join-Path $Out "$($r.partNumber).stp"
   if (Test-Path $file) { continue }
@@ -113,6 +136,8 @@ foreach ($r in $rows) {
   try {
     Focus
     Send '{ESC}{ESC}'
+    # the type code link shows only in keyword mode, and taking it leaves part-number mode on
+    if ($TypeCode) { Click $pos.keyword; Start-Sleep -Milliseconds 300 }
     Click $pos.search; Start-Sleep -Milliseconds 150
     Send '^a'; Send (Literal $r.partNumber); Send '{ENTER}'
     Start-Sleep -Milliseconds 3500
@@ -153,9 +178,17 @@ foreach ($r in $rows) {
     }
     if (-not (Test-Path $file)) { throw 'no file written' }
     $product = FirstProduct $file
-    # a type code opens its module: the file's first product is "<module> <type code>…"
-    $wanted = if ($TypeCode) { "* $($r.partNumber)*" } else { "$($r.partNumber) *" }
-    if ($product -notlike $wanted) { $result = 'other part' }
+    $data = DataOf $file
+    if ($TypeCode -and $data -eq $lastData) {
+      # nothing opened (the search found no part): the open part went out again
+      Remove-Item $file
+      $result = 'not found'
+    } elseif ($TypeCode) {
+      # a type code opens its module: a product is "<module> <type code up to the stroke>…"
+      $prefix = StrokePrefix $r.partNumber
+      if (-not (Products $file | Where-Object { $_ -like "* $prefix*" })) { $result = 'other part' }
+    } elseif ($product -notlike "$($r.partNumber) *") { $result = 'other part' }
+    if (Test-Path $file) { $lastData = $data }
   } catch {
     $result = "failed: $($_.Exception.Message)"
     if ($result -like '*foreground*') {

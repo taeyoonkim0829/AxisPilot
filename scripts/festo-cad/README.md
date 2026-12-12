@@ -54,7 +54,11 @@ node scripts/festo-cad/import.mjs <folder>           # copy them (--move to move
   (shaft, flange face, connector side; rules in its header).
 - Order options (axis step 주문 옵션): `export-gui.ps1 -TypeCode -List <csv>` takes full type codes in the list's
   `partNumber` column (each option alone at stroke 500, `EGC-80-500-TB-KF-0H-GK-M1`); the empty search's 주문 번호 /
-  타입 코드를 검색 opens the module configured with them. `options.test.ts` (run with `AXISPILOT_OPTIONS=<folder>
+  타입 코드를 검색 opens the module configured with them. Each search starts by pressing ABC (the link shows only in keyword mode, and taking it
+  switches to part-number mode). A code the search does not find (ELGD-BS …-ZL, ELGD-BS-WD …-ZR) opens nothing: its
+  export would repeat the last part, so it is dropped and logged `not found`; open the module by its number and pick
+  the options in its 수직 table instead (the table also shows the weight, CNSMASSEXACT). A file counts as the right
+  part when a product carries the code up to its stroke (`ELGD-BS-KF-WD-100-500`). `options.test.ts` (run with `AXISPILOT_OPTIONS=<folder>
   AXISPILOT_OPTIONS_LIST=<csv>`, rows `<type code>,<axis id>;<option>`, `plain` for a type without a file at 500)
   files them (data/README.md, "axis option"); run `frames.mjs` on the plain files it copies, then it again.
 - Export as STEP AP214 or AP242 with the default (CADENAS) file name; only `.stp`/`.step` is read.
