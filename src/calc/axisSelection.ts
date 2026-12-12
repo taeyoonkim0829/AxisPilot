@@ -184,6 +184,8 @@ export interface AxisOptions {
   clamping?: '1HL' | '1HR' | '2H' | null
   nipple?: boolean
   coating?: string | null
+  /** ELGT: Festo Korea special options (…-SA; `Axis.saOptions`), only the combinations of its table */
+  sa?: { coating: 'CP1' | 'CP2' | null; cover: boolean; key: boolean; lubrication: 'LF' | 'LB' | null } | null
 }
 
 /**
@@ -303,7 +305,8 @@ export const minSlidePitch = (axis: Axis, lubrication = false): number | null =>
 export function axisOptions(axis: Axis, settings: Settings): AxisOptions | null {
   const extra = axis.additionalSlide
   const materials = axis.beltMaterials
-  const more = axis.encoder || axis.protectedSlide || axis.clamping || axis.lubricationNipple || axis.coating
+  const more = axis.encoder || axis.protectedSlide || axis.clamping || axis.lubricationNipple || axis.coating || axis.saOptions
+  const coating = settings.coating ? (axis.coating ?? null) : null
   if (!extra && !materials?.length && !axis.mountings && !axis.lubricationAdapter && !more) return null
   const lubrication = settings.lubricationAdapter && axis.lubricationAdapter != null
   // the clamping unit goes with neither additional slides nor GV (its data only on GK); GP / GQ not with C
@@ -333,8 +336,22 @@ export function axisOptions(axis: Axis, settings: Settings): AxisOptions | null 
     encoderPosition: encoder && axis.encoder!.position ? settings.encoderPosition : null,
     clamping,
     nipple: !!axis.lubricationNipple && settings.lubricationNipple,
-    coating: settings.coating ? (axis.coating ?? null) : null,
+    coating,
+    sa: saOptionsOf(axis, settings, coating),
   }
+}
+
+/** The special options chosen that the axis offers, as Festo Korea's table combines them: CP1 alone (not with AR), PC and
+ *  DK with CP2 only, PC not with AR; null when none applies */
+function saOptionsOf(axis: Axis, settings: Settings, ar: string | null): AxisOptions['sa'] {
+  const sa = axis.saOptions
+  if (!sa) return null
+  const chosen = settings.saCoating !== 'none' && sa.coatings?.includes(settings.saCoating) ? settings.saCoating : null
+  const coating = chosen === 'CP1' && ar ? null : chosen
+  const cover = !!sa.cover && settings.pcCover && coating === 'CP2' && !ar
+  const key = !!sa.key && settings.shaftKey && coating === 'CP2'
+  const lubrication = settings.centralLubrication !== 'none' && sa.lubrication?.includes(settings.centralLubrication) ? settings.centralLubrication : null
+  return coating || cover || key || lubrication ? { coating, cover, key, lubrication } : null
 }
 
 /** Type code with the options in the data sheets' order: additional slides, (EGC-HD: the belt material), the
@@ -350,6 +367,19 @@ function optionCode(axis: Axis, template: string, options: AxisOptions | null): 
   if (options.motorRight) base = base.replace('-ML-', '-MR-')
   if (options.protectedSlide) base = base.replace(/-GK$/, '-GP').replace(/-GV$/, '-GQ')
   const belt = options.belt ? options.belt.code : standard
+  const sa = options.sa
+  // Festo Korea's special type (…-SA): its table's order, the codes of its legend after it (ZL / ZR, then LF / LB)
+  if (sa && !cs)
+    return [
+      base,
+      ...(sa.coating ? [sa.coating] : []),
+      ...(sa.cover ? ['PC'] : []),
+      ...(sa.key ? ['DK'] : []),
+      ...(options.coating ? [options.coating] : []),
+      ...options.slides,
+      ...(sa.lubrication ? [sa.lubrication] : []),
+      'SA',
+    ].join('-')
   return [
     base,
     ...options.slides,
@@ -362,6 +392,7 @@ function optionCode(axis: Axis, template: string, options: AxisOptions | null): 
     ...(options.clamping ? [options.clamping, 'PN'] : []),
     ...(options.coating ? [options.coating] : []),
     ...(!beltEarly && belt ? [belt] : []),
+    ...(sa?.lubrication ? [sa.lubrication] : []),
     ...(cs ? ['CS'] : []),
   ].join('-')
 }
@@ -382,6 +413,8 @@ export function optionDrawingCodes(axis: Axis, options: AxisOptions | null): str
     ...(options.encoder && axis.encoder ? [one({ encoder: axis.encoder.codes[0], encoderPosition: options.encoderPosition ?? null })] : []),
     ...(options.clamping ? [one({ clamping: options.clamping })] : []),
     ...(options.coating ? [one({ coating: options.coating })] : []),
+    // central lubrication: one file per size and side (the slide is the same for every pitch and stroke)
+    ...(options.sa?.lubrication ? [`${axis.typeCode.split('-…')[0]}-${options.sa.lubrication}`] : []),
   ]
 }
 
@@ -401,6 +434,7 @@ const customised = (axis: Axis, options: AxisOptions | null) =>
     options.clamping != null ||
     !!options.nipple ||
     options.coating != null ||
+    options.sa != null ||
     (options.belt != null && options.belt !== axis.beltMaterials?.[0]))
 
 /**

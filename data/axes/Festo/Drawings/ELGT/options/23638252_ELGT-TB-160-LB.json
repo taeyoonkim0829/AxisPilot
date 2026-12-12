@@ -1,0 +1,20 @@
+{
+  "option": "LB",
+  "origin": [
+    -95,
+    13,
+    -87
+  ],
+  "travel": [
+    0,
+    0,
+    -1
+  ],
+  "shift": 0,
+  "parts": [
+    {
+      "name": "E07829733_ASM_1_MIR_ASM",
+      "role": "slide"
+    }
+  ]
+}

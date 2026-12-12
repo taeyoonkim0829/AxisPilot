@@ -370,6 +370,22 @@ describe('axis order options', () => {
     expect(su.order.model).toBe('ELGD-BS-KF-60-500-0H-10P-SU-ZL')
   })
 
+  it("orders Festo Korea's ELGT -SA options only as its table combines them, central lubrication on ELGT-TB before -CS", () => {
+    const bs = axes.find((a) => a.id === 'ELGT-BS-90-…10P')!
+    const model = (s: Partial<typeof defaultSettings>) => evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, ...s })!.order.model
+    expect(model({ saCoating: 'CP2', pcCover: true, shaftKey: true })).toBe('ELGT-BS-90-500-10P-CP2-PC-DK-SA')
+    expect(model({ saCoating: 'CP2', shaftKey: true, coating: true })).toBe('ELGT-BS-90-500-10P-CP2-DK-AR-SA')
+    // PC not with AR, PC / DK with CP2 only, CP1 not with AR
+    expect(model({ saCoating: 'CP2', pcCover: true, coating: true })).toBe('ELGT-BS-90-500-10P-CP2-AR-SA')
+    expect(model({ saCoating: 'CP1', pcCover: true, shaftKey: true })).toBe('ELGT-BS-90-500-10P-CP1-SA')
+    expect(model({ saCoating: 'CP1', coating: true })).toBe('ELGT-BS-90-500-10P-AR')
+    expect(model({ centralLubrication: 'LF' })).toBe('ELGT-BS-90-500-10P-LF-SA')
+    const options = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, centralLubrication: 'LB' })!.options
+    expect(optionDrawingCodes(bs, options)).toEqual(['ELGT-BS-90-LB'])
+    const tb = axes.find((a) => a.model === 'ELGT-TB-120')!
+    expect(evaluateAxis(tb, { ...req, stroke: 500 }, { ...defaultSettings, families: ['ELGT'], drives: ['belt'], centralLubrication: 'LF', saCoating: 'CP2' })!.order.model).toBe('ELGT-TB-120-500-LF-CS')
+  })
+
   it('orders ELGT-BS with an additional slide (data sheet example ELGT-BS-120-600-10P-ZR)', () => {
     const elgt = axes.find((a) => a.id === 'ELGT-BS-120-…10P')!
     const at = (stroke: number, slidePitch = 0) =>

@@ -197,6 +197,11 @@ export interface Settings {
   lubricationNipple: boolean
   /** ELGT: the surface coating, ELGT-BS AR / ELGT-TB CP1 (`Axis.coating`) */
   coating: boolean
+  /** ELGT: Festo Korea special options (`Axis.saOptions`): Raydent coating, PC cover, shaft + key, central lubrication */
+  saCoating: 'none' | 'CP1' | 'CP2'
+  pcCover: boolean
+  shaftKey: boolean
+  centralLubrication: 'none' | 'LF' | 'LB'
   /** EGC: the pneumatic clamping unit (`Axis.clamping`; not with GV / GQ nor additional slides) */
   clamping: 'none' | '1HL' | '1HR' | '2H'
   /** m, motor cable length for the cable selection (Festo drives) */
@@ -253,6 +258,10 @@ export const defaultSettings: Settings = {
   encoderPosition: 'B',
   lubricationNipple: false,
   coating: false,
+  saCoating: 'none',
+  pcCover: false,
+  shaftKey: false,
+  centralLubrication: 'none',
   clamping: 'none',
   standardStroke: false,
   spindleSupport: false,

@@ -113,6 +113,10 @@ export interface Axis {
   lubricationNipple?: boolean
   /** The surface coating that can be ordered: ELGT-BS AR (anti-reflection, outer surfaces), ELGT-TB CP1 (corrosion protection) */
   coating?: string | null
+  /** ELGT: Festo Korea's special options (type code …-SA, Festo Korea's table): Raydent coating CP1 (LM guide) / CP2
+   *  (LM guide and ball screw), PC cover and shaft + key DK (both with CP2 only, PC not with AR), and central
+   *  lubrication LF / LB (lubrication block on the slide's front (the labelled side) / back) */
+  saOptions?: { coatings?: ('CP1' | 'CP2')[]; cover?: boolean; key?: boolean; lubrication?: ('LF' | 'LB')[] } | null
   /** EGC 80 … 185 with GK: the pneumatic clamping unit, 1-channel (1HL / 1HR) or 2-channel (2H), -PN: kg, kg·cm² (J_F),
    *  mm of working stroke it takes, N static holding force */
   clamping?: Record<'1H' | '2H', { mass: number; inertia: number; length: number; holdingForce: number }> | null
