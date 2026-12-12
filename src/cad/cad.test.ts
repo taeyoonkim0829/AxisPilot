@@ -649,6 +649,29 @@ describe('combination', () => {
     expect(slides[1][0] - slides[0][1]).toBeCloseTo(50, 0)
   }, 60000)
 
+  it('places the ELGD-BS additional slide as PARTdataManager configures ELGD-BS-KF-60-500-0H-10P-ZR', async () => {
+    const axis = axes.find((a) => a.id === 'ELGD-BS-KF-60-…10P')!
+    const kit = kits.find((k) => k.axisCode === axis.interfaceCode && !k.special && allPaths.some((p) => p.includes(`_${k.product}.stp`)))!
+    const kitPath = allPaths.map((p) => p.slice(6)).find((p) => p.includes(`_${kit.product}.stp`))!
+    const paths = ['data/axes/Festo/Drawings/ELGD/8192264_ELGD-BS-KF-60-500-0H-10P.stp', kitPath, files[2]]
+    const own = paths.map((p) => ({ ...parseDrawingPath(p)!, url: p, meta: metas[`../../${p.replace(/\.stp$/, '.json')}`] ?? null }))
+    const sel: ComboSelection = {
+      axis,
+      axisModel: 'ELGD-BS-KF-60-500-0H-10P-ZR',
+      stroke: 500,
+      // centres: 118 mm slides, 50 mm between them
+      extraSlides: [{ side: 'right', pitch: 168 }],
+      motor: motors.find((m) => m.model === 'EMMT-AS-60-S-HS')!,
+      gearbox: null,
+      kit,
+    }
+    const box = await meshBox((await buildCombo(sel, comboDrawings(sel, own), { mounting: 'floor', cog: { x: 0, y: 0, z: 0 } }, load)).step)
+    const end = Math.min(...box.parts.filter((p) => p.name.includes('8176874')).map((p) => p.lo[0]))
+    const slides = box.parts.filter((p) => /high_?s\)/.test(p.name)).map((p) => [p.lo[0] - end, p.hi[0] - end].map(Math.round)).sort((a, b) => a[0] - b[0])
+    // PARTdataManager's file: both slides from the drive end (-x), axis 680 mm long
+    expect(slides).toEqual([[45, 163], [213, 331]])
+  }, 60000)
+
   it('puts the switch lug on the slide side, the limit switches 2 mm before the ends and the home switch beside the - limit', async () => {
     const axis = axes.find((a) => a.id === 'ELGD-TB-KF-60')!
     const sensing = sensingFor(axis, sensors, { sensorOutput: 'PNP', limitContact: 'NC', homeContact: 'NO' })!
