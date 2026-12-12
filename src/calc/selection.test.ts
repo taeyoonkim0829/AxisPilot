@@ -361,6 +361,15 @@ describe('axis order options', () => {
     expect(selectAxes(axes, req, elgtOnly).length).toBe(selectAxes(axes, req, { ...elgtOnly, additionalSlide: 'none' }).length)
   })
 
+  it('orders ELGD-BS with an additional slide (data sheet example ELGD-BS-KF-60-500-…-ZR)', () => {
+    const bs = axes.find((a) => a.id === 'ELGD-BS-KF-60-…10P')!
+    // working stroke 332 + 118 mm slide + 50 mm between: 500; with ball screw support SU before the slides
+    const e = evaluateAxis(bs, { ...req, stroke: 332 }, { ...defaultSettings, additionalSlide: 'right' })!
+    expect(e.order).toMatchObject({ model: 'ELGD-BS-KF-60-500-0H-10P-ZR', stroke: 500 })
+    const su = evaluateAxis(bs, { ...req, stroke: 332 }, { ...defaultSettings, additionalSlide: 'left', spindleSupport: true })!
+    expect(su.order.model).toBe('ELGD-BS-KF-60-500-0H-10P-SU-ZL')
+  })
+
   it('orders ELGT-BS with an additional slide (data sheet example ELGT-BS-120-600-10P-ZR)', () => {
     const elgt = axes.find((a) => a.id === 'ELGT-BS-120-…10P')!
     const at = (stroke: number, slidePitch = 0) =>
