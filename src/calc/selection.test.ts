@@ -382,8 +382,8 @@ describe('axis order options', () => {
     expect(model({ centralLubrication: 'LV' })).toBe('ELGT-BS-90-500-10P-LV-SA')
     const options = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, centralLubrication: 'LV' })!.options
     expect(optionDrawingCodes(bs, options)).toEqual(['ELGT-BS-90-LV'])
-    // ELGT-BS lubricates one way only: LH (from an old link) is not ordered
-    expect(model({ centralLubrication: 'LH' })).toBe('ELGT-BS-90-500-10P')
+    // the KMAT deck offers both sides on ELGT-BS too (LH has no drawing from Festo Korea)
+    expect(model({ centralLubrication: 'LH' })).toBe('ELGT-BS-90-500-10P-LH-SA')
     // the KMAT deck's extended slide L, no grease F0 and i-marking, in that order with the slides and LV
     expect(model({ extendedSlide: true, additionalSlide: 'right', centralLubrication: 'LV', noGrease: true, marking: 'IBL' })).toMatch(
       /^ELGT-BS-90-\d+-10P-L-ZR-LV-F0-IBL-SA$/,

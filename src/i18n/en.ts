@@ -265,7 +265,7 @@ export const en: Record<string, string> = {
   'LM + BS 코팅과 함께만, 반사 방지 AR과 함께 사용 불가': 'With the LM + BS coating only, not with anti-reflection AR',
   'LM + BS 코팅, AR 없이만': 'With the LM + BS coating, without AR only',
   '슬라이드 옆면 급유 블록 + 니플, 튜브로 슬라이드 양 끝 급유': 'Lubrication block with nipples on the slide side, tubes to both slide ends',
-  'ELGT-BS: 정면 (FESTO 표기 면) 한 방향, 형번 -LV': 'ELGT-BS: front (the FESTO-labelled side) only, type code -LV',
+  'ELGT-BS LH: 도면 없음 (주문만)': 'ELGT-BS LH: no drawing (order only)',
   'LV: 정면 (FESTO 표기 면), LH: 후면': 'LV: front (the FESTO-labelled side), LH: rear',
   '정면 LV': 'Front LV',
   '후면 LH': 'Rear LH',

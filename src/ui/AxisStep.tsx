@@ -349,31 +349,19 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <img className="help-image" src={lubricationImage} alt="" />
                   <ul className="help-list">
                     <li>{t('슬라이드 옆면 급유 블록 + 니플, 튜브로 슬라이드 양 끝 급유')}</li>
-                    {sa ? (
-                      <li>{t('ELGT-BS: 정면 (FESTO 표기 면) 한 방향, 형번 -LV')}</li>
-                    ) : (
-                      <li>{t('LV: 정면 (FESTO 표기 면), LH: 후면')}</li>
-                    )}
+                    <li>{t('LV: 정면 (FESTO 표기 면), LH: 후면')}</li>
+                    {sa && <li>{t('ELGT-BS LH: 도면 없음 (주문만)')}</li>}
                   </ul>
                 </HelpTip>
               </>
             }
           >
-            {sa ? (
-              <RadioGroup
-                options={['none', 'LV'] as const}
-                value={settings.centralLubrication === 'none' ? 'none' : 'LV'}
-                label={(v) => (v === 'none' ? t('미사용') : t('사용'))}
-                onChange={(centralLubrication) => onSettings({ ...settings, centralLubrication })}
-              />
-            ) : (
-              <RadioGroup
-                options={['none', 'LV', 'LH'] as const}
-                value={settings.centralLubrication ?? 'none'}
-                label={(v) => (v === 'none' ? t('없음') : v === 'LV' ? t('정면 LV') : t('후면 LH'))}
-                onChange={(centralLubrication) => onSettings({ ...settings, centralLubrication })}
-              />
-            )}
+            <RadioGroup
+              options={['none', 'LV', 'LH'] as const}
+              value={settings.centralLubrication ?? 'none'}
+              label={(v) => (v === 'none' ? t('없음') : v === 'LV' ? t('정면 LV') : t('후면 LH'))}
+              onChange={(centralLubrication) => onSettings({ ...settings, centralLubrication })}
+            />
           </Row>
         )}
         {sa && (
