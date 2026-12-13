@@ -517,7 +517,11 @@ function kitFrames(file, model) {
   }
   // axial: the axis below (−z), the motor on top, the shaft through the coupling
   const coupling = ms.find((m) => /(^|\s)EAM[CD]-/.test(m.name))
-  const c = coupling ? xy(coupling) : [0, 0]
+  // the shaft centre: the coupling's, unless its box is lopsided (clamping screw heads standing out of one side,
+  // EAMM-A-S62-60G/H-G2 by 1.35 mm): then the housing's (EAMK)
+  const lopsided = coupling && Math.abs(coupling.hi[0] - coupling.lo[0] - (coupling.hi[1] - coupling.lo[1])) > 1
+  const housing = lopsided && ms.find((m) => /(^|\s)EAMK-/.test(m.name))
+  const c = housing ? xy(housing) : coupling ? xy(coupling) : [0, 0]
   const a = kitFace(ms, c, -1, screws)
   const m = kitFace(ms, c, 1, screws)
   if (m.pos <= a.pos) throw new Error('motor face not above the axis face')
