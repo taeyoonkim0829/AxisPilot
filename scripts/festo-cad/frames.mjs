@@ -569,22 +569,29 @@ function saKitFrames(file, model) {
   const volume = (m) => ext(m, 0) * ext(m, 1) * ext(m, 2)
   const coupling = ms.filter((m) => SA_COUPLING.test(m.name))
   const pulleys = ms.filter((m) => SA_PULLEY.test(m.name))
-  let k
-  if (!parallel && coupling.length) {
-    // along the coupling: the extent that differs from the other two (its diameter twice)
-    const e = [0, 1, 2].map((j) => Math.max(...coupling.map((m) => m.hi[j])) - Math.min(...coupling.map((m) => m.lo[j])))
-    k = [
+  // along the coupling: the extent that differs from the other two (its diameter twice)
+  const odd = (e) =>
+    [
       [0, 1, 2],
       [0, 2, 1],
       [1, 2, 0],
     ]
       .map(([a, b, c]) => [Math.abs(e[a] - e[b]), c])
       .sort((x, y) => x[0] - y[0])[0][1]
-  } else {
-    // the largest part's thin direction (parallel: the base plate; axial without a coupling: the flange)
-    const big = ms.reduce((a, b) => (volume(b) > volume(a) ? b : a))
-    k = [0, 1, 2].reduce((a, b) => (ext(big, b) < ext(big, a) ? b : a))
+  const big = ms.reduce((a, b) => (volume(b) > volume(a) ? b : a))
+  let k
+  if (!parallel && coupling.length) k = odd([0, 1, 2].map((j) => Math.max(...coupling.map((m) => m.hi[j])) - Math.min(...coupling.map((m) => m.lo[j]))))
+  // axial without a coupling by name (files naming their solids SOLID only, ET070A060G0E, EA070A042G0E): along most
+  // of the bolts (round, long parts), not the housing's thin direction, which a square housing does not have
+  else if (!parallel) {
+    const along = (m, j) => {
+      const [p, q] = [0, 1, 2].filter((i) => i !== j)
+      return Math.abs(ext(m, p) - ext(m, q)) < 1.5 && ext(m, p) >= 2.5 && ext(m, j) >= 1.8 * ext(m, p)
+    }
+    k = [0, 1, 2].reduce((a, b) => (ms.filter((m) => along(m, b)).length > ms.filter((m) => along(m, a)).length ? b : a))
   }
+  // parallel: the base plate's thin direction
+  else k = [0, 1, 2].reduce((a, b) => (ext(big, b) < ext(big, a) ? b : a))
   const [a, b] = [0, 1, 2].filter((j) => j !== k)
   // slender parts along k; a screw's head is the end with the larger radius
   const slender = (m) => Math.abs(ext(m, a) - ext(m, b)) < 1.5 && ext(m, a) <= 24 && ext(m, k) >= 1.8 * ext(m, a)

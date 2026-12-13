@@ -297,6 +297,15 @@ describe('combination', () => {
     expect(found.motorOtherOptions).toBe(true)
   })
 
+  it('files the SA kits whose solids are named SOLID only along their shaft, the bolts', () => {
+    // ET070A060G0E / EA070A042G0E: shaft, coupling and bolts along x in the file (their square housing has no thin side)
+    for (const kit of ['ET070A060G0E-1000', 'EA070A042G0E-1000']) {
+      const meta = metas[`../../data/kits/Festo/Drawings/SA/${kit}.json`] as KitMeta
+      expect(meta.axisFace.axis).toEqual([1, 0, 0])
+      expect(meta.motorFace.origin[0] - meta.axisFace.origin[0]).toBeGreaterThan(50)
+    }
+  })
+
   it('turns an axial kit with an inspection window so the window faces the chosen side', async () => {
     const sel = selection(500, 'EMMT-AS-60-S-HS', 'GT120A060M1A-1000')
     const path = 'data/kits/Festo/Drawings/SA/GT120A060M1A-1000.stp'
