@@ -6,6 +6,9 @@
 // Writes data/axes/Festo/Drawings/ELGT/options/<number>_ELGT-<BS|TB>-<size>-<LV|LH>.stp + JSON. `origin` is the
 // slide body's top face centre in the file: the slides are filed as in the axis files (y up, travel −z), compared on
 // the STEP models (same width, length and top face; ELGT-TB-120's body shares 76 % of its vertices with the axis's).
+// ELGT-BS came as asm (LV) only: its LH files are the LV files mirrored across x = origin by mirror-lube.py
+// (uvx --from cadgen==0.7.21 python -I mirror-lube.py <LV.stp> <LH.stp> <origin x> <top name>), the JSON copied with
+// option LH and the top name (…_MIR_ASM).
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { it } from 'vitest'

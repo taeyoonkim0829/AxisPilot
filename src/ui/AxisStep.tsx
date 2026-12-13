@@ -350,7 +350,6 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <ul className="help-list">
                     <li>{t('슬라이드 옆면 급유 블록 + 니플, 튜브로 슬라이드 양 끝 급유')}</li>
                     <li>{t('LV: 정면 (FESTO 표기 면), LH: 후면')}</li>
-                    {sa && <li>{t('ELGT-BS LH: 도면 없음 (주문만)')}</li>}
                   </ul>
                 </HelpTip>
               </>
