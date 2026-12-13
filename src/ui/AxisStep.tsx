@@ -481,46 +481,48 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
           </Row>
         )}
       </Card>
-      {sensorFamilies && settings.sensors && (
+      {sensorFamilies && (
         <Card title={t('위치 센서')}>
           {/* Omron EE-SX674 on a Festo sensor bracket: ELGD and ELGT; Festo's round SIEN-M8B on HWS-EGC: EGC-HD and EGC 70 … 185 (EGC-50 falls back to Festo's) */}
-          {sensorMakers.length > 1 && (
-            <Row label={t('센서 제조사')}>
-              <RadioGroup
-                options={sensorMakers}
-                value={settings.sensorMaker}
-                label={(v) => (v === 'Festo M8' ? t('Festo M8 (원형)') : v)}
-                onChange={(sensorMaker) => onSettings({ ...settings, sensorMaker })}
-              />
-            </Row>
-          )}
-          <Row label={t('센서 출력')}>
+          <Row label={t('센서')}>
             <RadioGroup
-              options={['PNP', 'NPN'] as SensorOutput[]}
-              value={settings.sensorOutput}
-              label={(v) => v}
-              onChange={(sensorOutput) => onSettings({ ...settings, sensorOutput })}
+              options={['none', ...sensorMakers] as ('none' | SensorMaker)[]}
+              value={settings.sensors ? (sensorMakers.includes(settings.sensorMaker) ? settings.sensorMaker : 'Festo') : 'none'}
+              label={(v) => (v === 'none' ? t('미사용') : v === 'Festo M8' ? t('Festo 원형') : v)}
+              onChange={(v) => onSettings(v === 'none' ? { ...settings, sensors: false } : { ...settings, sensors: true, sensorMaker: v })}
             />
           </Row>
-          {/* Limit and Home side by side */}
-          <div className="opt-pair">
-            <Row label={t('Limit 센서')}>
-              <RadioGroup
-                options={['NO', 'NC'] as SensorContact[]}
-                value={settings.limitContact}
-                label={(v) => v}
-                onChange={(limitContact) => onSettings({ ...settings, limitContact })}
-              />
-            </Row>
-            <Row label={t('Home 센서')}>
-              <RadioGroup
-                options={['none', 'NO', 'NC'] as const}
-                value={settings.homeContact ?? 'none'}
-                label={(v) => (v === 'none' ? t('미사용') : v)}
-                onChange={(v) => onSettings({ ...settings, homeContact: v === 'none' ? null : v })}
-              />
-            </Row>
-          </div>
+          {settings.sensors && (
+            <>
+              <Row label={t('센서 출력')}>
+                <RadioGroup
+                  options={['PNP', 'NPN'] as SensorOutput[]}
+                  value={settings.sensorOutput}
+                  label={(v) => v}
+                  onChange={(sensorOutput) => onSettings({ ...settings, sensorOutput })}
+                />
+              </Row>
+              {/* Limit and Home side by side */}
+              <div className="opt-pair">
+                <Row label={t('Limit 센서')}>
+                  <RadioGroup
+                    options={['NO', 'NC'] as SensorContact[]}
+                    value={settings.limitContact}
+                    label={(v) => v}
+                    onChange={(limitContact) => onSettings({ ...settings, limitContact })}
+                  />
+                </Row>
+                <Row label={t('Home 센서')}>
+                  <RadioGroup
+                    options={['none', 'NO', 'NC'] as const}
+                    value={settings.homeContact ?? 'none'}
+                    label={(v) => (v === 'none' ? t('미사용') : v)}
+                    onChange={(v) => onSettings({ ...settings, homeContact: v === 'none' ? null : v })}
+                  />
+                </Row>
+              </div>
+            </>
+          )}
         </Card>
       )}
     </div>
@@ -601,9 +603,6 @@ export function AxisStep({ results, selectedId, onSelect, settings, onSettings, 
             checked={settings.standardStroke}
             onChange={(v) => onSettings({ ...settings, standardStroke: v })}
           />
-          {(['ELGD', 'ELGT', 'EGC', 'EGC-HD', 'ESBF'] as const).some((f) => settings.families.includes(f)) && (
-            <ToggleButton label={t('위치 센서')} checked={settings.sensors} onChange={(v) => onSettings({ ...settings, sensors: v })} />
-          )}
       </div>
       <AxisOptionFilters settings={settings} onSettings={onSettings} selected={selected ?? null} />
       {suggestGuide && settings.families.includes('ESBF') && settings.drives.includes('spindle') && (
