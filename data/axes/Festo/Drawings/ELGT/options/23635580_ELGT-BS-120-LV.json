@@ -1,5 +1,5 @@
 {
-  "option": "LB",
+  "option": "LV",
   "origin": [
     -72,
     13,
@@ -13,7 +13,7 @@
   "shift": 0,
   "parts": [
     {
-      "name": "E07829726_ASM_MIR_ASM",
+      "name": "E07749593_ASM_1_ASM",
       "role": "slide"
     }
   ]

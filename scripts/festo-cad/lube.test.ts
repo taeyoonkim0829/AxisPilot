@@ -1,9 +1,9 @@
-// Files Festo Korea's central lubrication slides of ELGT (…-LF / -LB-SA, Creo exports: the slide body with the
+// Files Festo Korea's central lubrication slides of ELGT (…-LV / -LH-SA, Creo exports: the slide body with the
 // lubrication block, its nipples and elbow fittings, no guide carriages) as axis option files the drawing takes in
 // (combo.ts `withOptions`): the slide body is left out (the axis file keeps its own slide), the rest goes in as one
 // part moving with the slide. Runs only when asked (it is no test):
 //   AXISPILOT_LUBE=<folder with the .stp files> npx vitest run scripts/festo-cad/lube.test.ts
-// Writes data/axes/Festo/Drawings/ELGT/options/<number>_ELGT-<BS|TB>-<size>-<LF|LB>.stp + JSON. `origin` is the
+// Writes data/axes/Festo/Drawings/ELGT/options/<number>_ELGT-<BS|TB>-<size>-<LV|LH>.stp + JSON. `origin` is the
 // slide body's top face centre in the file: the slides are filed as in the axis files (y up, travel −z), compared on
 // the STEP models (same width, length and top face; ELGT-TB-120's body shares 76 % of its vertices with the axis's).
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -16,7 +16,7 @@ import { withoutInstances } from '../../src/cad/combo'
 const folder = process.env.AXISPILOT_LUBE
 const out = 'data/axes/Festo/Drawings/ELGT/options'
 
-// <number>_elgt-<bs|tb>-<size>_<asm|mir>.stp: asm = the block on the front (LF), mir = on the back (LB)
+// <number>_elgt-<bs|tb>-<size>_<asm|mir>.stp: asm = the block on the front (LV), mir = on the back (LH)
 const FILE = /^(\d+)_elgt-(bs|tb)-(\d+)_(asm|mir)\.stp$/i
 // the slide body (Festo part number), left out
 const BODY = /^'(8120483|8120484|8120485|8194512|8194513)_/
@@ -30,7 +30,7 @@ it.skipIf(!folder)('files the ELGT central lubrication slides', { timeout: 600_0
     const m = FILE.exec(name)
     if (!m) continue
     const [, number, kind, size, side] = m
-    const option = side.toLowerCase() === 'asm' ? 'LF' : 'LB'
+    const option = side.toLowerCase() === 'asm' ? 'LV' : 'LH'
     const text = readFileSync(join(folder!, name), 'latin1')
     // the body: the mesh with the most vertices; its top face centre is the origin
     const meshes = occt.ReadStepFile(new TextEncoder().encode(text), null).meshes

@@ -3,7 +3,7 @@
     {
       "id": "ELGT-BS-90-…10P",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "lubrication": ["LF"] },
+      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "extendedSlide": true, "lubrication": ["LV"], "noGrease": true, "marking": true },
       "family": "ELGT",
       "variant": "",
       "size": 90,
@@ -134,7 +134,7 @@
     {
       "id": "ELGT-BS-90-…20P",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "lubrication": ["LF"] },
+      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "extendedSlide": true, "lubrication": ["LV"], "noGrease": true, "marking": true },
       "family": "ELGT",
       "variant": "",
       "size": 90,
@@ -265,7 +265,7 @@
     {
       "id": "ELGT-BS-120-…10P",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "lubrication": ["LF"] },
+      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "extendedSlide": true, "lubrication": ["LV"], "noGrease": true, "marking": true },
       "family": "ELGT",
       "variant": "",
       "size": 120,
@@ -385,7 +385,7 @@
     {
       "id": "ELGT-BS-120-…20P",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "lubrication": ["LF"] },
+      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "extendedSlide": true, "lubrication": ["LV"], "noGrease": true, "marking": true },
       "family": "ELGT",
       "variant": "",
       "size": 120,
@@ -507,7 +507,7 @@
     {
       "id": "ELGT-BS-160-…10P",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "lubrication": ["LF"] },
+      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "extendedSlide": true, "lubrication": ["LV"], "noGrease": true, "marking": true },
       "family": "ELGT",
       "variant": "",
       "size": 160,
@@ -633,7 +633,7 @@
     {
       "id": "ELGT-BS-160-…20P",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "lubrication": ["LF"] },
+      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "extendedSlide": true, "lubrication": ["LV"], "noGrease": true, "marking": true },
       "family": "ELGT",
       "variant": "",
       "size": 160,
@@ -759,7 +759,7 @@
     {
       "id": "ELGT-TB-120",
       "coating": "CP1",
-      "saOptions": { "lubrication": ["LF", "LB"] },
+      "saOptions": { "lubrication": ["LV", "LH"] },
       "family": "ELGT",
       "variant": "",
       "size": 120,
@@ -860,7 +860,7 @@
     {
       "id": "ELGT-TB-160",
       "coating": "CP1",
-      "saOptions": { "lubrication": ["LF", "LB"] },
+      "saOptions": { "lubrication": ["LV", "LH"] },
       "family": "ELGT",
       "variant": "",
       "size": 160,

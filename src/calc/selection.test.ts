@@ -379,13 +379,17 @@ describe('axis order options', () => {
     expect(model({ saCoating: 'CP2', pcCover: true, coating: true })).toBe('ELGT-BS-90-500-10P-CP2-AR-SA')
     expect(model({ saCoating: 'CP1', pcCover: true, shaftKey: true })).toBe('ELGT-BS-90-500-10P-CP1-SA')
     expect(model({ saCoating: 'CP1', coating: true })).toBe('ELGT-BS-90-500-10P-AR')
-    expect(model({ centralLubrication: 'LF' })).toBe('ELGT-BS-90-500-10P-LF-SA')
-    const options = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, centralLubrication: 'LF' })!.options
-    expect(optionDrawingCodes(bs, options)).toEqual(['ELGT-BS-90-LF'])
-    // ELGT-BS lubricates one way only: LB (from an old link) is not ordered
-    expect(model({ centralLubrication: 'LB' })).toBe('ELGT-BS-90-500-10P')
+    expect(model({ centralLubrication: 'LV' })).toBe('ELGT-BS-90-500-10P-LV-SA')
+    const options = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, centralLubrication: 'LV' })!.options
+    expect(optionDrawingCodes(bs, options)).toEqual(['ELGT-BS-90-LV'])
+    // ELGT-BS lubricates one way only: LH (from an old link) is not ordered
+    expect(model({ centralLubrication: 'LH' })).toBe('ELGT-BS-90-500-10P')
+    // the KMAT deck's extended slide L, no grease F0 and i-marking, in that order with the slides and LV
+    expect(model({ extendedSlide: true, additionalSlide: 'right', centralLubrication: 'LV', noGrease: true, marking: 'IBL' })).toMatch(
+      /^ELGT-BS-90-\d+-10P-L-ZR-LV-F0-IBL-SA$/,
+    )
     const tb = axes.find((a) => a.model === 'ELGT-TB-120')!
-    expect(evaluateAxis(tb, { ...req, stroke: 500 }, { ...defaultSettings, families: ['ELGT'], drives: ['belt'], centralLubrication: 'LF', saCoating: 'CP2' })!.order.model).toBe('ELGT-TB-120-500-LF-CS')
+    expect(evaluateAxis(tb, { ...req, stroke: 500 }, { ...defaultSettings, families: ['ELGT'], drives: ['belt'], centralLubrication: 'LV', saCoating: 'CP2' })!.order.model).toBe('ELGT-TB-120-500-LV-CS')
   })
 
   it('orders ELGT-BS with an additional slide (data sheet example ELGT-BS-120-600-10P-ZR)', () => {

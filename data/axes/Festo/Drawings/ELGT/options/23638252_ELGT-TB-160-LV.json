@@ -1,9 +1,9 @@
 {
-  "option": "LF",
+  "option": "LV",
   "origin": [
-    -56,
-    8,
-    -74.5
+    -95,
+    13,
+    -87
   ],
   "travel": [
     0,
@@ -13,7 +13,7 @@
   "shift": 0,
   "parts": [
     {
-      "name": "E07749591_ASM_1_ASM",
+      "name": "E07829733_ASM_1_ASM",
       "role": "slide"
     }
   ]

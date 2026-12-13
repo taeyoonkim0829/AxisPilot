@@ -793,7 +793,7 @@ describe('combination', () => {
     expect(plus.hi[0]).toBeCloseTo(shift + 300 - 2 + 21 - 6.7 + 31.8 + 10, 1)
   }, 60000)
 
-  it("draws Festo Korea's ELGT central lubrication on the slide, LF on the front and LB on the back", async () => {
+  it("draws Festo Korea's ELGT central lubrication on the slide, LV on the front and LH on the back", async () => {
     const build = async (model: string, axisFile: string, kit: string, kitFile: string, options: string[]) => {
       const sel: ComboSelection = { ...selection(500), axis: axes.find((a) => a.model === model)!, axisModel: model, kit: kits.find((k) => k.product === kit)!, options }
       const own = [axisFile, kitFile, files[2], ...allPaths.map((p) => p.slice(6)).filter((p) => options.some((o) => p.endsWith(`_${o}.stp`)))]
@@ -803,20 +803,20 @@ describe('combination', () => {
       return (await meshBox(combo.step)).parts
     }
     // ELGT-BS-90: the end plates at both slide ends (150 mm long, centre at x = 0), below the slide surface
-    const bs = await build('ELGT-BS-90-…10P', 'data/axes/Festo/Drawings/ELGT/8124409_ELGT-BS-90-500-10P.stp', 'EAMM-A-T46-60P', files[1], ['ELGT-BS-90-LF'])
+    const bs = await build('ELGT-BS-90-…10P', 'data/axes/Festo/Drawings/ELGT/8124409_ELGT-BS-90-500-10P.stp', 'EAMM-A-T46-60P', files[1], ['ELGT-BS-90-LV'])
     const plates = bs.filter((p) => /^E07749444/.test(p.name))
     expect(plates).toHaveLength(2)
     expect(Math.min(...plates.map((p) => p.lo[0]))).toBeCloseTo(-85, 0)
     expect(Math.max(...plates.map((p) => p.hi[0]))).toBeCloseTo(85, 0)
     for (const p of plates) expect(p.hi[2]).toBeLessThan(0)
     expect(bs.filter((p) => /^00130831_DUMMY/.test(p.name))).toHaveLength(4)
-    // ELGT-TB-120: the block and its cover plate on opposite sides for LF and LB
+    // ELGT-TB-120: the block and its cover plate on opposite sides for LV and LH
     const side = (parts: typeof bs) => {
       const nipple = parts.find((p) => /^E07795368/.test(p.name))!
       return Math.sign((nipple.lo[1] + nipple.hi[1]) / 2)
     }
-    const lf = await build('ELGT-TB-120', 'data/axes/Festo/Drawings/ELGT/TB/8208963_ELGT-TB-120-500-CS.stp', 'EAMM-A-N48-60P', 'data/kits/Festo/Drawings/EAMM-A/8197468_EAMM-A-N48-60P.stp', ['ELGT-TB-120-LF'])
-    const lb = await build('ELGT-TB-120', 'data/axes/Festo/Drawings/ELGT/TB/8208963_ELGT-TB-120-500-CS.stp', 'EAMM-A-N48-60P', 'data/kits/Festo/Drawings/EAMM-A/8197468_EAMM-A-N48-60P.stp', ['ELGT-TB-120-LB'])
+    const lf = await build('ELGT-TB-120', 'data/axes/Festo/Drawings/ELGT/TB/8208963_ELGT-TB-120-500-CS.stp', 'EAMM-A-N48-60P', 'data/kits/Festo/Drawings/EAMM-A/8197468_EAMM-A-N48-60P.stp', ['ELGT-TB-120-LV'])
+    const lb = await build('ELGT-TB-120', 'data/axes/Festo/Drawings/ELGT/TB/8208963_ELGT-TB-120-500-CS.stp', 'EAMM-A-N48-60P', 'data/kits/Festo/Drawings/EAMM-A/8197468_EAMM-A-N48-60P.stp', ['ELGT-TB-120-LH'])
     expect(side(lf)).toBe(-side(lb))
   }, 120000)
 

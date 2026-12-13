@@ -5,7 +5,7 @@ import { curveAt } from './curve'
 import { dwellPhase, jerkOf, moveProfile, samplePhases, type MoveProfile, type Phase } from './motionProfile'
 import { cylinderGuideFor, eagfLoads, guideAxisFor, guideChecks, guideFv, type GuideFit } from './guideSelection'
 import { connectingShaftFor, noShaftCheck, shaftChecks, type ShaftFit } from './shaftSelection'
-import { check, guidePositions, verticalForward, worstStatus, type Check, type ParallelMode, type Requirements, type Settings, type Status } from './types'
+import { check, guidePositions, verticalForward, worstStatus, type Check, type Marking, type ParallelMode, type Requirements, type Settings, type Status } from './types'
 
 export const G = 9.81
 /** N/mm², aluminium profile (Excel deflection sheet) */
@@ -185,7 +185,15 @@ export interface AxisOptions {
   nipple?: boolean
   coating?: string | null
   /** ELGT: Festo Korea special options (…-SA; `Axis.saOptions`), only the combinations of its table */
-  sa?: { coating: 'CP1' | 'CP2' | null; cover: boolean; key: boolean; lubrication: 'LF' | 'LB' | null } | null
+  sa?: {
+    coating: 'CP1' | 'CP2' | null
+    cover: boolean
+    key: boolean
+    extended: boolean
+    lubrication: 'LV' | 'LH' | null
+    noGrease: boolean
+    marking: Marking | null
+  } | null
 }
 
 /**
@@ -350,8 +358,13 @@ function saOptionsOf(axis: Axis, settings: Settings, ar: string | null): AxisOpt
   const coating = chosen === 'CP1' && ar ? null : chosen
   const cover = !!sa.cover && settings.pcCover && coating === 'CP2' && !ar
   const key = !!sa.key && settings.shaftKey && coating === 'CP2'
+  const extended = !!sa.extendedSlide && settings.extendedSlide
   const lubrication = settings.centralLubrication !== 'none' && sa.lubrication?.includes(settings.centralLubrication) ? settings.centralLubrication : null
-  return coating || cover || key || lubrication ? { coating, cover, key, lubrication } : null
+  const noGrease = !!sa.noGrease && settings.noGrease
+  const marking = sa.marking && settings.marking !== 'none' ? settings.marking : null
+  return coating || cover || key || extended || lubrication || noGrease || marking
+    ? { coating, cover, key, extended, lubrication, noGrease, marking }
+    : null
 }
 
 /** Type code with the options in the data sheets' order: additional slides, (EGC-HD: the belt material), the
@@ -368,7 +381,7 @@ function optionCode(axis: Axis, template: string, options: AxisOptions | null): 
   if (options.protectedSlide) base = base.replace(/-GK$/, '-GP').replace(/-GV$/, '-GQ')
   const belt = options.belt ? options.belt.code : standard
   const sa = options.sa
-  // Festo Korea's special type (…-SA): its table's order, the codes of its legend after it (ZL / ZR, then LF / LB)
+  // Festo Korea's special type (…-SA): its table's order, then the KMAT deck's L, the legend's ZL / ZR, then LV / LH, F0, I…
   if (sa && !cs)
     return [
       base,
@@ -376,8 +389,11 @@ function optionCode(axis: Axis, template: string, options: AxisOptions | null): 
       ...(sa.cover ? ['PC'] : []),
       ...(sa.key ? ['DK'] : []),
       ...(options.coating ? [options.coating] : []),
+      ...(sa.extended ? ['L'] : []),
       ...options.slides,
       ...(sa.lubrication ? [sa.lubrication] : []),
+      ...(sa.noGrease ? ['F0'] : []),
+      ...(sa.marking ? [sa.marking] : []),
       'SA',
     ].join('-')
   return [
