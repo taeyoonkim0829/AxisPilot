@@ -184,15 +184,17 @@ export interface AxisOptions {
   clamping?: '1HL' | '1HR' | '2H' | null
   nipple?: boolean
   coating?: string | null
-  /** ELGT: Festo Korea special options (…-SA; `Axis.saOptions`), only the combinations of its table */
+  /** ELGT: Festo Korea special options (`Axis.saOptions`), only the combinations of its table; `special` when any
+   *  makes it a special type (…-SA, `number` its SA number where one exists); the central lubrication is a kit of its own */
   sa?: {
     coating: 'CP1' | 'CP2' | null
     cover: boolean
     key: boolean
-    extended: boolean
     lubrication: 'LV' | 'LH' | null
-    noGrease: boolean
+    affGrease: boolean
     marking: Marking | null
+    special: boolean
+    number: string | null
   } | null
 }
 
@@ -322,7 +324,9 @@ export function axisOptions(axis: Axis, settings: Settings): AxisOptions | null 
   const clamp = clamping ? axis.clamping![clamping === '2H' ? '2H' : '1H'] : null
   // the series' own code: a choice carried over from another series (M1 on an ELGD) takes the axis's first
   const encoder = axis.encoder && settings.encoder !== 'none' ? (axis.encoder.codes.includes(settings.encoder) ? settings.encoder : axis.encoder.codes[0]) : null
-  const side = clamping ? 'none' : settings.additionalSlide
+  // ELGD: no additional slide with the ball screw support (the user's rule, 2026-12-14)
+  const supported = axis.family === 'ELGD' && settings.spindleSupport && axis.spindleSupport != null
+  const side = clamping || supported ? 'none' : settings.additionalSlide
   const slides =
     !extra || side === 'none' ? [] : side === 'both' ? (extra.both ? [extra.left, extra.right] : []) : [side === 'left' ? extra.left : extra.right]
   const chosen = settings.beltMaterial[axis.family]
@@ -349,22 +353,27 @@ export function axisOptions(axis: Axis, settings: Settings): AxisOptions | null 
   }
 }
 
-/** The special options chosen that the axis offers, as Festo Korea's table combines them: CP1 alone (not with AR), PC and
- *  DK with CP2 only, PC not with AR; null when none applies */
+/** The special options chosen that the axis offers, as Festo Korea's table combines them (`saOptions.combinations` of
+ *  coating, PC, DK and AR): DK, then PC, then the Raydent coating are dropped until the choice is one of them (AR
+ *  stays); null when none applies */
 function saOptionsOf(axis: Axis, settings: Settings, ar: string | null): AxisOptions['sa'] {
   const sa = axis.saOptions
   if (!sa) return null
-  const chosen = settings.saCoating !== 'none' && sa.coatings?.includes(settings.saCoating) ? settings.saCoating : null
-  const coating = chosen === 'CP1' && ar ? null : chosen
-  const cover = !!sa.cover && settings.pcCover && coating === 'CP2' && !ar
-  const key = !!sa.key && settings.shaftKey && coating === 'CP2'
-  const extended = !!sa.extendedSlide && settings.extendedSlide
+  let coating = settings.saCoating !== 'none' && sa.coatings?.includes(settings.saCoating) ? settings.saCoating : null
+  let cover = !!sa.cover && settings.pcCover
+  let key = !!sa.key && settings.shaftKey
+  const combo = () => [coating, cover && 'PC', key && 'DK', ar].filter(Boolean).join('-')
+  const fits = () => !combo() || !sa.combinations || sa.combinations.includes(combo())
+  if (!fits()) key = false
+  if (!fits()) cover = false
+  if (!fits()) coating = null
   const lubrication = settings.centralLubrication !== 'none' && sa.lubrication?.includes(settings.centralLubrication) ? settings.centralLubrication : null
-  const noGrease = !!sa.noGrease && settings.noGrease
+  const affGrease = !!sa.affGrease && settings.affGrease
   const marking = sa.marking && settings.marking !== 'none' ? settings.marking : null
-  return coating || cover || key || extended || lubrication || noGrease || marking
-    ? { coating, cover, key, extended, lubrication, noGrease, marking }
-    : null
+  const special = !!(coating || cover || key || (ar && sa.ar) || affGrease || marking)
+  if (!special && !lubrication) return null
+  const number = special && !affGrease && !marking ? (sa.numbers?.[combo()] ?? null) : null
+  return { coating, cover, key, lubrication, affGrease, marking, special, number }
 }
 
 /** Type code with the options in the data sheets' order: additional slides, (EGC-HD: the belt material), the
@@ -381,18 +390,17 @@ function optionCode(axis: Axis, template: string, options: AxisOptions | null): 
   if (options.protectedSlide) base = base.replace(/-GK$/, '-GP').replace(/-GV$/, '-GQ')
   const belt = options.belt ? options.belt.code : standard
   const sa = options.sa
-  // Festo Korea's special type (…-SA): its table's order, then the KMAT deck's L, the legend's ZL / ZR, then LV / LH, F0, I…
-  if (sa && !cs)
+  // Festo Korea's special type (…-SA, ELGT-TB without -CS): its table's order, the legend's ZL / ZR, then AFF grease
+  // and the i-marking (their place and the AFF code assumed)
+  if (sa?.special)
     return [
       base,
       ...(sa.coating ? [sa.coating] : []),
       ...(sa.cover ? ['PC'] : []),
       ...(sa.key ? ['DK'] : []),
       ...(options.coating ? [options.coating] : []),
-      ...(sa.extended ? ['L'] : []),
       ...options.slides,
-      ...(sa.lubrication ? [sa.lubrication] : []),
-      ...(sa.noGrease ? ['F0'] : []),
+      ...(sa.affGrease ? ['AFF'] : []),
       ...(sa.marking ? [sa.marking] : []),
       'SA',
     ].join('-')
@@ -408,7 +416,6 @@ function optionCode(axis: Axis, template: string, options: AxisOptions | null): 
     ...(options.clamping ? [options.clamping, 'PN'] : []),
     ...(options.coating ? [options.coating] : []),
     ...(!beltEarly && belt ? [belt] : []),
-    ...(sa?.lubrication ? [sa.lubrication] : []),
     ...(cs ? ['CS'] : []),
   ].join('-')
 }
@@ -450,7 +457,7 @@ const customised = (axis: Axis, options: AxisOptions | null) =>
     options.clamping != null ||
     !!options.nipple ||
     options.coating != null ||
-    options.sa != null ||
+    !!options.sa?.special ||
     (options.belt != null && options.belt !== axis.beltMaterials?.[0]))
 
 /**
@@ -488,6 +495,14 @@ export function axisOrder(axis: Axis, stroke: number, options: AxisOptions | nul
   const template = axis.typeCode ?? axis.model
   if (!template.includes('…') || !(axis.strokePartNumbers || axis.moduleNumber)) {
     return { model: axis.model, partNumber: null, stroke: null, modular: false }
+  }
+  // Festo Korea's special type: at the next of the strokes its table lists (ELGT-BS: the fixed ones, ELGT-TB: the
+  // standard ones), its SA number where one exists
+  if (options?.sa?.special) {
+    const lengths = axis.moduleStrokes?.fixed ?? Object.keys(axis.strokePartNumbers ?? {}).map(Number).sort((a, b) => a - b)
+    const wanted = Math.max(stroke + options.extension, options.slides.length ? (axis.additionalSlide?.minStroke ?? 0) : 0)
+    const ordered = lengths.find((s) => s >= wanted) ?? Math.ceil(wanted)
+    return { model: optionCode(axis, template, options).replace('…', String(ordered)), partNumber: options.sa.number, stroke: ordered, modular: false }
   }
   // Options are configured in the modular product system; additional slides lengthen the ordered stroke.
   const parts = customised(axis, options) ? {} : (axis.strokePartNumbers ?? {})
@@ -1246,6 +1261,13 @@ export function evaluateAxis(
     info.push({ label: '스핀들 서포트', value: Number.NaN, unit: '', note: '스핀들 서포트: 무부하 토크가 더 클 수 있음 (데이터시트 값 없음)' })
   if (offered && !support)
     info.push({ label: '스핀들 서포트', value: Number.NaN, unit: '', note: '{min} mm 초과 스트로크에서만 주문 가능 — 미적용', noteArgs: { min: offered.minStroke ?? 0 } })
+  // Festo Korea's special type: an existing SA number, else a new one through the ELGT SA RFQ (TEC-PD)
+  if (options?.sa?.special)
+    info.push(
+      options.sa.number
+        ? { label: '특주 (SA)', value: Number.NaN, unit: '', note: 'SA 번호 {number} (Festo Korea)', noteArgs: { number: options.sa.number } }
+        : { label: '특주 (SA)', value: Number.NaN, unit: '', note: '신규 SA: ELGT SA RFQ로 견적 요청 (납기 약 5주)' },
+    )
   if (sensing)
     info.push({
       label: '위치 센서',

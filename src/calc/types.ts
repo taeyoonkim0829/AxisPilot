@@ -198,16 +198,15 @@ export interface Settings {
   encoderPosition: 'B' | 'F'
   /** ELGD: the lubrication nipple adapters GN (`Axis.lubricationNipple`) */
   lubricationNipple: boolean
-  /** ELGT: the surface coating, ELGT-BS AR / ELGT-TB CP1 (`Axis.coating`) */
+  /** ELGT: the anti-reflection coating AR (`Axis.coating`) */
   coating: boolean
-  /** ELGT: Festo Korea special options (`Axis.saOptions`): Raydent coating, PC cover, shaft + key, extended slide,
-   *  central lubrication, no grease, i-marking colour */
+  /** ELGT: Festo Korea special options (`Axis.saOptions`): Raydent coating, PC cover, shaft + key, central
+   *  lubrication (a separate kit), AFF grease, i-marking colour */
   saCoating: 'none' | 'CP1' | 'CP2'
   pcCover: boolean
   shaftKey: boolean
-  extendedSlide: boolean
   centralLubrication: 'none' | 'LV' | 'LH'
-  noGrease: boolean
+  affGrease: boolean
   marking: 'none' | Marking
   /** EGC: the pneumatic clamping unit (`Axis.clamping`; not with GV / GQ nor additional slides) */
   clamping: 'none' | '1HL' | '1HR' | '2H'
@@ -268,9 +267,8 @@ export const defaultSettings: Settings = {
   saCoating: 'none',
   pcCover: false,
   shaftKey: false,
-  extendedSlide: false,
   centralLubrication: 'none',
-  noGrease: false,
+  affGrease: false,
   marking: 'none',
   clamping: 'none',
   standardStroke: false,

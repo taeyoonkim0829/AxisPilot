@@ -277,10 +277,10 @@ describe('axis order options', () => {
     // EGC-HD-125 has no GP
     const open = { ...defaultSettings, families: ['EGC-HD'] as typeof defaultSettings.families, drives: ['belt'] as DriveKind[], protectedSlide: true }
     expect(selectAxes(axes, req, open).some((e) => e.axis.size === 125)).toBe(false)
-    // ELGT: AR before nothing, CP1 before -CS (no part number for the coated customer solution)
+    // ELGT: AR on ELGT-BS the data sheet option; on ELGT-TB a special type (new SA, no number yet)
     expect(order('ELGT-BS-90-…10P', { coating: true }).order.model).toBe('ELGT-BS-90-1000-10P-AR')
     const tb = order('ELGT-TB-120', { coating: true }).order
-    expect(tb.model).toBe('ELGT-TB-120-1000-CP1-CS')
+    expect(tb.model).toBe('ELGT-TB-120-1000-AR-SA')
     expect(tb.partNumber).toBeNull()
   })
 
@@ -363,33 +363,40 @@ describe('axis order options', () => {
 
   it('orders ELGD-BS with an additional slide (data sheet example ELGD-BS-KF-60-500-…-ZR)', () => {
     const bs = axes.find((a) => a.id === 'ELGD-BS-KF-60-…10P')!
-    // working stroke 332 + 118 mm slide + 50 mm between: 500; with ball screw support SU before the slides
+    // working stroke 332 + 118 mm slide + 50 mm between: 500; no additional slide with the ball screw support SU
     const e = evaluateAxis(bs, { ...req, stroke: 332 }, { ...defaultSettings, additionalSlide: 'right' })!
     expect(e.order).toMatchObject({ model: 'ELGD-BS-KF-60-500-0H-10P-ZR', stroke: 500 })
     const su = evaluateAxis(bs, { ...req, stroke: 332 }, { ...defaultSettings, additionalSlide: 'left', spindleSupport: true })!
-    expect(su.order.model).toBe('ELGD-BS-KF-60-500-0H-10P-SU-ZL')
+    expect(su.order.model).toBe('ELGD-BS-KF-60-332-0H-10P-SU')
   })
 
-  it("orders Festo Korea's ELGT -SA options only as its table combines them, central lubrication on ELGT-TB before -CS", () => {
+  it("orders Festo Korea's ELGT -SA options only as its RFQ table combines them, with its SA numbers", () => {
     const bs = axes.find((a) => a.id === 'ELGT-BS-90-…10P')!
-    const model = (s: Partial<typeof defaultSettings>) => evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, ...s })!.order.model
+    const order = (s: Partial<typeof defaultSettings>, axis = bs, stroke = 500) =>
+      evaluateAxis(axis, { ...req, stroke }, { ...defaultSettings, families: ['ELGT'], ...s })!.order
+    const model = (s: Partial<typeof defaultSettings>) => order(s).model
     expect(model({ saCoating: 'CP2', pcCover: true, shaftKey: true })).toBe('ELGT-BS-90-500-10P-CP2-PC-DK-SA')
     expect(model({ saCoating: 'CP2', shaftKey: true, coating: true })).toBe('ELGT-BS-90-500-10P-CP2-DK-AR-SA')
-    // PC not with AR, PC / DK with CP2 only, CP1 not with AR
+    // PC not with AR, PC / DK with CP2 only, CP1 not with AR (AR alone: the data sheet option)
     expect(model({ saCoating: 'CP2', pcCover: true, coating: true })).toBe('ELGT-BS-90-500-10P-CP2-AR-SA')
     expect(model({ saCoating: 'CP1', pcCover: true, shaftKey: true })).toBe('ELGT-BS-90-500-10P-CP1-SA')
     expect(model({ saCoating: 'CP1', coating: true })).toBe('ELGT-BS-90-500-10P-AR')
-    expect(model({ centralLubrication: 'LV' })).toBe('ELGT-BS-90-500-10P-LV-SA')
-    const options = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, centralLubrication: 'LV' })!.options
-    expect(optionDrawingCodes(bs, options)).toEqual(['ELGT-BS-90-LV'])
-    // the KMAT deck offers both sides on ELGT-BS too (LH drawn as the LV kit mirrored)
-    expect(model({ centralLubrication: 'LH' })).toBe('ELGT-BS-90-500-10P-LH-SA')
-    // the KMAT deck's extended slide L, no grease F0 and i-marking, in that order with the slides and LV
-    expect(model({ extendedSlide: true, additionalSlide: 'right', centralLubrication: 'LV', noGrease: true, marking: 'IBL' })).toMatch(
-      /^ELGT-BS-90-\d+-10P-L-ZR-LV-F0-IBL-SA$/,
-    )
+    // CP1 alone has its SA number (every stroke and pitch of the size), the rest a new SA
+    expect(order({ saCoating: 'CP1' }, bs, 330)).toMatchObject({ model: 'ELGT-BS-90-350-10P-CP1-SA', partNumber: 'SA3169451KR', stroke: 350 })
+    expect(order({ saCoating: 'CP2' }).partNumber).toBeNull()
+    expect(model({ additionalSlide: 'right', affGrease: true, marking: 'IBL' })).toMatch(/^ELGT-BS-90-\d+-10P-ZR-AFF-IBL-SA$/)
+    // central lubrication: a kit of its own, the axis stays the standard product
+    const lv = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, centralLubrication: 'LV' })!
+    expect(lv.order).toMatchObject({ model: 'ELGT-BS-90-500-10P', partNumber: '8124409' })
+    expect(optionDrawingCodes(bs, lv.options)).toEqual(['ELGT-BS-90-LV'])
+    // ELGT-TB: CP1, PC and AR, PC not with AR, as -SA without -CS
     const tb = axes.find((a) => a.model === 'ELGT-TB-120')!
-    expect(evaluateAxis(tb, { ...req, stroke: 500 }, { ...defaultSettings, families: ['ELGT'], drives: ['belt'], centralLubrication: 'LV', saCoating: 'CP2' })!.order.model).toBe('ELGT-TB-120-500-LV-CS')
+    const belt = { drives: ['belt' as const] }
+    expect(order({ ...belt, saCoating: 'CP1' }, tb)).toMatchObject({ model: 'ELGT-TB-120-500-CP1-SA', partNumber: 'SA3219710KR' })
+    expect(order({ ...belt, saCoating: 'CP1', pcCover: true, coating: true }, tb).model).toBe('ELGT-TB-120-500-CP1-AR-SA')
+    expect(order({ ...belt, pcCover: true }, tb, 480)).toMatchObject({ model: 'ELGT-TB-120-500-PC-SA', partNumber: null, stroke: 500 })
+    expect(order({ ...belt, coating: true }, tb).model).toBe('ELGT-TB-120-500-AR-SA')
+    expect(order({ ...belt, saCoating: 'CP2', centralLubrication: 'LV' }, tb)).toMatchObject({ model: 'ELGT-TB-120-500-CS', partNumber: '8208963' })
   })
 
   it('orders ELGT-BS with an additional slide (data sheet example ELGT-BS-120-600-10P-ZR)', () => {
