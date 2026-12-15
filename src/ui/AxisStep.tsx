@@ -9,8 +9,6 @@ import raydentImage from '../../images/help_elgt_raydent.webp'
 import pcCoverImage from '../../images/help_elgt_pc_cover.webp'
 import shaftKeyImage from '../../images/help_elgt_shaft_key.webp'
 import lubricationImage from '../../images/help_elgt_lubrication.webp'
-import greaseImage from '../../images/help_elgt_grease.webp'
-import markingImage from '../../images/help_elgt_marking.webp'
 import { statusRank, useSort } from './useSort'
 import { useT } from '../i18n'
 import { axisDetailChecks, axisDetailInfo, driveLabel, fmt, guideDetail } from './format'
@@ -40,7 +38,6 @@ const forceRatio = (e: AxisEvaluation) => {
 const guideRatio = (e: AxisEvaluation) => ratioOf(e, '가이드 하중 비교값 fv') ?? ratioOf(e, '로드 횡하중 Fq')
 
 const slideLabel: Record<AdditionalSlideSide, string> = { none: '없음', left: '좌측', right: '우측', both: '양쪽' }
-const markingLabel: Record<Settings['marking'], string> = { none: '없음', IBL: '청', IRD: '적', IYE: '황', IGR: '녹' }
 /** Belt materials offered per family (`Axis.beltMaterials`; CR = EGC chloroprene rubber, no type code) */
 const beltOptions = { ELGD: ['PU2', 'PU1'], EGC: ['CR', 'PU2'] } as const
 /** EGC-HD shares the EGC family's belt choice */
@@ -125,6 +122,8 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
   const mounting = settings.axisMounting && mountings.includes(settings.axisMounting) ? settings.axisMounting : 'standard'
   const sides: AdditionalSlideSide[] = choices.some((a) => a.additionalSlide!.both) ? ['none', 'left', 'right', 'both'] : ['none', 'left', 'right']
   const slide = choices.length > 0 && sides.includes(settings.additionalSlide) ? settings.additionalSlide : 'none'
+  // the RFQ table combines no -SA option with an additional slide
+  const withSlide = elgt && slide !== 'none' ? t('추가 슬라이드와 함께 사용 불가') : null
   return (
     <div className="opt-cards">
       <Card title={t('슬라이드')}>
@@ -135,7 +134,14 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               value={supportOnly ? 'none' : slide}
               label={(v) => t(slideLabel[v])}
               disabled={(v) => (v !== 'none' && supportOnly ? t('스핀들 서포트와 함께 사용 불가') : null)}
-              onChange={(v) => onSettings({ ...settings, additionalSlide: v, ...(v !== 'none' ? { clamping: 'none' } : {}) })}
+              onChange={(v) =>
+                onSettings({
+                  ...settings,
+                  additionalSlide: v,
+                  ...(v !== 'none' ? { clamping: 'none' as const } : {}),
+                  ...(v !== 'none' && elgt ? { saCoating: 'none' as const, pcCover: false, shaftKey: false } : {}),
+                })
+              }
             />
             {slide !== 'none' && !supportOnly && (
               <NumberField
@@ -245,7 +251,9 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               value={settings.pcCover ? 'on' : 'off'}
               label={(v) => (v === 'off' ? t('미사용') : t('사용'))}
               disabled={(v) =>
-                v === 'on' && settings.coating ? t('반사 방지 AR과 함께 사용 불가') : v === 'on' && bsSa && settings.saCoating !== 'CP2' ? t('LM + BS 코팅과 함께만') : null
+                v === 'off'
+                  ? null
+                  : (withSlide ?? (settings.coating ? t('반사 방지 AR과 함께 사용 불가') : bsSa && settings.saCoating !== 'CP2' ? t('LM + BS 코팅과 함께만') : null))
               }
               onChange={(v) => onSettings({ ...settings, pcCover: v === 'on' })}
             />
@@ -332,7 +340,6 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <img className="help-image" src={lubricationImage} alt="" />
                   <ul className="help-list">
                     <li>{t('슬라이드 옆면 급유 블록 + 니플, 튜브로 슬라이드 양 끝 급유')}</li>
-                    <li>{t('LV: 정면 (FESTO 표기 면), LH: 후면')}</li>
                     <li>{t('축과 별도 품목 (집중 급유 키트, 자재번호), 축 형번은 그대로')}</li>
                   </ul>
                 </HelpTip>
@@ -340,10 +347,10 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             }
           >
             <RadioGroup
-              options={['none', 'LV', 'LH'] as const}
-              value={settings.centralLubrication ?? 'none'}
-              label={(v) => (v === 'none' ? t('없음') : v === 'LV' ? t('정면 LV') : t('후면 LH'))}
-              onChange={(centralLubrication) => onSettings({ ...settings, centralLubrication })}
+              options={['off', 'on'] as const}
+              value={settings.centralLubrication === true ? 'on' : 'off'}
+              label={(v) => (v === 'off' ? t('미사용') : t('사용'))}
+              onChange={(v) => onSettings({ ...settings, centralLubrication: v === 'on' })}
             />
           </Row>
         )}
@@ -366,7 +373,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               options={['off', 'on'] as const}
               value={settings.shaftKey ? 'on' : 'off'}
               label={(v) => (v === 'off' ? t('평축') : t('키 축 DK'))}
-              disabled={(v) => (v === 'on' && settings.saCoating !== 'CP2' ? t('LM + BS 코팅과 함께만') : null)}
+              disabled={(v) => (v === 'off' ? null : (withSlide ?? (settings.saCoating !== 'CP2' ? t('LM + BS 코팅과 함께만') : null)))}
               onChange={(v) => onSettings({ ...settings, shaftKey: v === 'on' })}
             />
           </Row>
@@ -420,54 +427,8 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               options={bsSa ? (['none', 'CP1', 'CP2'] as const) : (['none', 'CP1'] as const)}
               value={settings.saCoating === 'CP2' && !bsSa ? 'none' : (settings.saCoating ?? 'none')}
               label={(v) => (v === 'none' ? t('표준') : v === 'CP1' ? 'LM' : 'LM + BS')}
-              disabled={(v) => (v === 'CP1' && bsSa && settings.coating ? t('반사 방지 AR과 함께 사용 불가') : null)}
+              disabled={(v) => (v === 'none' ? null : (withSlide ?? (v === 'CP1' && bsSa && settings.coating ? t('반사 방지 AR과 함께 사용 불가') : null)))}
               onChange={(saCoating) => onSettings({ ...settings, saCoating, ...(saCoating !== 'CP2' && bsSa ? { pcCover: false, shaftKey: false } : {}) })}
-            />
-          </Row>
-        )}
-        {bsSa && (
-          <Row
-            label={
-              <>
-                {t('그리스')}
-                <HelpTip title={t('그리스')}>
-                  <img className="help-image" src={greaseImage} alt="" />
-                  <ul className="help-list">
-                    <li>{t('특주 기준 제품: 그리스 미주입 (…-F0-CS), Festo Korea에서 주입')}</li>
-                    <li>{t('AFF: AFF 그리스 주입 (특주 SA)')}</li>
-                  </ul>
-                </HelpTip>
-              </>
-            }
-          >
-            <RadioGroup
-              options={['off', 'on'] as const}
-              value={settings.affGrease ? 'on' : 'off'}
-              label={(v) => (v === 'off' ? t('표준') : t('AFF 그리스'))}
-              onChange={(v) => onSettings({ ...settings, affGrease: v === 'on' })}
-            />
-          </Row>
-        )}
-        {bsSa && (
-          <Row
-            label={
-              <>
-                {t('아이마킹')}
-                <HelpTip title={t('아이마킹')}>
-                  <img className="help-image" src={markingImage} alt="" />
-                  <ul className="help-list">
-                    <li>{t('체결 확인용 나사 마킹 (페인트 마커)')}</li>
-                    <li>{t('IBL 청, IRD 적, IYE 황, IGR 녹 (형번 -IBL 등)')}</li>
-                  </ul>
-                </HelpTip>
-              </>
-            }
-          >
-            <RadioGroup
-              options={['none', 'IBL', 'IRD', 'IYE', 'IGR'] as const}
-              value={settings.marking ?? 'none'}
-              label={(v) => t(markingLabel[v])}
-              onChange={(marking) => onSettings({ ...settings, marking })}
             />
           </Row>
         )}

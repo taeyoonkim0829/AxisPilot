@@ -114,13 +114,12 @@ export interface Axis {
   /** The surface coating that can be ordered: AR (anti-reflection, black, outer surfaces; ELGT-BS from the data sheet,
    *  ELGT-TB as a Festo Korea special option, `saOptions.ar`) */
   coating?: string | null
-  /** ELGT: Festo Korea's special options (type code …-SA; Festo Korea's ELGT SA RFQ template, its KMAT variants deck):
+  /** ELGT: Festo Korea's special options (Festo Korea's ELGT SA RFQ template, nothing else: no assumed codes):
    *  Raydent coating CP1 (LM guide) / CP2 (LM guide and ball screw, ELGT-BS), PC cover, shaft + key DK (ELGT-BS),
    *  `ar`: AR is a special option here too (ELGT-TB), `combinations` = the coating / PC / DK / AR combinations its table
    *  offers (e.g. CP2-PC-DK), `numbers` = the SA numbers of the combinations that have one (CP1: one per size, every
-   *  pitch and stroke); central lubrication LV / LH (lubrication block on the slide's front (the labelled side) / rear),
-   *  a separate item of the system order, `lubricationPart` its material number; AFF grease and i-marking IBL / IRD /
-   *  IYE / IGR (screws marked blue, red, yellow, green) */
+   *  pitch and stroke the table lists); `lubricationPart`: the central lubrication kit, a separate item of the system
+   *  order, by its material number */
   saOptions?: {
     coatings?: ('CP1' | 'CP2')[]
     cover?: boolean
@@ -128,10 +127,7 @@ export interface Axis {
     ar?: boolean
     combinations?: string[]
     numbers?: Record<string, string>
-    lubrication?: ('LV' | 'LH')[]
     lubricationPart?: string
-    affGrease?: boolean
-    marking?: boolean
   } | null
   /** EGC 80 … 185 with GK: the pneumatic clamping unit, 1-channel (1HL / 1HR) or 2-channel (2H), -PN: kg, kg·cm² (J_F),
    *  mm of working stroke it takes, N static holding force */

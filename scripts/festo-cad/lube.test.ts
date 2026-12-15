@@ -1,14 +1,12 @@
-// Files Festo Korea's central lubrication slides of ELGT (…-LV / -LH-SA, Creo exports: the slide body with the
+// Files Festo Korea's central lubrication slides of ELGT (Creo exports, one kit per size as the ELGT SA RFQ lists it: the slide body with the
 // lubrication block, its nipples and elbow fittings, no guide carriages) as axis option files the drawing takes in
 // (combo.ts `withOptions`): the slide body is left out (the axis file keeps its own slide), the rest goes in as one
 // part moving with the slide. Runs only when asked (it is no test):
 //   AXISPILOT_LUBE=<folder with the .stp files> npx vitest run scripts/festo-cad/lube.test.ts
-// Writes data/axes/Festo/Drawings/ELGT/options/<number>_ELGT-<BS|TB>-<size>-<LV|LH>.stp + JSON. `origin` is the
+// Writes data/axes/Festo/Drawings/ELGT/options/<number>_ELGT-<BS|TB>-<size>-LV.stp + JSON (-LV only names the file). `origin` is the
 // slide body's top face centre in the file: the slides are filed as in the axis files (y up, travel −z), compared on
 // the STEP models (same width, length and top face; ELGT-TB-120's body shares 76 % of its vertices with the axis's).
-// ELGT-BS came as asm (LV) only: its LH files are the LV files mirrored across x = origin by mirror-lube.py
-// (uvx --from cadgen==0.7.21 python -I mirror-lube.py <LV.stp> <LH.stp> <origin x> <top name>), the JSON copied with
-// option LH and the top name (…_MIR_ASM).
+// The RFQ names no side: only the asm files are filed (ELGT-TB's mir files, the block on the other side, are not).
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { it } from 'vitest'
@@ -19,8 +17,8 @@ import { withoutInstances } from '../../src/cad/combo'
 const folder = process.env.AXISPILOT_LUBE
 const out = 'data/axes/Festo/Drawings/ELGT/options'
 
-// <number>_elgt-<bs|tb>-<size>_<asm|mir>.stp: asm = the block on the front (LV), mir = on the back (LH)
-const FILE = /^(\d+)_elgt-(bs|tb)-(\d+)_(asm|mir)\.stp$/i
+// <number>_elgt-<bs|tb>-<size>_asm.stp
+const FILE = /^(\d+)_elgt-(bs|tb)-(\d+)_asm\.stp$/i
 // the slide body (Festo part number), left out
 const BODY = /^'(8120483|8120484|8120485|8194512|8194513)_/
 
@@ -32,8 +30,8 @@ it.skipIf(!folder)('files the ELGT central lubrication slides', { timeout: 600_0
   for (const name of readdirSync(folder!)) {
     const m = FILE.exec(name)
     if (!m) continue
-    const [, number, kind, size, side] = m
-    const option = side.toLowerCase() === 'asm' ? 'LV' : 'LH'
+    const [, number, kind, size] = m
+    const option = 'LV'
     const text = readFileSync(join(folder!, name), 'latin1')
     // the body: the mesh with the most vertices; its top face centre is the origin
     const meshes = occt.ReadStepFile(new TextEncoder().encode(text), null).meshes

@@ -128,9 +128,6 @@ export function verticalForward(req: Requirements): VerticalDirection | null {
 export type ExternalForceDirection = 'opposing' | 'forward' | 'back'
 
 /** Advanced parameters; defaults follow the Excel calc sheets. */
-/** ELGT i-marking: the screws marked blue, red, yellow, green */
-export type Marking = 'IBL' | 'IRD' | 'IYE' | 'IGR'
-
 export interface Settings {
   /** s, after each move (forward and return), as Festo's sizing tool pauses after every motion step */
   dwellTime: number
@@ -201,13 +198,11 @@ export interface Settings {
   /** ELGT: the anti-reflection coating AR (`Axis.coating`) */
   coating: boolean
   /** ELGT: Festo Korea special options (`Axis.saOptions`): Raydent coating, PC cover, shaft + key, central
-   *  lubrication (a separate kit), AFF grease, i-marking colour */
+   *  lubrication (a separate kit) */
   saCoating: 'none' | 'CP1' | 'CP2'
   pcCover: boolean
   shaftKey: boolean
-  centralLubrication: 'none' | 'LV' | 'LH'
-  affGrease: boolean
-  marking: 'none' | Marking
+  centralLubrication: boolean
   /** EGC: the pneumatic clamping unit (`Axis.clamping`; not with GV / GQ nor additional slides) */
   clamping: 'none' | '1HL' | '1HR' | '2H'
   /** m, motor cable length for the cable selection (Festo drives) */
@@ -267,9 +262,7 @@ export const defaultSettings: Settings = {
   saCoating: 'none',
   pcCover: false,
   shaftKey: false,
-  centralLubrication: 'none',
-  affGrease: false,
-  marking: 'none',
+  centralLubrication: false,
   clamping: 'none',
   standardStroke: false,
   spindleSupport: false,

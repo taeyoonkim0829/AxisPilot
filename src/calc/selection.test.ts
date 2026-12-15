@@ -280,7 +280,7 @@ describe('axis order options', () => {
     // ELGT: AR on ELGT-BS the data sheet option; on ELGT-TB a special type (new SA, no number yet)
     expect(order('ELGT-BS-90-…10P', { coating: true }).order.model).toBe('ELGT-BS-90-1000-10P-AR')
     const tb = order('ELGT-TB-120', { coating: true }).order
-    expect(tb.model).toBe('ELGT-TB-120-1000-AR-SA')
+    expect(tb.model).toBe('ELGT-TB-120-1000-AR')
     expect(tb.partNumber).toBeNull()
   })
 
@@ -375,28 +375,30 @@ describe('axis order options', () => {
     const order = (s: Partial<typeof defaultSettings>, axis = bs, stroke = 500) =>
       evaluateAxis(axis, { ...req, stroke }, { ...defaultSettings, families: ['ELGT'], ...s })!.order
     const model = (s: Partial<typeof defaultSettings>) => order(s).model
-    expect(model({ saCoating: 'CP2', pcCover: true, shaftKey: true })).toBe('ELGT-BS-90-500-10P-CP2-PC-DK-SA')
-    expect(model({ saCoating: 'CP2', shaftKey: true, coating: true })).toBe('ELGT-BS-90-500-10P-CP2-DK-AR-SA')
+    // the RFQ table's configured type, its SA number apart (no -SA suffix)
+    expect(model({ saCoating: 'CP2', pcCover: true, shaftKey: true })).toBe('ELGT-BS-90-500-10P-CP2-PC-DK')
+    expect(model({ saCoating: 'CP2', shaftKey: true, coating: true })).toBe('ELGT-BS-90-500-10P-CP2-DK-AR')
     // PC not with AR, PC / DK with CP2 only, CP1 not with AR (AR alone: the data sheet option)
-    expect(model({ saCoating: 'CP2', pcCover: true, coating: true })).toBe('ELGT-BS-90-500-10P-CP2-AR-SA')
-    expect(model({ saCoating: 'CP1', pcCover: true, shaftKey: true })).toBe('ELGT-BS-90-500-10P-CP1-SA')
+    expect(model({ saCoating: 'CP2', pcCover: true, coating: true })).toBe('ELGT-BS-90-500-10P-CP2-AR')
+    expect(model({ saCoating: 'CP1', pcCover: true, shaftKey: true })).toBe('ELGT-BS-90-500-10P-CP1')
     expect(model({ saCoating: 'CP1', coating: true })).toBe('ELGT-BS-90-500-10P-AR')
-    // CP1 alone has its SA number (every stroke and pitch of the size), the rest a new SA
-    expect(order({ saCoating: 'CP1' }, bs, 330)).toMatchObject({ model: 'ELGT-BS-90-350-10P-CP1-SA', partNumber: 'SA3169451KR', stroke: 350 })
+    // CP1 alone has its SA number (every stroke and pitch of the size the table lists), the rest a new SA
+    expect(order({ saCoating: 'CP1' }, bs, 330)).toMatchObject({ model: 'ELGT-BS-90-350-10P-CP1', partNumber: 'SA3169451KR', stroke: 350 })
     expect(order({ saCoating: 'CP2' }).partNumber).toBeNull()
-    expect(model({ additionalSlide: 'right', affGrease: true, marking: 'IBL' })).toMatch(/^ELGT-BS-90-\d+-10P-ZR-AFF-IBL-SA$/)
+    // no -SA option with an additional slide (none in the table): the slide's standard order
+    expect(model({ additionalSlide: 'right', saCoating: 'CP2', pcCover: true })).toMatch(/^ELGT-BS-90-\d+-10P-ZR$/)
     // central lubrication: a kit of its own, the axis stays the standard product
-    const lv = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, centralLubrication: 'LV' })!
+    const lv = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, centralLubrication: true })!
     expect(lv.order).toMatchObject({ model: 'ELGT-BS-90-500-10P', partNumber: '8124409' })
     expect(optionDrawingCodes(bs, lv.options)).toEqual(['ELGT-BS-90-LV'])
-    // ELGT-TB: CP1, PC and AR, PC not with AR, as -SA without -CS
+    // ELGT-TB: CP1, PC and AR, PC not with AR, without -CS
     const tb = axes.find((a) => a.model === 'ELGT-TB-120')!
     const belt = { drives: ['belt' as const] }
-    expect(order({ ...belt, saCoating: 'CP1' }, tb)).toMatchObject({ model: 'ELGT-TB-120-500-CP1-SA', partNumber: 'SA3219710KR' })
-    expect(order({ ...belt, saCoating: 'CP1', pcCover: true, coating: true }, tb).model).toBe('ELGT-TB-120-500-CP1-AR-SA')
-    expect(order({ ...belt, pcCover: true }, tb, 480)).toMatchObject({ model: 'ELGT-TB-120-500-PC-SA', partNumber: null, stroke: 500 })
-    expect(order({ ...belt, coating: true }, tb).model).toBe('ELGT-TB-120-500-AR-SA')
-    expect(order({ ...belt, saCoating: 'CP2', centralLubrication: 'LV' }, tb)).toMatchObject({ model: 'ELGT-TB-120-500-CS', partNumber: '8208963' })
+    expect(order({ ...belt, saCoating: 'CP1' }, tb)).toMatchObject({ model: 'ELGT-TB-120-500-CP1', partNumber: 'SA3219710KR' })
+    expect(order({ ...belt, saCoating: 'CP1', pcCover: true, coating: true }, tb).model).toBe('ELGT-TB-120-500-CP1-AR')
+    expect(order({ ...belt, pcCover: true }, tb, 480)).toMatchObject({ model: 'ELGT-TB-120-500-PC', partNumber: null, stroke: 500 })
+    expect(order({ ...belt, coating: true }, tb).model).toBe('ELGT-TB-120-500-AR')
+    expect(order({ ...belt, saCoating: 'CP2', centralLubrication: true }, tb)).toMatchObject({ model: 'ELGT-TB-120-500-CS', partNumber: '8208963' })
   })
 
   it('orders ELGT-BS with an additional slide (data sheet example ELGT-BS-120-600-10P-ZR)', () => {

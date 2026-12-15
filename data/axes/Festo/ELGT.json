@@ -3,7 +3,7 @@
     {
       "id": "ELGT-BS-90-…10P",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "combinations": ["CP1", "CP2", "CP2-PC", "CP2-DK", "CP2-PC-DK", "AR", "CP2-AR", "CP2-DK-AR"], "numbers": { "CP1": "SA3169451KR" }, "lubrication": ["LV", "LH"], "lubricationPart": "23635578", "affGrease": true, "marking": true },
+      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "combinations": ["CP1", "CP2", "CP2-PC", "CP2-DK", "CP2-PC-DK", "AR", "CP2-AR", "CP2-DK-AR"], "numbers": { "CP1": "SA3169451KR" }, "lubricationPart": "23635578" },
       "family": "ELGT",
       "variant": "",
       "size": 90,
@@ -134,7 +134,7 @@
     {
       "id": "ELGT-BS-90-…20P",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "combinations": ["CP1", "CP2", "CP2-PC", "CP2-DK", "CP2-PC-DK", "AR", "CP2-AR", "CP2-DK-AR"], "numbers": { "CP1": "SA3169451KR" }, "lubrication": ["LV", "LH"], "lubricationPart": "23635578", "affGrease": true, "marking": true },
+      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "combinations": ["CP1", "CP2", "CP2-PC", "CP2-DK", "CP2-PC-DK", "AR", "CP2-AR", "CP2-DK-AR"], "numbers": { "CP1": "SA3169451KR" }, "lubricationPart": "23635578" },
       "family": "ELGT",
       "variant": "",
       "size": 90,
@@ -265,7 +265,7 @@
     {
       "id": "ELGT-BS-120-…10P",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "combinations": ["CP1", "CP2", "CP2-PC", "CP2-DK", "CP2-PC-DK", "AR", "CP2-AR", "CP2-DK-AR"], "numbers": { "CP1": "SA3170094KR" }, "lubrication": ["LV", "LH"], "lubricationPart": "23635580", "affGrease": true, "marking": true },
+      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "combinations": ["CP1", "CP2", "CP2-PC", "CP2-DK", "CP2-PC-DK", "AR", "CP2-AR", "CP2-DK-AR"], "numbers": { "CP1": "SA3170094KR" }, "lubricationPart": "23635580" },
       "family": "ELGT",
       "variant": "",
       "size": 120,
@@ -385,7 +385,7 @@
     {
       "id": "ELGT-BS-120-…20P",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "combinations": ["CP1", "CP2", "CP2-PC", "CP2-DK", "CP2-PC-DK", "AR", "CP2-AR", "CP2-DK-AR"], "numbers": { "CP1": "SA3170094KR" }, "lubrication": ["LV", "LH"], "lubricationPart": "23635580", "affGrease": true, "marking": true },
+      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "combinations": ["CP1", "CP2", "CP2-PC", "CP2-DK", "CP2-PC-DK", "AR", "CP2-AR", "CP2-DK-AR"], "numbers": { "CP1": "SA3170094KR" }, "lubricationPart": "23635580" },
       "family": "ELGT",
       "variant": "",
       "size": 120,
@@ -507,7 +507,7 @@
     {
       "id": "ELGT-BS-160-…10P",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "combinations": ["CP1", "CP2", "CP2-PC", "CP2-DK", "CP2-PC-DK", "AR", "CP2-AR", "CP2-DK-AR"], "numbers": { "CP1": "SA3169469KR" }, "lubrication": ["LV", "LH"], "lubricationPart": "23635577", "affGrease": true, "marking": true },
+      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "combinations": ["CP1", "CP2", "CP2-PC", "CP2-DK", "CP2-PC-DK", "AR", "CP2-AR", "CP2-DK-AR"], "numbers": { "CP1": "SA3169469KR" }, "lubricationPart": "23635577" },
       "family": "ELGT",
       "variant": "",
       "size": 160,
@@ -633,7 +633,7 @@
     {
       "id": "ELGT-BS-160-…20P",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "combinations": ["CP1", "CP2", "CP2-PC", "CP2-DK", "CP2-PC-DK", "AR", "CP2-AR", "CP2-DK-AR"], "numbers": { "CP1": "SA3169469KR" }, "lubrication": ["LV", "LH"], "lubricationPart": "23635577", "affGrease": true, "marking": true },
+      "saOptions": { "coatings": ["CP1", "CP2"], "cover": true, "key": true, "combinations": ["CP1", "CP2", "CP2-PC", "CP2-DK", "CP2-PC-DK", "AR", "CP2-AR", "CP2-DK-AR"], "numbers": { "CP1": "SA3169469KR" }, "lubricationPart": "23635577" },
       "family": "ELGT",
       "variant": "",
       "size": 160,
@@ -759,7 +759,7 @@
     {
       "id": "ELGT-TB-120",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1"], "cover": true, "ar": true, "combinations": ["CP1", "CP1-PC", "AR", "CP1-AR", "PC"], "numbers": { "CP1": "SA3219710KR" }, "lubrication": ["LV", "LH"], "lubricationPart": "23638251" },
+      "saOptions": { "coatings": ["CP1"], "cover": true, "ar": true, "combinations": ["CP1", "CP1-PC", "AR", "CP1-AR", "PC"], "numbers": { "CP1": "SA3219710KR" }, "lubricationPart": "23638251" },
       "family": "ELGT",
       "variant": "",
       "size": 120,
@@ -860,7 +860,7 @@
     {
       "id": "ELGT-TB-160",
       "coating": "AR",
-      "saOptions": { "coatings": ["CP1"], "cover": true, "ar": true, "combinations": ["CP1", "CP1-PC", "AR", "CP1-AR", "PC"], "numbers": { "CP1": "SA3219712KR" }, "lubrication": ["LV", "LH"], "lubricationPart": "23638252" },
+      "saOptions": { "coatings": ["CP1"], "cover": true, "ar": true, "combinations": ["CP1", "CP1-PC", "AR", "CP1-AR", "PC"], "numbers": { "CP1": "SA3219712KR" }, "lubricationPart": "23638252" },
       "family": "ELGT",
       "variant": "",
       "size": 160,

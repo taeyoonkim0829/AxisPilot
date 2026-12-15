@@ -5,7 +5,7 @@ import { curveAt } from './curve'
 import { dwellPhase, jerkOf, moveProfile, samplePhases, type MoveProfile, type Phase } from './motionProfile'
 import { cylinderGuideFor, eagfLoads, guideAxisFor, guideChecks, guideFv, type GuideFit } from './guideSelection'
 import { connectingShaftFor, noShaftCheck, shaftChecks, type ShaftFit } from './shaftSelection'
-import { check, guidePositions, verticalForward, worstStatus, type Check, type Marking, type ParallelMode, type Requirements, type Settings, type Status } from './types'
+import { check, guidePositions, verticalForward, worstStatus, type Check, type ParallelMode, type Requirements, type Settings, type Status } from './types'
 
 export const G = 9.81
 /** N/mm², aluminium profile (Excel deflection sheet) */
@@ -184,15 +184,13 @@ export interface AxisOptions {
   clamping?: '1HL' | '1HR' | '2H' | null
   nipple?: boolean
   coating?: string | null
-  /** ELGT: Festo Korea special options (`Axis.saOptions`), only the combinations of its table; `special` when any
-   *  makes it a special type (…-SA, `number` its SA number where one exists); the central lubrication is a kit of its own */
+  /** ELGT: Festo Korea special options (`Axis.saOptions`), only the combinations of its RFQ table; `special` when any
+   *  makes it a special type (`number` its SA number where the table has one); the central lubrication is a kit of its own */
   sa?: {
     coating: 'CP1' | 'CP2' | null
     cover: boolean
     key: boolean
-    lubrication: 'LV' | 'LH' | null
-    affGrease: boolean
-    marking: Marking | null
+    lubrication: boolean
     special: boolean
     number: string | null
   } | null
@@ -349,31 +347,29 @@ export function axisOptions(axis: Axis, settings: Settings): AxisOptions | null 
     clamping,
     nipple: !!axis.lubricationNipple && settings.lubricationNipple,
     coating,
-    sa: saOptionsOf(axis, settings, coating),
+    sa: saOptionsOf(axis, settings, coating, slides.length > 0),
   }
 }
 
 /** The special options chosen that the axis offers, as Festo Korea's table combines them (`saOptions.combinations` of
  *  coating, PC, DK and AR): DK, then PC, then the Raydent coating are dropped until the choice is one of them (AR
- *  stays); null when none applies */
-function saOptionsOf(axis: Axis, settings: Settings, ar: string | null): AxisOptions['sa'] {
+ *  stays); none with an additional slide (the table has no such combination); null when none applies */
+function saOptionsOf(axis: Axis, settings: Settings, ar: string | null, slides: boolean): AxisOptions['sa'] {
   const sa = axis.saOptions
   if (!sa) return null
-  let coating = settings.saCoating !== 'none' && sa.coatings?.includes(settings.saCoating) ? settings.saCoating : null
-  let cover = !!sa.cover && settings.pcCover
-  let key = !!sa.key && settings.shaftKey
+  let coating = !slides && settings.saCoating !== 'none' && sa.coatings?.includes(settings.saCoating) ? settings.saCoating : null
+  let cover = !slides && !!sa.cover && settings.pcCover
+  let key = !slides && !!sa.key && settings.shaftKey
   const combo = () => [coating, cover && 'PC', key && 'DK', ar].filter(Boolean).join('-')
   const fits = () => !combo() || !sa.combinations || sa.combinations.includes(combo())
   if (!fits()) key = false
   if (!fits()) cover = false
   if (!fits()) coating = null
-  const lubrication = settings.centralLubrication !== 'none' && sa.lubrication?.includes(settings.centralLubrication) ? settings.centralLubrication : null
-  const affGrease = !!sa.affGrease && settings.affGrease
-  const marking = sa.marking && settings.marking !== 'none' ? settings.marking : null
-  const special = !!(coating || cover || key || (ar && sa.ar) || affGrease || marking)
+  const lubrication = !!sa.lubricationPart && settings.centralLubrication === true
+  const special = !!(coating || cover || key || (ar && sa.ar))
   if (!special && !lubrication) return null
-  const number = special && !affGrease && !marking ? (sa.numbers?.[combo()] ?? null) : null
-  return { coating, cover, key, lubrication, affGrease, marking, special, number }
+  const number = special ? (sa.numbers?.[combo()] ?? null) : null
+  return { coating, cover, key, lubrication, special, number }
 }
 
 /** Type code with the options in the data sheets' order: additional slides, (EGC-HD: the belt material), the
@@ -390,20 +386,9 @@ function optionCode(axis: Axis, template: string, options: AxisOptions | null): 
   if (options.protectedSlide) base = base.replace(/-GK$/, '-GP').replace(/-GV$/, '-GQ')
   const belt = options.belt ? options.belt.code : standard
   const sa = options.sa
-  // Festo Korea's special type (…-SA, ELGT-TB without -CS): its table's order, the legend's ZL / ZR, then AFF grease
-  // and the i-marking (their place and the AFF code assumed)
+  // Festo Korea's special type: the RFQ table's configured type (ELGT-TB without -CS), no additional slide
   if (sa?.special)
-    return [
-      base,
-      ...(sa.coating ? [sa.coating] : []),
-      ...(sa.cover ? ['PC'] : []),
-      ...(sa.key ? ['DK'] : []),
-      ...(options.coating ? [options.coating] : []),
-      ...options.slides,
-      ...(sa.affGrease ? ['AFF'] : []),
-      ...(sa.marking ? [sa.marking] : []),
-      'SA',
-    ].join('-')
+    return [base, ...(sa.coating ? [sa.coating] : []), ...(sa.cover ? ['PC'] : []), ...(sa.key ? ['DK'] : []), ...(options.coating ? [options.coating] : [])].join('-')
   return [
     base,
     ...options.slides,
@@ -436,8 +421,8 @@ export function optionDrawingCodes(axis: Axis, options: AxisOptions | null): str
     ...(options.encoder && axis.encoder ? [one({ encoder: axis.encoder.codes[0], encoderPosition: options.encoderPosition ?? null })] : []),
     ...(options.clamping ? [one({ clamping: options.clamping })] : []),
     ...(options.coating ? [one({ coating: options.coating })] : []),
-    // central lubrication: one file per size and side (the slide is the same for every pitch and stroke)
-    ...(options.sa?.lubrication ? [`${axis.typeCode.split('-…')[0]}-${options.sa.lubrication}`] : []),
+    // central lubrication: Festo Korea's file per size (the slide is the same for every pitch and stroke), filed as -LV
+    ...(options.sa?.lubrication ? [`${axis.typeCode.split('-…')[0]}-LV`] : []),
   ]
 }
 
@@ -1266,7 +1251,7 @@ export function evaluateAxis(
     info.push(
       options.sa.number
         ? { label: '특주 (SA)', value: Number.NaN, unit: '', note: 'SA 번호 {number} (Festo Korea)', noteArgs: { number: options.sa.number } }
-        : { label: '특주 (SA)', value: Number.NaN, unit: '', note: '신규 SA: ELGT SA RFQ로 견적 요청 (납기 약 5주)' },
+        : { label: '특주 (SA)', value: Number.NaN, unit: '', note: '신규 SA: ELGT SA RFQ로 견적 요청' },
     )
   if (sensing)
     info.push({

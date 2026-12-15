@@ -25,13 +25,13 @@ export function partRows(
   const nDrive = drive ? layout.motors : null
   return [
     [t('직교 축'), 'Festo', axis.order.model, axis.order.partNumber, nAxes, axis.status],
-    // ELGT central lubrication: a kit of the system order (Festo Korea's material number), not in the axis type code
+    // ELGT central lubrication: a kit of the system order, named and numbered as the RFQ's Center-Lub sheet lists it
     ...(axis.options?.sa?.lubrication
       ? ([
           [
             t('집중 급유 키트'),
             'Festo',
-            `${(axis.axis.typeCode ?? axis.axis.model).split('-…')[0]}-${axis.options.sa.lubrication}`,
+            (axis.axis.typeCode ?? axis.axis.model).split('-…')[0],
             axis.axis.saOptions?.lubricationPart ?? null,
             nAxes,
             null,
