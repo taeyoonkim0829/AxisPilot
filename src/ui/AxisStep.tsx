@@ -75,10 +75,7 @@ function LubricationHelp() {
     <HelpTip title={t('윤활 어댑터 C')}>
       <img className="help-image" src={lubeAdapterImage} alt="" />
       <ul className="help-list">
-        <li>{t('EGC 70–185, EGC-HD: 슬라이드 양 끝 윤활 어댑터, 집중 급유 연결')}</li>
-        <li>{t('형번 -C, 모듈 번호로 주문 (EGC-50 제외)')}</li>
-        <li>{t('축 치수는 같음, 추가 슬라이드는 어댑터만큼 길어져 작업 스트로크 감소')}</li>
-        <li>{t('보호형 슬라이드 GP/GQ, 쇼크 업소버와 함께 사용 불가')}</li>
+        <li>{t('C: 슬라이드 양 끝 윤활 어댑터, 집중 급유 연결')}</li>
       </ul>
     </HelpTip>
   )
@@ -202,9 +199,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <HelpTip title={t('슬라이드 보호')}>
                     <img className="help-image" src={protectedImage} alt="" />
                     <ul className="help-list">
-                      <li>{t('GP / GQ: 와이퍼 씰로 가이드 레일 청소 (EGC 70, 80, 120, EGC-HD 160, 220)')}</li>
-                      <li>{t('윤활 어댑터 C와 함께 사용 불가')}</li>
-                      <li>{t('하중 · 질량 데이터는 GK / GV와 같음')}</li>
+                      <li>{t('GP / GQ: 와이퍼 씰로 가이드 레일 청소')}</li>
                     </ul>
                   </HelpTip>
                 </>
@@ -242,10 +237,8 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                 <HelpTip title={t('클램핑 유닛')}>
                   <img className="help-image" src={clampingImage} alt="" />
                   <ul className="help-list">
-                    <li>{t('공압 해제, 스프링 클램핑 (-PN, EGC 80, 120, 185)')}</li>
+                    <li>{t('공압 해제, 스프링 클램핑 (-PN)')}</li>
                     <li>{t('1HL / 1HR: 1채널 좌 / 우, 2H: 2채널')}</li>
-                    <li>{t('작업 스트로크 감소: 1채널 87 / 124 / 131 mm, 2채널 174 / 248 / 262 mm')}</li>
-                    <li>{t('GV / GQ, 추가 슬라이드와 함께 사용 불가')}</li>
                   </ul>
                 </HelpTip>
               </>
@@ -311,9 +304,10 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                 <HelpTip title={t('변위 엔코더')}>
                   <img className="help-image" src={elgd ? elgdEncoderImage : hd ? hdEncoderImage : egcEncoderImage} alt="" />
                   <ul className="help-list">
-                    <li>{t('M1: 분해능 2.5 µm, M2: 10 µm (인크리멘탈, EGC 70–185, EGC-HD), 최대 속도 4 m/s')}</li>
-                    <li>{t('M3: 분해능 2.5 µm (인크리멘탈, ELGD), 최대 속도 7 m/s')}</li>
-                    <li>{t('EGC-HD, ELGD: 부착 위치 후방 B / 전방 F')}</li>
+                    <li>{t('M1: 인크리멘탈, 분해능 2.5 µm, 최대 속도 4 m/s')}</li>
+                    <li>{t('M2: 인크리멘탈, 분해능 10 µm, 최대 속도 4 m/s')}</li>
+                    <li>{t('M3: 인크리멘탈, 분해능 2.5 µm, 최대 속도 7 m/s')}</li>
+                    <li>{t('B / F: 부착 위치 후방 / 전방')}</li>
                   </ul>
                 </HelpTip>
               </>
@@ -341,7 +335,6 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <img className="help-image" src={nippleImage} alt="" />
                   <ul className="help-list">
                     <li>{t('GN: 슬라이드 윤활 니플 어댑터, 자동 급유 장치 연결 (니플은 별도)')}</li>
-                    <li>{t('형번 -GN, 모듈 번호로 주문')}</li>
                   </ul>
                 </HelpTip>
               </>
@@ -472,10 +465,8 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <img className="help-image" src={mountingImage} alt="" />
                   <ul className="help-list">
                     <li>{t('표준: 프로파일 슬롯 + 클램핑 조 (프로파일 마운팅 EAHF)')}</li>
-                    <li>{t('M: 프로파일 아랫면 나사 · 센터링 구멍에 직접 체결, 최대 스트로크 1000–1400 mm')}</li>
-                    <li>{t('M7: 모터 반대쪽 아랫면 + 앵글 키트 EAHM-E24-AK로 축 앞쪽에 부착 (ELGD-BS 60, 80, ELGD-BS-WD 100)')}</li>
-                    <li>{t('ELGT: 취부 옵션 없음')}</li>
-                    <li>{t('3D 도면: M은 M 사양 모델, M7은 표준 프로파일 모델')}</li>
+                    <li>{t('M: 프로파일 아랫면 나사 · 센터링 구멍에 직접 체결')}</li>
+                    <li>{t('M7: 모터 반대쪽 아랫면 + 앵글 키트 EAHM-E24-AK로 축 앞쪽에 부착')}</li>
                   </ul>
                 </HelpTip>
               </>
@@ -499,9 +490,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <ul className="help-list">
                     <li>{t('그림: 왼쪽 MUE, 오른쪽 EAHF-L5')}</li>
                     <li>{t('MUE: 프로파일 옆면을 클램프 (프로파일 마운팅)')}</li>
-                    <li>{t('EAHF-L5: 프로파일 아랫면 슬롯에 고정 (센터 서포트, EGC 70, 80, 120)')}</li>
-                    <li>{t('EGC 50, 185와 EGC-HD는 MUE')}</li>
-                    <li>{t('수량: 상세 설정의 지지 방식에 따름')}</li>
+                    <li>{t('EAHF-L5: 프로파일 아랫면 슬롯에 고정 (센터 서포트)')}</li>
                   </ul>
                 </HelpTip>
               </>
