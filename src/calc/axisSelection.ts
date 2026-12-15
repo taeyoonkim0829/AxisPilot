@@ -372,6 +372,30 @@ function saOptionsOf(axis: Axis, settings: Settings, ar: string | null, slides: 
   return { coating, cover, key, lubrication, special, number }
 }
 
+type SaChoice = Pick<Settings, 'saCoating' | 'pcCover' | 'shaftKey' | 'coating'>
+
+/** The special options with one of them changed and the others moved to the nearest combination of Festo Korea's
+ *  table that holds the change (fewest other changes; no option at all is always one); a special option (not AR)
+ *  clears the additional slide, which the table combines with none */
+export function withSaChoice(sa: Axis['saOptions'], settings: Settings, change: Partial<SaChoice>): Settings {
+  const next = { ...settings, ...change }
+  if (!sa?.combinations) return next
+  const parse = (combo: string): SaChoice => {
+    const t = combo ? combo.split('-') : []
+    return { saCoating: t.includes('CP2') ? 'CP2' : t.includes('CP1') ? 'CP1' : 'none', pcCover: t.includes('PC'), shaftKey: t.includes('DK'), coating: t.includes('AR') }
+  }
+  const fields = Object.keys(change) as (keyof SaChoice)[]
+  const others = (['saCoating', 'pcCover', 'shaftKey', 'coating'] as const).filter((f) => !fields.includes(f))
+  const fit = ['', ...sa.combinations]
+    .map(parse)
+    .filter((c) => fields.every((f) => c[f] === next[f]))
+    .map((c) => ({ c, cost: others.filter((f) => c[f] !== next[f]).length }))
+    .sort((a, b) => a.cost - b.cost)[0]?.c
+  if (!fit) return settings
+  const special = fit.saCoating !== 'none' || fit.pcCover || fit.shaftKey
+  return { ...next, ...fit, ...(special && fields.some((f) => f !== 'coating') ? { additionalSlide: 'none' as const } : {}) }
+}
+
 /** Type code with the options in the data sheets' order: additional slides, (EGC-HD: the belt material), the
  *  lubrication nipple / adapter, the mounting type, the encoder and its position, the clamping unit, the coating, then
  *  the belt material (its last position) and ELGT-TB's -CS */

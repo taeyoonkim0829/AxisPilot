@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { axes, brakingResistors, cables, controllers, gearboxes, guides, kits, motors, shafts } from '../data'
 import type { Axis, AxisFamily, DriveKind, Gearbox, Motor } from '../data/types'
-import { profileMountingCount, axisOptions, axisOrder, curveAt, evaluateAxis, guideLoads, memberLoads, minSlidePitch, optionDrawingCodes, parallelLayout, selectAxes, G, type AxisEvaluation } from './axisSelection'
+import { withSaChoice, profileMountingCount, axisOptions, axisOrder, curveAt, evaluateAxis, guideLoads, memberLoads, minSlidePitch, optionDrawingCodes, parallelLayout, selectAxes, G, type AxisEvaluation } from './axisSelection'
 import { attachController } from './controllerSelection'
 import { attachKit, findKits, kitAxisCode } from './kitSelection'
 import { evaluateDrive, gearboxOptionsFor, gearboxStatus, selectMotors, type DriveEvaluation } from './motorSelection'
@@ -387,6 +387,18 @@ describe('axis order options', () => {
     expect(order({ saCoating: 'CP2' }).partNumber).toBeNull()
     // no -SA option with an additional slide (none in the table): the slide's standard order
     expect(model({ additionalSlide: 'right', saCoating: 'CP2', pcCover: true })).toMatch(/^ELGT-BS-90-\d+-10P-ZR$/)
+    // a choice moves the others to the nearest combination of the table
+    const pick = (from: Partial<typeof defaultSettings>, change: Parameters<typeof withSaChoice>[2]) => {
+      const n = withSaChoice(bs.saOptions, { ...defaultSettings, ...from }, change)
+      return { saCoating: n.saCoating, pcCover: n.pcCover, shaftKey: n.shaftKey, coating: n.coating, additionalSlide: n.additionalSlide }
+    }
+    expect(pick({}, { pcCover: true })).toEqual({ saCoating: 'CP2', pcCover: true, shaftKey: false, coating: false, additionalSlide: 'none' })
+    expect(pick({ coating: true }, { pcCover: true })).toMatchObject({ saCoating: 'CP2', pcCover: true, coating: false })
+    expect(pick({ saCoating: 'CP2', pcCover: true, shaftKey: true }, { saCoating: 'none' })).toMatchObject({ pcCover: false, shaftKey: false })
+    expect(pick({ saCoating: 'CP1' }, { coating: true })).toMatchObject({ saCoating: 'none', coating: true })
+    expect(pick({ saCoating: 'CP2', pcCover: true }, { coating: true })).toMatchObject({ saCoating: 'CP2', pcCover: false, coating: true })
+    expect(pick({ additionalSlide: 'right' }, { shaftKey: true })).toMatchObject({ saCoating: 'CP2', shaftKey: true, additionalSlide: 'none' })
+    expect(pick({ additionalSlide: 'right' }, { coating: true }).additionalSlide).toBe('right')
     // the shaft + key takes Festo Korea's disk coupling kits (T46-S), never the jaw coupling kits of the standard shaft
     const keyed = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, families: ['ELGT'], saCoating: 'CP2', shaftKey: true })!
     expect(kitAxisCode(bs, keyed.options)).toBe('T46-S')

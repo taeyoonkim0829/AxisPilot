@@ -1,5 +1,5 @@
 import { Children, useState, type ReactNode } from 'react'
-import { minSlidePitch, slideAxes, type AxisEvaluation } from '../calc/axisSelection'
+import { minSlidePitch, slideAxes, withSaChoice, type AxisEvaluation } from '../calc/axisSelection'
 import { axes } from '../data'
 import type { AdditionalSlideSide, Settings } from '../calc/types'
 import type { AxisSeries, AxisMounting, DriveKind, SensorContact, SensorMaker, SensorOutput } from '../data/types'
@@ -147,8 +147,9 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
   const mounting = settings.axisMounting && mountings.includes(settings.axisMounting) ? settings.axisMounting : 'standard'
   const sides: AdditionalSlideSide[] = choices.some((a) => a.additionalSlide!.both) ? ['none', 'left', 'right', 'both'] : ['none', 'left', 'right']
   const slide = choices.length > 0 && sides.includes(settings.additionalSlide) ? settings.additionalSlide : 'none'
-  // the RFQ table combines no -SA option with an additional slide
-  const withSlide = elgt && slide !== 'none' ? t('추가 슬라이드와 함께 사용 불가') : null
+  // a special option picked moves the others to the nearest combination of Festo Korea's table (ELGT-BS or -TB)
+  const saTable = axes.find((a) => a.family === 'ELGT' && a.drive === (bsSa ? 'spindle' : 'belt'))?.saOptions
+  const pickSa = (change: Parameters<typeof withSaChoice>[2]) => onSettings(withSaChoice(saTable, settings, change))
   return (
     <div className="opt-cards">
       <Card title={t('슬라이드')}>
@@ -268,6 +269,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                     <li>{t('PC: 투명 PC 상부 커버 (형번 -PC)')}</li>
                     <li>{t('ELGT-BS: LM + BS 코팅과 함께만')}</li>
                     <li>{t('반사 방지 AR과 함께 사용 불가')}</li>
+                    <li>{t('조합이 안 되는 옵션은 선택 시 자동 변경 (추가 슬라이드 해제 포함)')}</li>
                   </ul>
                 </HelpTip>
               </>
@@ -277,12 +279,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               options={['off', 'on'] as const}
               value={settings.pcCover ? 'on' : 'off'}
               label={(v) => (v === 'off' ? t('미사용') : t('사용'))}
-              disabled={(v) =>
-                v === 'off'
-                  ? null
-                  : (withSlide ?? (settings.coating ? t('반사 방지 AR과 함께 사용 불가') : bsSa && settings.saCoating !== 'CP2' ? t('LM + BS 코팅과 함께만') : null))
-              }
-              onChange={(v) => onSettings({ ...settings, pcCover: v === 'on' })}
+              onChange={(v) => pickSa({ pcCover: v === 'on' })}
             />
           </Row>
         )}
@@ -398,6 +395,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <ul className="help-list">
                     <li>{t('표준: 조 커플링 허브, DK: 키 홈 축 + 키 (형번 -DK)')}</li>
                     <li>{t('LM + BS 코팅과 함께만')}</li>
+                    <li>{t('조합이 안 되는 옵션은 선택 시 자동 변경 (추가 슬라이드 해제 포함)')}</li>
                   </ul>
                 </HelpTip>
               </>
@@ -407,8 +405,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               options={['off', 'on'] as const}
               value={settings.shaftKey ? 'on' : 'off'}
               label={(v) => (v === 'off' ? t('표준') : t('키 샤프트'))}
-              disabled={(v) => (v === 'off' ? null : (withSlide ?? (settings.saCoating !== 'CP2' ? t('LM + BS 코팅과 함께만') : null)))}
-              onChange={(v) => onSettings({ ...settings, shaftKey: v === 'on' })}
+              onChange={(v) => pickSa({ shaftKey: v === 'on' })}
             />
           </Row>
         )}
@@ -435,8 +432,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               options={['standard', 'coated'] as const}
               value={settings.coating ? 'coated' : 'standard'}
               label={(v) => (v === 'standard' ? t('표준') : 'AR')}
-              disabled={(v) => (v === 'coated' && bsSa && settings.saCoating === 'CP1' ? t('LM 코팅과 함께 사용 불가') : null)}
-              onChange={(v) => onSettings({ ...settings, coating: v === 'coated', ...(v === 'coated' ? { pcCover: false } : {}) })}
+              onChange={(v) => pickSa({ coating: v === 'coated' })}
             />
           </Row>
         )}
@@ -463,8 +459,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               options={bsSa ? (['none', 'CP1', 'CP2'] as const) : (['none', 'CP1'] as const)}
               value={settings.saCoating === 'CP2' && !bsSa ? 'none' : (settings.saCoating ?? 'none')}
               label={(v) => (v === 'none' ? t('표준') : v === 'CP1' ? 'LM' : 'LM + BS')}
-              disabled={(v) => (v === 'none' ? null : (withSlide ?? (v === 'CP1' && bsSa && settings.coating ? t('반사 방지 AR과 함께 사용 불가') : null)))}
-              onChange={(saCoating) => onSettings({ ...settings, saCoating, ...(saCoating !== 'CP2' && bsSa ? { pcCover: false, shaftKey: false } : {}) })}
+              onChange={(saCoating) => pickSa({ saCoating })}
             />
           </Row>
         )}
