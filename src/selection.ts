@@ -65,7 +65,7 @@ export function computeSelection(req: Requirements, settings: Settings, picks: P
       : []
   // The user's gearbox pick in step 3, else the one the motor step recommends (its list row's)
   const listedDrive = gearboxOptions.find((o) => o.gearbox && o.gearbox.id === picks.gearboxId) ?? bestOption(gearboxOptions)
-  const kitMatch = selectedAxis && listedDrive ? findKits(selectedAxis.axis, listedDrive.motor, listedDrive.gearbox, kits, settings.kitType) : null
+  const kitMatch = selectedAxis && listedDrive ? findKits(selectedAxis.axis, listedDrive.motor, listedDrive.gearbox, kits, settings.kitType, selectedAxis.options) : null
   const kitEvals = listedDrive?.kits ?? []
   // The user's pick, else the drive's recommended kit
   const selectedKitEval = kitEvals.find((e) => e.kit.id === picks.kitId) ?? listedDrive?.kit ?? null

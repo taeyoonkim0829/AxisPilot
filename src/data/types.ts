@@ -124,6 +124,8 @@ export interface Axis {
     coatings?: ('CP1' | 'CP2')[]
     cover?: boolean
     key?: boolean
+    /** interface code of the shaft + key drive (-DK): Festo Korea's disk coupling kits (GT…M1B, GT160U…M1I) */
+    keyInterfaceCode?: string
     ar?: boolean
     combinations?: string[]
     numbers?: Record<string, string>

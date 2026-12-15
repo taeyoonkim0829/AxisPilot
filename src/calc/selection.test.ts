@@ -3,7 +3,7 @@ import { axes, brakingResistors, cables, controllers, gearboxes, guides, kits, m
 import type { Axis, AxisFamily, DriveKind, Gearbox, Motor } from '../data/types'
 import { profileMountingCount, axisOptions, axisOrder, curveAt, evaluateAxis, guideLoads, memberLoads, minSlidePitch, optionDrawingCodes, parallelLayout, selectAxes, G, type AxisEvaluation } from './axisSelection'
 import { attachController } from './controllerSelection'
-import { attachKit } from './kitSelection'
+import { attachKit, findKits, kitAxisCode } from './kitSelection'
 import { evaluateDrive, gearboxOptionsFor, gearboxStatus, selectMotors, type DriveEvaluation } from './motorSelection'
 import { moveProfile } from './motionProfile'
 import { comboInputs, shaftTooShort } from '../ui/comboInputs'
@@ -387,6 +387,14 @@ describe('axis order options', () => {
     expect(order({ saCoating: 'CP2' }).partNumber).toBeNull()
     // no -SA option with an additional slide (none in the table): the slide's standard order
     expect(model({ additionalSlide: 'right', saCoating: 'CP2', pcCover: true })).toMatch(/^ELGT-BS-90-\d+-10P-ZR$/)
+    // the shaft + key takes Festo Korea's disk coupling kits (T46-S), never the jaw coupling kits of the standard shaft
+    const keyed = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, families: ['ELGT'], saCoating: 'CP2', shaftKey: true })!
+    expect(kitAxisCode(bs, keyed.options)).toBe('T46-S')
+    expect(kitAxisCode(bs, evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, families: ['ELGT'] })!.options)).toBe('T46-90')
+    const emmt = motors.find((m) => m.interfaceCode === '60PA')!
+    const found = findKits(bs, emmt, null, kits, 'all', keyed.options).kits
+    expect(found.map((k) => k.product)).toEqual(['GT120A060M1B-1000'])
+    expect(found.every((k) => k.coupling === 'Disk')).toBe(true)
     // central lubrication: a kit of its own, the axis stays the standard product
     const lv = evaluateAxis(bs, { ...req, stroke: 500 }, { ...defaultSettings, centralLubrication: true })!
     expect(lv.order).toMatchObject({ model: 'ELGT-BS-90-500-10P', partNumber: '8124409' })

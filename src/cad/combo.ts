@@ -62,6 +62,8 @@ export interface ComboSelection {
   /** the profile mounting holding the axis (`AxisEvaluation.profileMounting`), placed by how the axis is supported (상세
    *  설정 지지 방식, `profileMountingPositions`); left out where the axis is held otherwise (a gantry's carried axes) */
   profileMounting?: { mounting: ProfileMounting; support: Settings['support'] } | null
+  /** ELGT-BS shaft + key (-DK): no model of its own, so the standard file is drawn without its jaw coupling hub */
+  keyShaft?: boolean
 }
 
 /** Drawings found for a selection; `missing` lists the parts without one (no assembly then). */
@@ -1255,7 +1257,11 @@ export async function comboParts(
       kitToWorld = turnAbout(kitToWorld, apply(axisToWorld, drive.origin), out, rotate(kitToWorld, kitMeta.window), sideVector(orientation.windowSide ?? 'up'))
     // the axis's coupling hub meshing with the kit's (its jaws between the kit hub's)
     const hub = axisMeta.coupling
-    if (hub && kitMeta.coupling?.count === hub.count && !at.otherSide && !mirror)
+    if (hub && sel.keyShaft) {
+      const pd = definitionByName(file, hub.part)
+      const rep = pd != null ? shapeOf(file, pd) : null
+      if (rep != null) file = withoutInstances(file, placementIdsOf(file, rep))
+    } else if (hub && kitMeta.coupling?.count === hub.count && !at.otherSide && !mirror)
       file = turnHub(file, hub, drive, rotate(invert(axisToWorld), rotate(kitToWorld, kitMeta.coupling.jaw)))
     const parts: (AssemblyPart & { role: PartRole })[] = [
       { role: 'axis', name: sel.axisModel, file, transform: axisToWorld },

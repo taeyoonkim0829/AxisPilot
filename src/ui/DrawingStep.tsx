@@ -232,6 +232,7 @@ export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, 
                       })
                     : t('추가 슬라이드 {codes} 포함, 슬라이드 중심 간격 {pitch} mm', { codes: axis!.options.slides.join(' + '), pitch: axis!.options.pitches.map((p) => Math.round(p * 1000)).join(' / ') })
                   : null,
+                selection.keyShaft ? t('키 샤프트 모델 없음: 표준 축 모델에서 조 커플링 허브를 빼고 그림') : null,
                 found.mountingMissing ? t('취부 {code} 모델 없음: 표준 프로파일로 그림', { code: selection.mounting! }) : null,
                 ((drawn) => (drawn.length ? t('옵션 {codes} 포함 (PARTdataManager 모델)', { codes: drawn.join(', ') }) : null))([
                   // EGC-BS MR: its own file

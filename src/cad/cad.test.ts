@@ -824,6 +824,19 @@ describe('combination', () => {
     expect(tb.some((p) => /^E07795368/.test(p.name))).toBe(true)
   }, 120000)
 
+  it('draws an ELGT-BS shaft + key (-DK) with a disk coupling kit and without the axis jaw hub', async () => {
+    const kitFile = 'data/kits/Festo/Drawings/SA/GT120A060M1B-1000.stp'
+    const sel: ComboSelection = { ...selection(500), kit: kits.find((k) => k.product === 'GT120A060M1B-1000')!, keyShaft: true }
+    const own = [files[0], kitFile, files[2]].map((p) => ({ ...parseDrawingPath(p)!, url: p, meta: metas[`../../${p.replace(/\.stp$/, '.json')}`] ?? null }))
+    const found = comboDrawings(sel, own)
+    const names = async (keyShaft: boolean) =>
+      (await meshBox((await buildCombo({ ...sel, keyShaft }, found, { mounting: 'floor', cog: { x: 0, y: 0, z: 0 } }, load)).step)).parts.map((p) => p.name)
+    expect((await names(false)).some((n) => n.includes('EAMC-30-GB16'))).toBe(true)
+    const keyed = await names(true)
+    expect(keyed.some((n) => n.includes('EAMC-30-GB16'))).toBe(false)
+    expect(keyed.some((n) => n.includes('SDWC-42C'))).toBe(true)
+  }, 120000)
+
   it('senses an ELGT-BS with the EAPM-L9 lug on the slide side and the switches in the profile slot [1]', async () => {
     const sensing = sensingFor(selection(500).axis, sensors, { sensorOutput: 'PNP', limitContact: 'NC', homeContact: 'NO' })!
     expect(sensing.lug?.partNumber).toBe('8119853')

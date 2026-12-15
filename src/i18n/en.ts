@@ -284,6 +284,7 @@ export const en: Record<string, string> = {
   '반사 방지 AR과 함께 사용 불가': 'Not with anti-reflection AR',
   'PC 커버': 'PC cover',
   '키 샤프트': 'Keyed shaft',
+  '키 샤프트 모델 없음: 표준 축 모델에서 조 커플링 허브를 빼고 그림': 'No keyed shaft model: drawn from the standard axis model without its jaw coupling hub',
   '집중 급유': 'Central lubrication',
   '클램핑 유닛': 'Clamping unit',
   '공압 해제, 스프링 클램핑 (-PN, EGC 80, 120, 185)': 'Spring clamping, released by compressed air (-PN, EGC 80, 120, 185)',

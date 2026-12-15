@@ -1,6 +1,6 @@
 // Motor–axis mounting kit lookup by mechanical interface code, and the kit checks.
 import type { Axis, Gearbox, Kit, Motor } from '../data/types'
-import type { AxisEvaluation } from './axisSelection'
+import type { AxisEvaluation, AxisOptions } from './axisSelection'
 import { motorTorqueFn, type DriveEvaluation } from './motorSelection'
 import { check, worstStatus, type Check, type Settings, type Status } from './types'
 
@@ -18,8 +18,19 @@ export interface KitMatch {
 }
 
 
-export function findKits(axis: Axis, motor: Motor, gearbox: Gearbox | null, all: Kit[], kitType: Settings['kitType'] = 'all'): KitMatch {
-  const axisCode = axis.interfaceCode
+/** The axis's interface code for its kits: the shaft + key (-DK) takes Festo Korea's disk coupling kits, not the jaw ones */
+export const kitAxisCode = (axis: Axis, options: AxisOptions | null = null) =>
+  (options?.sa?.key && axis.saOptions?.keyInterfaceCode) || axis.interfaceCode
+
+export function findKits(
+  axis: Axis,
+  motor: Motor,
+  gearbox: Gearbox | null,
+  all: Kit[],
+  kitType: Settings['kitType'] = 'all',
+  options: AxisOptions | null = null,
+): KitMatch {
+  const axisCode = kitAxisCode(axis, options)
   const motorCode = gearbox ? gearbox.interfaceCode : motor.interfaceCode
   const matches =
     axisCode && motorCode
@@ -167,7 +178,7 @@ export function withKitInertia(drive: DriveEvaluation, kit: KitEvaluation | null
  * The drive's status then includes the kit: the recommended kit's verdict, or `warn` when no kit matches.
  */
 export function attachKit(axisEval: AxisEvaluation, drive: DriveEvaluation, all: Kit[], settings: Settings): DriveEvaluation {
-  const match = findKits(axisEval.axis, drive.motor, drive.gearbox, all, settings.kitType)
+  const match = findKits(axisEval.axis, drive.motor, drive.gearbox, all, settings.kitType, axisEval.options)
   const evaluated = orderKits(match.kits).map((k) => evaluateKit(axisEval, drive, k, settings))
   // Prefer a standard kit the data sheet values verify, then a development kit with a standard kit's data, then any
   const passing = evaluated.filter((e) => e.status !== 'fail')

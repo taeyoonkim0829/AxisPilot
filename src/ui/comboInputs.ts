@@ -69,6 +69,7 @@ export function comboInputs(
           ...(optionDrawingCodes(axis.axis, axis.options).length ? { options: optionDrawingCodes(axis.axis, axis.options) } : {}),
           ...(axis.options?.clamping ? { clampLength: axis.options.extension } : {}),
           ...(axis.options?.encoderPosition ? { encoderPosition: axis.options.encoderPosition } : {}),
+          ...(axis.options?.sa?.key ? { keyShaft: true } : {}),
           ...(support && axis.profileMounting ? { profileMounting: { mounting: axis.profileMounting, support } } : {}),
         }
       : null
@@ -100,6 +101,7 @@ export const comboKey = (selection: ComboSelection, req: Requirements, twin: Twi
     selection.stroke,
     selection.extraSlides?.map((s) => `${s.side}@${s.pitch}`).join('+') ?? '',
     selection.options?.join('+') ?? '',
+    selection.keyShaft ? 'DK' : '',
     selection.motor.id,
     selection.gearbox?.id,
     selection.kit.id,
