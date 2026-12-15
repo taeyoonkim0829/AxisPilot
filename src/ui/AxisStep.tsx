@@ -8,7 +8,7 @@ import mountingImage from '../../images/help_axis_mounting.webp'
 import raydentImage from '../../images/help_elgt_raydent.webp'
 import pcCoverImage from '../../images/help_elgt_pc_cover.webp'
 import shaftKeyImage from '../../images/help_elgt_shaft_key.webp'
-import shaftPlainImage from '../../images/help_elgt_shaft_plain.webp'
+import shaftJawImage from '../../images/help_elgt_shaft_jaw.webp'
 import arImage from '../../images/help_elgt_ar.webp'
 import nippleImage from '../../images/help_elgd_nipple.webp'
 import elgdEncoderImage from '../../images/help_elgd_encoder.webp'
@@ -391,12 +391,12 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                 <HelpTip title={t('구동축')}>
                   <HelpFigures
                     figures={[
-                      { src: shaftPlainImage, caption: t('평축') },
+                      { src: shaftJawImage, caption: t('표준 (조 커플링)') },
                       { src: shaftKeyImage, caption: t('키 축 DK') },
                     ]}
                   />
                   <ul className="help-list">
-                    <li>{t('평축: 표준, DK: 키 홈 축 + 키 (형번 -DK)')}</li>
+                    <li>{t('표준: 조 커플링 허브, DK: 키 홈 축 + 키 (형번 -DK)')}</li>
                     <li>{t('LM + BS 코팅과 함께만')}</li>
                   </ul>
                 </HelpTip>
@@ -406,7 +406,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             <RadioGroup
               options={['off', 'on'] as const}
               value={settings.shaftKey ? 'on' : 'off'}
-              label={(v) => (v === 'off' ? t('평축') : t('키 축 DK'))}
+              label={(v) => (v === 'off' ? t('표준 (조 커플링)') : t('키 축 DK'))}
               disabled={(v) => (v === 'off' ? null : (withSlide ?? (settings.saCoating !== 'CP2' ? t('LM + BS 코팅과 함께만') : null)))}
               onChange={(v) => onSettings({ ...settings, shaftKey: v === 'on' })}
             />
