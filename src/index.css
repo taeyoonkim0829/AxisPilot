@@ -780,6 +780,29 @@ h3 {
   padding-left: 18px;
 }
 
+/* pictures side by side (e.g. plain and keyed shaft), each with its caption */
+.help-figures {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.help-figures figure {
+  margin: 0;
+}
+
+.help-figures .help-image {
+  margin-bottom: 4px;
+}
+
+.help-figures figcaption {
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
 .help-pop .help-image {
   max-height: 160px;
   margin-bottom: 2px;

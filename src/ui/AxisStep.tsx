@@ -8,6 +8,16 @@ import mountingImage from '../../images/help_axis_mounting.webp'
 import raydentImage from '../../images/help_elgt_raydent.webp'
 import pcCoverImage from '../../images/help_elgt_pc_cover.webp'
 import shaftKeyImage from '../../images/help_elgt_shaft_key.webp'
+import shaftPlainImage from '../../images/help_elgt_shaft_plain.webp'
+import arImage from '../../images/help_elgt_ar.webp'
+import nippleImage from '../../images/help_elgd_nipple.webp'
+import elgdEncoderImage from '../../images/help_elgd_encoder.webp'
+import egcEncoderImage from '../../images/help_egc_encoder.webp'
+import hdEncoderImage from '../../images/help_egc_hd_encoder.webp'
+import protectedImage from '../../images/help_egc_protected.webp'
+import lubeAdapterImage from '../../images/help_egc_lube_adapter.webp'
+import clampingImage from '../../images/help_egc_clamping.webp'
+import egcMountingImage from '../../images/help_egc_mounting.webp'
 import lubricationImage from '../../images/help_elgt_lubrication.webp'
 import { statusRank, useSort } from './useSort'
 import { useT } from '../i18n'
@@ -45,10 +55,25 @@ const beltKey = (series: 'ELGD' | 'EGC' | 'EGC-HD') => (series === 'EGC-HD' ? 'E
 const beltLabel: Record<string, string> = { PU2: 'PU2', PU1: 'PU1 FDA', CR: '클로로프렌' }
 const mountingLabel: Record<'standard' | AxisMounting, string> = { standard: '표준', M: '직접 체결 M', M7: '전면 사용 M7' }
 
+/** Pictures side by side in a help, each with its caption */
+function HelpFigures({ figures }: { figures: { src: string; caption: string }[] }) {
+  return (
+    <div className="help-figures">
+      {figures.map((f) => (
+        <figure key={f.src}>
+          <img className="help-image" src={f.src} alt="" />
+          <figcaption>{f.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+  )
+}
+
 function LubricationHelp() {
   const t = useT()
   return (
     <HelpTip title={t('윤활 어댑터 C')}>
+      <img className="help-image" src={lubeAdapterImage} alt="" />
       <ul className="help-list">
         <li>{t('EGC 70–185, EGC-HD: 슬라이드 양 끝 윤활 어댑터, 집중 급유 연결')}</li>
         <li>{t('형번 -C, 모듈 번호로 주문 (EGC-50 제외)')}</li>
@@ -173,6 +198,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                 <>
                   {t('슬라이드 보호')}
                   <HelpTip title={t('슬라이드 보호')}>
+                    <img className="help-image" src={protectedImage} alt="" />
                     <ul className="help-list">
                       <li>{t('GP / GQ: 와이퍼 씰로 가이드 레일 청소 (EGC 70, 80, 120, EGC-HD 160, 220)')}</li>
                       <li>{t('윤활 어댑터 C와 함께 사용 불가')}</li>
@@ -212,6 +238,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               <>
                 {t('클램핑 유닛')}
                 <HelpTip title={t('클램핑 유닛')}>
+                  <img className="help-image" src={clampingImage} alt="" />
                   <ul className="help-list">
                     <li>{t('공압 해제, 스프링 클램핑 (-PN, EGC 80, 120, 185)')}</li>
                     <li>{t('1HL / 1HR: 1채널 좌 / 우, 2H: 2채널')}</li>
@@ -287,6 +314,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               <>
                 {t('변위 엔코더')}
                 <HelpTip title={t('변위 엔코더')}>
+                  <img className="help-image" src={elgd ? elgdEncoderImage : hd ? hdEncoderImage : egcEncoderImage} alt="" />
                   <ul className="help-list">
                     <li>{t('M1: 분해능 2.5 µm, M2: 10 µm (인크리멘탈, EGC 70–185, EGC-HD), 최대 속도 4 m/s')}</li>
                     <li>{t('M3: 분해능 2.5 µm (인크리멘탈, ELGD), 최대 속도 7 m/s')}</li>
@@ -315,6 +343,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               <>
                 {t('윤활')}
                 <HelpTip title={t('윤활')}>
+                  <img className="help-image" src={nippleImage} alt="" />
                   <ul className="help-list">
                     <li>{t('GN: 슬라이드 윤활 니플 어댑터, 자동 급유 장치 연결 (니플은 별도)')}</li>
                     <li>{t('형번 -GN, 모듈 번호로 주문')}</li>
@@ -360,9 +389,14 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               <>
                 {t('구동축')}
                 <HelpTip title={t('구동축')}>
-                  <img className="help-image" src={shaftKeyImage} alt="" />
+                  <HelpFigures
+                    figures={[
+                      { src: shaftPlainImage, caption: t('평축') },
+                      { src: shaftKeyImage, caption: t('키 축 DK') },
+                    ]}
+                  />
                   <ul className="help-list">
-                    <li>{t('표준: 조 커플링 허브, DK: 키 홈 축 (형번 -DK)')}</li>
+                    <li>{t('평축: 표준, DK: 키 홈 축 + 키 (형번 -DK)')}</li>
                     <li>{t('LM + BS 코팅과 함께만')}</li>
                   </ul>
                 </HelpTip>
@@ -384,9 +418,11 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
           <Row
             label={
               <>
-                {t('코팅')}
-                <HelpTip title={t('코팅')}>
+                {t('반사 방지 코팅')}
+                <HelpTip title={t('반사 방지 코팅')}>
+                  <img className="help-image" src={arImage} alt="" />
                   <ul className="help-list">
+                    <li>{t('그림: 왼쪽 표준, 오른쪽 AR')}</li>
                     <li>{t('AR: 반사 방지 흑색 코팅 (외부 표면)')}</li>
                     <li>{t('ELGT-BS: 데이터시트 옵션, 주문 코드로 주문, LM 코팅과 함께 사용 불가')}</li>
                     <li>{t('ELGT-TB: 특주 (SA), PC 커버와 함께 사용 불가')}</li>
@@ -398,7 +434,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             <RadioGroup
               options={['standard', 'coated'] as const}
               value={settings.coating ? 'coated' : 'standard'}
-              label={(v) => (v === 'standard' ? t('표준') : t('반사 방지 AR'))}
+              label={(v) => (v === 'standard' ? t('표준') : 'AR')}
               disabled={(v) => (v === 'coated' && bsSa && settings.saCoating === 'CP1' ? t('LM 코팅과 함께 사용 불가') : null)}
               onChange={(v) => onSettings({ ...settings, coating: v === 'coated', ...(v === 'coated' ? { pcCover: false } : {}) })}
             />
@@ -474,7 +510,9 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               <>
                 {t('EGC 취부')}
                 <HelpTip title={t('EGC 취부')}>
+                  <img className="help-image" src={egcMountingImage} alt="" />
                   <ul className="help-list">
+                    <li>{t('그림: 왼쪽 MUE, 오른쪽 EAHF-L5')}</li>
                     <li>{t('MUE: 프로파일 옆면을 클램프 (프로파일 마운팅)')}</li>
                     <li>{t('EAHF-L5: 프로파일 아랫면 슬롯에 고정 (센터 서포트, EGC 70, 80, 120)')}</li>
                     <li>{t('EGC 50, 185와 EGC-HD는 MUE')}</li>
