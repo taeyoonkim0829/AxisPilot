@@ -262,7 +262,6 @@ export const en: Record<string, string> = {
   '반사 방지 코팅': 'Anti-reflective coating',
   '그림: 왼쪽 표준, 오른쪽 AR': 'Picture: standard left, AR right',
   '그림: 왼쪽 MUE, 오른쪽 EAHF-L5': 'Picture: MUE left, EAHF-L5 right',
-  '스핀들 서포트와 함께 사용 불가': 'Not with the ball screw support',
   'ELGT-BS: LM + BS 코팅과 함께만': 'ELGT-BS: with the LM + BS coating only',
   '축과 별도 품목 (집중 급유 키트, 자재번호), 축 형번은 그대로': 'A separate item (central lubrication kit, material number); the axis type code stays the same',
   'AR: 반사 방지 흑색 코팅 (외부 표면)': 'AR: black anti-reflection coating (outer surfaces)',

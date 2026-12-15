@@ -159,12 +159,13 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               options={sides}
               value={supportOnly ? 'none' : slide}
               label={(v) => t(slideLabel[v])}
-              disabled={(v) => (v !== 'none' && supportOnly ? t('스핀들 서포트와 함께 사용 불가') : null)}
               onChange={(v) =>
                 onSettings({
                   ...settings,
                   additionalSlide: v,
                   ...(v !== 'none' ? { clamping: 'none' as const } : {}),
+                  // ELGD takes no additional slide with the ball screw support: the slide picked turns it off
+                  ...(v !== 'none' && supportOnly ? { spindleSupport: false } : {}),
                   ...(v !== 'none' && elgt ? { saCoating: 'none' as const, pcCover: false, shaftKey: false } : {}),
                 })
               }
