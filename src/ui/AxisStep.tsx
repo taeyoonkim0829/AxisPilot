@@ -268,9 +268,6 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <img className="help-image" src={pcCoverImage} alt="" />
                   <ul className="help-list">
                     <li>{t('PC: 투명 PC 상부 커버 (형번 -PC)')}</li>
-                    <li>{t('ELGT-BS: LM + BS 코팅과 함께만')}</li>
-                    <li>{t('반사 방지 AR과 함께 사용 불가')}</li>
-                    <li>{t('조합이 안 되는 옵션은 선택 시 자동 변경 (추가 슬라이드 해제 포함)')}</li>
                   </ul>
                 </HelpTip>
               </>
@@ -367,7 +364,6 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <img className="help-image" src={lubricationImage} alt="" />
                   <ul className="help-list">
                     <li>{t('슬라이드 옆면 급유 블록 + 니플, 튜브로 슬라이드 양 끝 급유')}</li>
-                    <li>{t('축과 별도 품목 (집중 급유 키트, 자재번호), 축 형번은 그대로')}</li>
                   </ul>
                 </HelpTip>
               </>
@@ -394,9 +390,8 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                     ]}
                   />
                   <ul className="help-list">
-                    <li>{t('표준: 조 커플링 허브, DK: 키 홈 축 + 키 (형번 -DK)')}</li>
-                    <li>{t('LM + BS 코팅과 함께만')}</li>
-                    <li>{t('조합이 안 되는 옵션은 선택 시 자동 변경 (추가 슬라이드 해제 포함)')}</li>
+                    <li>{t('표준: 조 커플링 허브')}</li>
+                    <li>{t('키 샤프트: 키 홈 축 + 키 (형번 -DK)')}</li>
                   </ul>
                 </HelpTip>
               </>
@@ -422,8 +417,6 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <ul className="help-list">
                     <li>{t('그림: 왼쪽 표준, 오른쪽 AR')}</li>
                     <li>{t('AR: 반사 방지 흑색 코팅 (외부 표면)')}</li>
-                    <li>{t('ELGT-BS: 데이터시트 옵션, 주문 코드로 주문, LM 코팅과 함께 사용 불가')}</li>
-                    <li>{t('ELGT-TB: 특주 (SA), PC 커버와 함께 사용 불가')}</li>
                   </ul>
                 </HelpTip>
               </>
@@ -447,10 +440,6 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <ul className="help-list">
                     <li>{t('LM: LM 레일 흑색 코팅 (형번 -CP1)')}</li>
                     <li>{t('LM + BS: LM 레일 + 볼스크류 (형번 -CP2)')}</li>
-                    <li>{t('ELGT-TB: LM만')}</li>
-                    <li>{t('ELGT-BS: LM은 반사 방지 AR과 함께 사용 불가')}</li>
-                    <li>{t('SA 번호: LM 단독만 기존 번호, 그 외 신규 SA (RFQ)')}</li>
-                    <li>{t('질량 · 계산 변화 없음')}</li>
                   </ul>
                 </HelpTip>
               </>
