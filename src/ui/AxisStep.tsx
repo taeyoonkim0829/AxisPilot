@@ -391,8 +391,8 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                 <HelpTip title={t('구동축')}>
                   <HelpFigures
                     figures={[
-                      { src: shaftJawImage, caption: t('표준 (조 커플링)') },
-                      { src: shaftKeyImage, caption: t('키 축 DK') },
+                      { src: shaftJawImage, caption: t('표준') },
+                      { src: shaftKeyImage, caption: t('키 샤프트') },
                     ]}
                   />
                   <ul className="help-list">
@@ -406,7 +406,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             <RadioGroup
               options={['off', 'on'] as const}
               value={settings.shaftKey ? 'on' : 'off'}
-              label={(v) => (v === 'off' ? t('표준 (조 커플링)') : t('키 축 DK'))}
+              label={(v) => (v === 'off' ? t('표준') : t('키 샤프트'))}
               disabled={(v) => (v === 'off' ? null : (withSlide ?? (settings.saCoating !== 'CP2' ? t('LM + BS 코팅과 함께만') : null)))}
               onChange={(v) => onSettings({ ...settings, shaftKey: v === 'on' })}
             />
