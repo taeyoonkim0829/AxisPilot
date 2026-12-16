@@ -183,6 +183,8 @@ export interface Settings {
   /** EGC (not EGC-HD) mounting: the profile mountings MUE on the profile's sides or the central supports EAHF-L5
    *  under it (sizes 70, 80, 120; the others take MUE) */
   egcMounting: 'MUE' | 'EAHF-L5'
+  /** ELGT (BS, TB) profile mounting: EAHF-L2-45-P (53 mm long) or the short EAHF-L2-45-P-S (19 mm) */
+  elgtMounting: 'EAHF-L2-45-P' | 'EAHF-L2-45-P-S'
   /** EGC: order the lubrication adapter C (`Axis.lubricationAdapter`) */
   lubricationAdapter: boolean
   /** EGC, EGC-HD: the protected slide GP / GQ in place of GK / GV (`Axis.protectedSlide`; not with C) */
@@ -252,6 +254,7 @@ export const defaultSettings: Settings = {
   beltMaterial: { ELGD: 'PU2', EGC: null },
   axisMounting: null,
   egcMounting: 'MUE',
+  elgtMounting: 'EAHF-L2-45-P',
   lubricationAdapter: false,
   protectedSlide: false,
   motorSide: 'ML',

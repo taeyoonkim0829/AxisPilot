@@ -229,6 +229,16 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             </Row>
           </div>
         )}
+        {elgt && (
+          <Row label={t('ELGT 취부')}>
+            <RadioGroup
+              options={['EAHF-L2-45-P', 'EAHF-L2-45-P-S'] as const}
+              value={settings.elgtMounting ?? 'EAHF-L2-45-P'}
+              label={(v) => v}
+              onChange={(v) => onSettings({ ...settings, elgtMounting: v })}
+            />
+          </Row>
+        )}
         {egc && (
           <Row
             label={

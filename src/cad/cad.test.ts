@@ -1679,6 +1679,14 @@ describe('profile mountings', () => {
     }
     const span = Math.max(...jaws.map((j) => j.hi[0])) - Math.min(...jaws.map((j) => j.lo[0]))
     expect(span).toBeCloseTo(684, 0)
+    // the short EAHF-L2-45-P-S chosen: the same hole spacing, 19 mm long
+    const short = await build('ELGT-BS-90-…20P', files[0], 'EAMM-A-T46-60P', 500, 'floor', { elgtMounting: 'EAHF-L2-45-P-S' })
+    expect([...short.names]).toEqual(['EAHF-L2-45-P-S'])
+    const s = short.jaws.filter((j) => /EAHF-L2-45-P-S/.test(j.name))
+    expect(s).toHaveLength(4)
+    expect(Math.max(...s.map((j) => Math.max(Math.abs(j.lo[1]), Math.abs(j.hi[1]))))).toBeCloseTo(115.6 / 2, 0)
+    for (const j of s) expect(j.hi[0] - j.lo[0]).toBeCloseTo(19, 0)
+    expect(Math.max(...s.map((j) => j.hi[0])) - Math.min(...s.map((j) => j.lo[0]))).toBeCloseTo(684, 0)
   }, 120000)
 
   it('draws MUE clamp pairs on EGC and EGC-HD at the size\'s hole spacing, or the central support EAHF-L5 under the EGC profile', async () => {

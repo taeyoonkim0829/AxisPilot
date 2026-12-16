@@ -184,6 +184,7 @@ export const en: Record<string, string> = {
   'M: 프로파일 아랫면 나사 · 센터링 구멍에 직접 체결': 'M: screwed directly to the threads and centring holes on the profile underside',
   'M7: 모터 반대쪽 아랫면 + 앵글 키트 EAHM-E24-AK로 축 앞쪽에 부착': 'M7: underside at the end away from the motor + angle kit EAHM-E24-AK, mounted at the front of the axis',
   'EGC 취부': 'EGC mounting',
+  'ELGT 취부': 'ELGT mounting',
   'MUE: 프로파일 옆면을 클램프 (프로파일 마운팅)': 'MUE: clamps the profile at its sides (profile mounting)',
   'EAHF-L5: 프로파일 아랫면 슬롯에 고정 (센터 서포트)': 'EAHF-L5: fixed in the slots on the profile underside (central support)',
   '센터 서포트': 'Central support',
