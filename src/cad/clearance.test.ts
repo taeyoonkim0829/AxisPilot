@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { yEndClashes, type BodyMesh } from './clearance'
+import { driveClashes, yEndClashes, type BodyMesh } from './clearance'
 import type { ComboPart } from './combo'
 import type { Vec3 } from './step'
 
@@ -49,5 +49,20 @@ describe('Y end clearance', () => {
   it('checks the gantry kit on the Y slide too', () => {
     const plate = cube(2, [-120, -60, -120], [-100, 60, 200])
     expect(yEndClashes(parts, [xProfile, plate], { ...y, stroke: 800 }).map((c) => c.moving)).toEqual(['Y–Z plate'])
+  })
+})
+
+describe('drive clearance', () => {
+  const single: ComboPart[] = [
+    { role: 'axis', name: 'cylinder', transform: identity },
+    { role: 'kit', name: 'kit', transform: identity },
+    { role: 'motor', name: 'motor', transform: identity },
+  ]
+  // a cylinder body along x at y −40…40; the parallel kit's motor beside it, its flange reaching to y = edge
+  const body = cube(0, [0, -40, -40], [400, 40, 40])
+  const motor = (edge: number) => cube(2, [20, edge, -60], [200, edge + 130, 60])
+  it('finds a motor reaching into the axis body beside it', () => {
+    expect(driveClashes(single, [body, motor(45)])).toEqual([])
+    expect(driveClashes(single, [body, motor(33)])).toEqual([{ drive: 'motor', axis: 'cylinder' }])
   })
 })

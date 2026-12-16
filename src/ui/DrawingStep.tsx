@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { bracketCount, type AxisEvaluation } from '../calc/axisSelection'
 import type { DriveEvaluation } from '../calc/motorSelection'
 import type { Requirements, Settings } from '../calc/types'
@@ -18,6 +18,7 @@ import {
   type ComboOptions,
   type PartRole,
 } from '../cad/combo'
+import { driveClashes } from '../cad/clearance'
 import { shaftDrawingFor, type AxisMeta, type Drawing, type KitMeta } from '../cad/drawings'
 import type { Kit } from '../data/types'
 import { useT } from '../i18n'
@@ -153,6 +154,22 @@ export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, 
     buildCombo(selection!, found!, req, loadText, { ...sides, twinDrive: twinPosition, twinFacing: facing }, twin),
     cog,
   )
+  // a parallel kit puts the motor (and gearbox) alongside the axis: checked on the meshes once per combination
+  const [clashes, setClashes] = useState<{ key: string; list: { drive: string; axis: string }[] } | null>(null)
+  useEffect(() => {
+    if (!ready || !key || !parallel) return
+    let cancelled = false
+    state
+      .meshes()
+      .then(({ combo, meshes }) => {
+        if (!cancelled) setClashes({ key, list: driveClashes(combo.parts, meshes) })
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [key, ready, parallel]) // eslint-disable-line react-hooks/exhaustive-deps -- once per combination
+  const driveClash = parallel && clashes?.key === key ? clashes.list : []
   const partsName = (c: { parts: { name: string }[] }) => c.parts.map((p) => p.name).join('_')
   // the drawing's title and notes (the PDF in the app language, the DXF in English)
   const dxfTitle = (c: { name: string }, tr: NoteTranslator) => {
@@ -336,6 +353,7 @@ export function DrawingStep({ no, axis, drive, kit, req: input, sides, onSides, 
       ...(twinMotor ? assemblyWarnings(twinSides, parallel, cylinder) : []),
       // a parallel kit's motor lies alongside the profile on its side
       ...(encoderSide && sensorSide === encoderSide ? ['센서가 변위 엔코더와 같은 쪽에 있어 엔코더 홀더와 간섭합니다. 센서 취부 방향이나 엔코더 부착 위치를 바꾸세요.'] : []),
+      ...driveClash.map((c) => t('{drive} ↔ {axis} 간섭: 병렬 키트의 축간 거리가 모터 크기에 비해 짧습니다. 직렬 키트나 더 작은 모터를 쓰세요.', c)),
       ...(parallel && sensorSide === sides.kitSide ? ['센서가 병렬 키트의 모터 쪽에 있어 모터와 간섭할 수 있습니다. 센서 취부 방향이나 키트 조립 방향을 바꾸세요.'] : []),
     ]),
   ]

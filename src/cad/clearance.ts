@@ -131,6 +131,17 @@ function crossings(from: Body, d: Vec3, into: Body, e: Vec3): number {
   return n
 }
 
+/** do the bodies run into each other, `m` moved by d? */
+function meet(m: Body, d: Vec3, b: Body): boolean {
+  const o: Vec3 = [0, 0, 0]
+  return (
+    crossings(m, d, b, o) >= MIN_POINTS ||
+    crossings(b, o, m, d) >= MIN_POINTS ||
+    pointsInside(m, d, b, o) >= MIN_POINTS ||
+    pointsInside(b, o, m, d) >= MIN_POINTS
+  )
+}
+
 /**
  * Bodies the Y slide carries that run into the fixed ones with the slide at either end of its travel (from where it is
  * drawn, `offset` mm along `travel` from the middle). Moving: the Z axis's parts and the gantry kits on the Y slide.
@@ -152,17 +163,30 @@ export function yEndClashes(parts: ComboPart[], meshes: BodyMesh[], y: { travel:
       for (const b of f) {
         const key = `${end}|${parts[m.mesh.part].name}|${parts[b.mesh.part].name}`
         if (seen.has(key) || !overlaps(m, d, b)) continue
-        const o: Vec3 = [0, 0, 0]
-        if (
-          crossings(m, d, b, o) >= MIN_POINTS ||
-          crossings(b, o, m, d) >= MIN_POINTS ||
-          pointsInside(m, d, b, o) >= MIN_POINTS ||
-          pointsInside(b, o, m, d) >= MIN_POINTS
-        ) {
+        if (meet(m, d, b)) {
           seen.add(key)
           out.push({ end, moving: parts[m.mesh.part].name, fixed: parts[b.mesh.part].name })
         }
       }
   }
+  return out
+}
+
+/**
+ * The drive train (gearbox, motor) running into the axis or its guide beside it: a parallel kit's motor alongside the
+ * profile or cylinder body. Pairs of part names (drive, axis), each once.
+ */
+export function driveClashes(parts: ComboPart[], meshes: BodyMesh[]): { drive: string; axis: string }[] {
+  const bodies = meshes.map(box)
+  const drive = bodies.filter((b) => ['motor', 'gearbox'].includes(parts[b.mesh.part]?.role))
+  const axis = bodies.filter((b) => ['axis', 'guide'].includes(parts[b.mesh.part]?.role))
+  const out: { drive: string; axis: string }[] = []
+  const o: Vec3 = [0, 0, 0]
+  for (const m of drive)
+    for (const b of axis) {
+      const pair = { drive: parts[m.mesh.part].name, axis: parts[b.mesh.part].name }
+      if (out.some((c) => c.drive === pair.drive && c.axis === pair.axis) || !overlaps(m, o, b) || !meet(m, o, b)) continue
+      out.push(pair)
+    }
   return out
 }
