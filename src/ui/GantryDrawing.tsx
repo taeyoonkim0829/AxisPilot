@@ -4,7 +4,7 @@ import type { Settings } from '../calc/types'
 import type { AxisAdapter } from '../data/types'
 import type { GantryAxis } from '../calc/gantry'
 import type { ComboOptions } from '../cad/combo'
-import { yEndClashes, type EndClash } from '../cad/clearance'
+import { driveClashes, yEndClashes, type EndClash } from '../cad/clearance'
 import { adapterDrawingFor, bracketDrawingUrl, mountingDrawingFor, type BeamMeta, type Drawing } from '../cad/drawings'
 import { beamTooShort, buildGantry, type GantryAxisDrawing, type GantryJointDrawing } from '../cad/gantry'
 import { useT } from '../i18n'
@@ -103,14 +103,14 @@ export function GantryDrawing({
       loadText,
     ),
   )
-  const [clearance, setClearance] = useState<{ key: string; clashes: EndClash[] | null } | null>(null)
+  const [clearance, setClearance] = useState<{ key: string; clashes: EndClash[] | null; drives?: { drive: string; axis: string }[] } | null>(null)
   useEffect(() => {
     if (!ready || !key) return
     let cancelled = false
     state
       .meshes()
       .then(({ combo, meshes }) => {
-        if (!cancelled) setClearance({ key, clashes: combo.y ? yEndClashes(combo.parts, meshes, combo.y) : [] })
+        if (!cancelled) setClearance({ key, clashes: combo.y ? yEndClashes(combo.parts, meshes, combo.y) : [], drives: driveClashes(combo.parts, meshes) })
       })
       .catch(() => {
         if (!cancelled) setClearance({ key, clashes: null })
@@ -120,6 +120,7 @@ export function GantryDrawing({
     }
   }, [key, ready]) // eslint-disable-line react-hooks/exhaustive-deps -- once per combination
   const current = clearance?.key === key ? clearance.clashes : undefined
+  const drives = clearance?.key === key ? (clearance.drives ?? []) : []
   const yStroke = inputs.find((i) => i.a === 'y')?.selection?.stroke
   const name = () => `Gantry_${gantry.config.toUpperCase()}_${inputs.map((i) => i.selection!.axisModel).join('_')}`
   const title = (c: { name: string }, tr: NoteTranslator) => [
@@ -262,6 +263,11 @@ export function GantryDrawing({
               {t('조합 키트가 없는 결합이 있어 조합축 도면을 만들지 않습니다: {pairs}. 축 크기나 계열을 바꿔 키트가 있는 조합을 고르거나 브래킷을 따로 설계하세요.', {
                 pairs: kitless.map((k) => (k.drawing ? `${k.pair} (${t('키트 도면 없음')})` : k.pair)).join(', '),
               })}
+            </p>
+          )}
+          {ready && drives.length > 0 && (
+            <p className="warn-text">
+              {t('도면 위치에서 구동부가 다른 축과 간섭합니다: {pairs}. 모터 위치나 조립 방향을 바꾸세요.', { pairs: drives.map((c) => `${c.drive} ↔ ${c.axis}`).join(', ') })}
             </p>
           )}
           {ready && current === undefined && <p className="muted small-print">{t('Y축 행정 끝 위치의 간섭을 검사하는 중…')}</p>}

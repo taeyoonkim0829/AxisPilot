@@ -173,19 +173,21 @@ export function yEndClashes(parts: ComboPart[], meshes: BodyMesh[], y: { travel:
 }
 
 /**
- * The drive train (gearbox, motor) running into the axis or its guide beside it: a parallel kit's motor alongside the
- * profile or cylinder body. Pairs of part names (drive, axis), each once.
+ * The drive trains running into an axis or guide as drawn: a parallel kit's motor alongside its own profile or
+ * cylinder body; in a gantry also a carried axis's kit, gearbox or motor reaching into the axis below it (a kit is
+ * only checked against the other axes': it sits on its own axis's head). Pairs of part names (drive, axis), each once.
  */
 export function driveClashes(parts: ComboPart[], meshes: BodyMesh[]): { drive: string; axis: string }[] {
   const bodies = meshes.map(box)
-  const drive = bodies.filter((b) => ['motor', 'gearbox'].includes(parts[b.mesh.part]?.role))
+  const drive = bodies.filter((b) => ['motor', 'gearbox', 'kit'].includes(parts[b.mesh.part]?.role))
   const axis = bodies.filter((b) => ['axis', 'guide'].includes(parts[b.mesh.part]?.role))
+  const ownKit = (m: Body, b: Body) => parts[m.mesh.part].role === 'kit' && parts[m.mesh.part].axis === parts[b.mesh.part].axis
   const out: { drive: string; axis: string }[] = []
   const o: Vec3 = [0, 0, 0]
   for (const m of drive)
     for (const b of axis) {
       const pair = { drive: parts[m.mesh.part].name, axis: parts[b.mesh.part].name }
-      if (out.some((c) => c.drive === pair.drive && c.axis === pair.axis) || !overlaps(m, o, b) || !meet(m, o, b)) continue
+      if (ownKit(m, b) || out.some((c) => c.drive === pair.drive && c.axis === pair.axis) || !overlaps(m, o, b) || !meet(m, o, b)) continue
       out.push(pair)
     }
   return out

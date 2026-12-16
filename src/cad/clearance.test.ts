@@ -66,3 +66,20 @@ describe('drive clearance', () => {
     expect(driveClashes(single, [body, motor(33)])).toEqual([{ drive: 'motor', axis: 'cylinder' }])
   })
 })
+
+describe('gantry drive clearance', () => {
+  const g: ComboPart[] = [
+    { role: 'axis', name: 'X axis', transform: identity, axis: 'x' },
+    { role: 'axis', name: 'Y axis', transform: identity, axis: 'y' },
+    { role: 'kit', name: 'Y kit', transform: identity, axis: 'y' },
+    { role: 'motor', name: 'Y motor', transform: identity, axis: 'y' },
+  ]
+  // X profile along x, z −90…0; the Y axis above it with its kit on its head, the motor hanging down into the X profile
+  const x = cube(0, [-1000, -65, -90], [130, 65, 0])
+  const yAxis = cube(1, [-110, -800, 30], [-20, 0, 170])
+  const kit = cube(2, [-115, -80, 20], [-15, 20, 60]) // on the Y head, reaching into it a little (its own axis: not checked)
+  it('finds a carried axis motor reaching into the axis below, not the kit on its own axis', () => {
+    expect(driveClashes(g, [x, yAxis, kit, cube(3, [-150, -80, -290], [-15, 20, 20])])).toEqual([{ drive: 'Y motor', axis: 'X axis' }])
+    expect(driveClashes(g, [x, yAxis, kit, cube(3, [-150, 5, 30], [-15, 100, 300])])).toEqual([])
+  })
+})

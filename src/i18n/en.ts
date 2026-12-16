@@ -755,6 +755,8 @@ export const en: Record<string, string> = {
   '센서 취부 방향': 'Sensor mounting side',
   '센서가 변위 엔코더와 같은 쪽에 있어 엔코더 홀더와 간섭합니다. 센서 취부 방향이나 엔코더 부착 위치를 바꾸세요.':
     'The sensors are on the same side as the displacement encoder and interfere with its holder. Change the sensor mounting side or the encoder attachment position.',
+  '도면 위치에서 구동부가 다른 축과 간섭합니다: {pairs}. 모터 위치나 조립 방향을 바꾸세요.':
+    'As drawn, a drive runs into another axis: {pairs}. Change the motor position or the assembly direction.',
   '{drive} ↔ {axis} 간섭: 병렬 키트의 축간 거리가 모터 크기에 비해 짧습니다. 직렬 키트나 더 작은 모터를 쓰세요.':
     '{drive} ↔ {axis} clash: the parallel kit\'s centre distance is too short for the motor. Use an axial kit or a smaller motor.',
   '센서가 병렬 키트의 모터 쪽에 있어 모터와 간섭할 수 있습니다. 센서 취부 방향이나 키트 조립 방향을 바꾸세요.':

@@ -26,7 +26,7 @@ from cadgen import read_scene
 from cadgen.geometry import overlap_volume
 
 LIMIT_MM3 = 1.0  # an overlap below this is contact or numerical noise
-SLIDE = re.compile(r"TB1-{4,}|---\(high_?(0_)?s\)|---\(highs\)")
+SLIDE = re.compile(r"(TB|BS)1-{4,}|---\(high_?(0_)?s\)|---\(highs\)")
 HARDWARE = re.compile(r"ISO|DIN|M\d+x\d|GUK|NBR", re.I)
 
 
