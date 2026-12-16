@@ -1664,6 +1664,23 @@ describe('profile mountings', () => {
     expect((await elgd(500, null)).jaws).toHaveLength(0)
   }, 120000)
 
+  it('draws EAHF-L2-45-P on ELGT moved apart to the size\'s hole spacing, flush with the profile proper', async () => {
+    // ELGT-BS-90: B3 103 (B1 115.6 overall) from the file's 58, a pair at each end of the 684 mm profile proper
+    const elgt = await build('ELGT-BS-90-…20P', files[0], 'EAMM-A-T46-60P', 500, 'floor')
+    expect(elgt.held).toMatchObject({ model: 'EAHF-L2-45-P', spacing: 103 })
+    expect(elgt.combo.parts.filter((p) => p.name === 'EAHF-L2-45-P')).toHaveLength(2)
+    const jaws = elgt.jaws.filter((j) => /EAHF-L2-45-P/.test(j.name))
+    expect(jaws).toHaveLength(4)
+    expect(Math.max(...jaws.map((j) => Math.max(Math.abs(j.lo[1]), Math.abs(j.hi[1]))))).toBeCloseTo(115.6 / 2, 0)
+    // beside the 90 profile, the lip over its side
+    for (const j of jaws) {
+      expect(j.lo[2]).toBeCloseTo(elgt.profile.lo[2], 0)
+      expect(Math.min(Math.abs(j.lo[1]), Math.abs(j.hi[1]))).toBeLessThan(45)
+    }
+    const span = Math.max(...jaws.map((j) => j.hi[0])) - Math.min(...jaws.map((j) => j.lo[0]))
+    expect(span).toBeCloseTo(684, 0)
+  }, 120000)
+
   it('draws MUE clamp pairs on EGC and EGC-HD at the size\'s hole spacing, or the central support EAHF-L5 under the EGC profile', async () => {
     // EGC-70: MUE-70/80 as filed (B3 79), the clamps' lips over the profile's lower side grooves
     const egc70 = await build('EGC-70-...-TB-KF-GK', 'data/axes/Festo/Drawings/EGC/3012494_EGC-70-500-TB-KF-0H-GK.stp', 'EAMM-A-L38-60P-G2', 500, 'floor')

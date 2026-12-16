@@ -221,13 +221,16 @@ export interface ProfileMounting {
 }
 const clampPair = (model: string, partNumber: string, mass: number, length: number, fileSpacing: number) => (spacing: number): ProfileMounting => ({ model, partNumber, mass, length, spacing, fileSpacing })
 const EAHF_E24 = clampPair('EAHF-E24-60-P', '8197132', 0.071, 70, 72.5)
+// ELGT-BS / ELGT-TB data sheets: one type for every size (B3 103 / 133 / 173); its file is set to B3 58
+const EAHF_L2 = clampPair('EAHF-L2-45-P', '4835728', 0.035, 53, 58)
 const MUE_50 = clampPair('MUE-50', '558042', 0.02, 40, 54)
 const MUE_70 = clampPair('MUE-70/80', '558043', 0.08, 52, 79)
 const MUE_120 = clampPair('MUE-120/185', '558044', 0.29, 90, 135)
 const centralSupport = (model: string, partNumber: string, mass: number, length: number): ProfileMounting => ({ model, partNumber, mass, length, spacing: null, fileSpacing: null })
 /** by series (EGC: by the choice) and size */
-const PROFILE_MOUNTINGS: Record<'ELGD' | 'EGC-HD' | Settings['egcMounting'], Record<number, ProfileMounting>> = {
+const PROFILE_MOUNTINGS: Record<'ELGD' | 'ELGT' | 'EGC-HD' | Settings['egcMounting'], Record<number, ProfileMounting>> = {
   ELGD: { 60: EAHF_E24(72.5), 80: EAHF_E24(92.5), 100: EAHF_E24(112.5), 120: EAHF_E24(132.5) },
+  ELGT: { 90: EAHF_L2(103), 120: EAHF_L2(133), 160: EAHF_L2(173) },
   MUE: { 50: MUE_50(54), 70: MUE_70(79), 80: MUE_70(92), 120: MUE_120(135), 185: MUE_120(201) },
   'EGC-HD': { 125: MUE_70(134), 160: MUE_70(172), 220: MUE_120(239) },
   'EAHF-L5': {
@@ -243,6 +246,7 @@ export function profileMountingFor(axis: Axis, settings: Pick<Settings, 'egcMoun
   const size = axis.size ?? 0
   const series = axisSeries(axis)
   if (series === 'ELGD') return options?.mounting ? null : (PROFILE_MOUNTINGS.ELGD[size] ?? null)
+  if (series === 'ELGT') return PROFILE_MOUNTINGS.ELGT[size] ?? null
   if (series === 'EGC-HD') return PROFILE_MOUNTINGS['EGC-HD'][size] ?? null
   if (series === 'EGC') return (settings.egcMounting === 'EAHF-L5' ? PROFILE_MOUNTINGS['EAHF-L5'][size] : null) ?? PROFILE_MOUNTINGS.MUE[size] ?? null
   return null
