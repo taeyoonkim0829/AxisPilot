@@ -292,12 +292,13 @@
       "coupling": "Jaw",
       "special": false,
       "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "transmissibleTorque": 4.4,
+      "ratio": 1,
       "efficiency": null,
       "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "mass": 0.26,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-K38-70A|K38|70A",
@@ -311,12 +312,13 @@
       "coupling": "Jaw",
       "special": false,
       "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "transmissibleTorque": 4.4,
+      "ratio": 1,
       "efficiency": null,
       "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "mass": 0.2,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-L48-70A|L48|70A",
@@ -389,13 +391,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.145,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.26,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-K48-60G|K48|60G",
@@ -408,13 +411,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.145,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.3,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-K48-100A|K48|100A",
@@ -428,12 +432,13 @@
       "coupling": "Jaw",
       "special": false,
       "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "transmissibleTorque": 17,
+      "ratio": 1,
       "efficiency": null,
       "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "mass": 0.8,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-L62-100A|L62|100A",
@@ -506,12 +511,13 @@
       "coupling": "Jaw",
       "special": false,
       "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "transmissibleTorque": 47,
+      "ratio": 1,
       "efficiency": null,
       "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "mass": 0.78,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-K62-80G|K62|80G",
@@ -525,12 +531,13 @@
       "coupling": "Jaw",
       "special": false,
       "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "transmissibleTorque": 47,
+      "ratio": 1,
       "efficiency": null,
       "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "mass": 0.79,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-L95-140A|L95|140A",
@@ -583,12 +590,13 @@
       "coupling": "Jaw",
       "special": false,
       "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "transmissibleTorque": 150,
+      "ratio": 1,
       "efficiency": null,
       "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "mass": 2.67,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-L27-57A|L27|57A",
@@ -622,12 +630,13 @@
       "coupling": "Jaw",
       "special": false,
       "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "transmissibleTorque": 3.6,
+      "ratio": 1,
       "efficiency": null,
       "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "mass": 0.13,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-K38-87A|K38|87A",
@@ -641,12 +650,13 @@
       "coupling": "Jaw",
       "special": false,
       "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "transmissibleTorque": 4.4,
+      "ratio": 1,
       "efficiency": null,
       "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "mass": 0.38,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-K48-87A|K48|87A",
@@ -659,13 +669,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.145,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.4,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-P4-28B-42A|P4-28B|42A",
@@ -918,13 +929,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 6.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.13,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-P10-38A-55A|P10-38A|55A",
@@ -937,13 +949,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.13,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-P8-38A-70A|P8-38A|70A",
@@ -976,13 +989,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.2,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-P8-38A-87A|P8-38A|87A",
@@ -2074,13 +2088,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.21,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-D32-40P-S1|D32|40P",
@@ -2354,12 +2369,13 @@
       "coupling": "Jaw",
       "special": false,
       "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "transmissibleTorque": 17,
+      "ratio": 1,
       "efficiency": null,
       "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "mass": 0.45,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-P6-38A-60P|P6-38A|60P",
@@ -2432,13 +2448,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.19,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-S62-60G-G2|S62|60G",
@@ -3970,13 +3987,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.046,
+      "transmissibleTorque": 4.4,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.417,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-L38-72GA|L38|72GA",
@@ -4269,13 +4287,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.39,
+      "transmissibleTorque": 17,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 6000,
+      "mass": 0.79,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-L48-90GA|L48|90GA",
@@ -5228,13 +5247,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.39,
+      "transmissibleTorque": 17,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 6000,
+      "mass": 1.022,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-M48-90GA|M48|90GA",
@@ -5907,13 +5927,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.39,
+      "transmissibleTorque": 17,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 6000,
+      "mass": 1.378,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-N48-90GA|N48|90GA",
@@ -6086,13 +6107,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 1.51,
+      "transmissibleTorque": 47,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 5500,
+      "mass": 1.755,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-N80-90GA|N80|90GA",
@@ -6485,13 +6507,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0019,
+      "transmissibleTorque": 0.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 0.067,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-V25-35A|V25|35AB",
@@ -6504,13 +6527,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0019,
+      "transmissibleTorque": 0.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 0.067,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-T42-60R|T42-60|60R",
@@ -7002,13 +7026,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.203,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-P8-38A-70AA|P8-38A|70AB",
@@ -7021,13 +7046,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0587,
+      "transmissibleTorque": 12.5,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 8000,
+      "mass": 0.203,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-S38-50GA|S38|50GA",
