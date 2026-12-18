@@ -7420,13 +7420,14 @@
       "window": false,
       "coupling": "Jaw",
       "special": false,
-      "inertia": null,
-      "transmissibleTorque": null,
-      "ratio": null,
+      "inertia": 0.0028,
+      "transmissibleTorque": 1.1,
+      "ratio": 1,
       "efficiency": null,
-      "maxSpeed": null,
-      "mass": null,
-      "length": null
+      "maxSpeed": 10000,
+      "mass": 0.049,
+      "length": null,
+      "dataSource": null
     },
     {
       "id": "EAMM-A-N48-80PB|N48|80PB",
