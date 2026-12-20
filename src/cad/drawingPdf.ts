@@ -2,12 +2,13 @@ import { jsPDF } from 'jspdf'
 import { layoutSheet, type DrawingInput } from './dxf'
 
 // The KS drawing sheet of `layoutSheet` as a PDF page of the sheet's size, printed at its scale (1:1 paper mm):
-// black lines, thick ones at their width, thin ones 0.13 mm. Text in Malgun Gothic
+// black lines, thick ones at their width, thin ones 0.09 mm. Text in Malgun Gothic
 // read from the user's own fonts: Microsoft's licence does not let the site ship it; where the browser cannot
 // give it (no Local Font Access, permission refused, not installed), the bundled Pretendard (SIL OFL). jsPDF embeds
 // only the glyphs used.
 
-const THIN = 0.13
+// half the thick 0.18 (KS B 0001 thick : thin at least 2 : 1), below the ISO 128 series' 0.13 on purpose: the user found 0.25 / 0.13 too heavy
+const THIN = 0.09
 /** cap height of the fonts as a share of the font size */
 const CAP = 0.72
 const PT_PER_MM = 72 / 25.4
