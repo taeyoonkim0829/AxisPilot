@@ -368,7 +368,7 @@ export function AxisOptionFilters({ settings, onSettings, selected, quick = fals
             <RadioGroup
               options={['off', 'on'] as const}
               value={settings.centralLubrication === true ? 'on' : 'off'}
-              label={(v) => (v === 'off' ? t('미사용') : t('사용'))}
+              label={(v) => (v === 'off' ? t('미적용') : t('적용'))}
               onChange={(v) => onSettings({ ...settings, centralLubrication: v === 'on' })}
             />
           </Row>
