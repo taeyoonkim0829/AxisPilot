@@ -85,7 +85,7 @@ export function QuickDrawingWorkspace() {
   const kit = kitList.find((k) => k.id === kitId) ?? kitList[0] ?? null
 
   const req: Requirements = { stroke, velocity: 0.1, acceleration: 1, jerk: 0, payload: 0, cog: { x: 0, y: 0, z: 0 }, mounting, press: defaultPress }
-  // the axis step's order options (additional slide, lubrication, mounting, sensors …), shown for the picked axis's series and drive
+  // the axis step's order options (additional slide, central lubrication, lubrication, mounting, sensors), shown for the picked axis's series and drive
   const settings: Settings = axis ? { ...options, families: [axisSeries(axis)], drives: [axis.drive] } : options
   const axisEval = axis && stroke > 0 ? evaluateAxis(axis, req, settings, shafts, guides, sensors) : null
   const drive = axisEval && motor ? evaluateDrive(axisEval, motor, gearbox, settings) : null
@@ -146,7 +146,7 @@ export function QuickDrawingWorkspace() {
               <header className="step-head">
                 <h2>{t('축 옵션')}</h2>
               </header>
-              <AxisOptionFilters settings={settings} onSettings={setOptions} selected={axisEval} />
+              <AxisOptionFilters settings={settings} onSettings={setOptions} selected={axisEval} quick />
             </section>
           )}
           <DrawingStep no={4} axis={axisEval} drive={drive} kit={kit} req={req} sides={sides} onSides={setSides} cog={false} support="floor" />

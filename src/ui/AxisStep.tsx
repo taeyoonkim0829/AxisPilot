@@ -108,8 +108,11 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
  * PU1/PU2, EGC-TB-KF chloroprene/PU2; mounting type: ELGD; EGC GP / GQ, ML / MR, M1 / M2, clamping unit) and the position
  * sensing, as rows of the option sheet, shown while such axes are in the list.
  */
-export function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'settings' | 'onSettings'> & { selected: AxisEvaluation | null }) {
+/** `quick` (퀵 드로잉): only the options the drawing shows by choice: additional slide, central lubrication, lubrication
+ *  nipple, mounting and sensors */
+export function AxisOptionFilters({ settings, onSettings, selected, quick = false }: Pick<Props, 'settings' | 'onSettings'> & { selected: AxisEvaluation | null; quick?: boolean }) {
   const t = useT()
+  const full = !quick
   // the spacing cannot go below the slides' own lengths: 0 (the default) shows the selected axis's minimum, a value
   // below it is marked (the calculation takes the minimum)
   const min = selected ? minSlidePitch(selected.axis, settings.lubricationAdapter) : null
@@ -190,7 +193,7 @@ export function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props
             )}
           </Row>
         )}
-        {(egc || hd) && (
+        {full && (egc || hd) && (
           <div className="opt-pair">
             <Row
               label={
@@ -229,7 +232,7 @@ export function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props
             </Row>
           </div>
         )}
-        {egc && (
+        {full && egc && (
           <Row
             label={
               <>
@@ -252,7 +255,7 @@ export function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props
             />
           </Row>
         )}
-        {sa && (
+        {full && sa && (
           <Row
             label={
               <>
@@ -276,7 +279,7 @@ export function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props
         )}
       </Card>
       <Card title={t('구동 · 계측')}>
-        {egc && settings.drives.includes('spindle') && (
+        {full && egc && settings.drives.includes('spindle') && (
           <Row label={t('모터 부착 위치')}>
             <RadioGroup
               options={['ML', 'MR'] as const}
@@ -286,7 +289,7 @@ export function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props
             />
           </Row>
         )}
-        {settings.drives.includes('spindle') && (elgd || egc || hd) && (
+        {full && settings.drives.includes('spindle') && (elgd || egc || hd) && (
           <Row label={t('스핀들 서포트')}>
             <RadioGroup
               options={['off', 'on'] as const}
@@ -296,7 +299,7 @@ export function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props
             />
           </Row>
         )}
-        {(egc || hd || elgd) && (
+        {full && (egc || hd || elgd) && (
           <Row
             label={
               <>
@@ -370,7 +373,7 @@ export function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props
             />
           </Row>
         )}
-        {bsSa && (
+        {full && bsSa && (
           <Row
             label={
               <>
@@ -400,7 +403,7 @@ export function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props
         )}
       </Card>
       <Card title={t('설치')}>
-        {elgt && (
+        {full && elgt && (
           <Row
             label={
               <>
@@ -423,7 +426,7 @@ export function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props
             />
           </Row>
         )}
-        {sa && (
+        {full && sa && (
           <Row
             label={
               <>
@@ -446,7 +449,7 @@ export function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props
             />
           </Row>
         )}
-        {shown.map((family) => (
+        {(full ? shown : []).map((family) => (
           <Row key={family} label={t('{family} 벨트', { family })}>
             <RadioGroup
               options={beltOptions[beltKey(family)]}
