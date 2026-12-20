@@ -126,7 +126,7 @@ export function QuickDrawingWorkspace() {
                   options={kitList.map((k) => k.id)}
                   text={(id) => {
                     const k = kitList.find((x) => x.id === id)!
-                    return `${k.product} · ${t(k.type === 'axial' ? '직렬' : '병렬')}${k.special ? ' · SA' : ''}`
+                    return `${k.product} · ${t(k.type === 'axial' ? '직렬' : '병렬')}${k.window ? ` · ${t('견시창')}` : ''}${k.special ? ' · SA' : ''}`
                   }}
                   onChange={setKitId}
                 />
