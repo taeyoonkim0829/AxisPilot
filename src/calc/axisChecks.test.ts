@@ -19,7 +19,7 @@ const infoOf = (ev: ReturnType<typeof run>, label: string) => ev.info.find((i) =
 describe('deflection', () => {
   it('is a simply supported beam with the moving mass in the middle and the axis weight spread', () => {
     // ELGT-BS-90, floor: Iy 631000 mm⁴, E 70000 N/mm²; supported every 1000 mm (shorter than the axis)
-    const ev = run('ELGT-BS-90-…20P', {}, { supportSpan: 1000, support: 'ends' })
+    const ev = run('ELGT-BS-90-…20P', {}, { supportSpan: 1000, support: 'ends', elgtMounting: 'profile' })
     const L = 1000
     const EI = 70000 * 631000
     const length = 500 + 230 // stroke + base length
@@ -31,7 +31,7 @@ describe('deflection', () => {
   })
 
   it('is a cantilever with the moving mass at the free end and the overhang weight spread', () => {
-    const ev = run('ELGT-BS-90-…20P', {}, { supportSpan: 400, support: 'cantilever' })
+    const ev = run('ELGT-BS-90-…20P', {}, { supportSpan: 400, support: 'cantilever', elgtMounting: 'profile' })
     const L = 400
     const EI = 70000 * 631000
     const point = infoOf(ev, '이동 질량').value * 9.81

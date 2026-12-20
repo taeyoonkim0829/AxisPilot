@@ -1666,7 +1666,7 @@ describe('profile mountings', () => {
 
   it('draws EAHF-L2-45-P on ELGT moved apart to the size\'s hole spacing, flush with the profile proper', async () => {
     // ELGT-BS-90: B3 103 (B1 115.6 overall) from the file's 58, a pair at each end of the 684 mm profile proper
-    const elgt = await build('ELGT-BS-90-…20P', files[0], 'EAMM-A-T46-60P', 500, 'floor')
+    const elgt = await build('ELGT-BS-90-…20P', files[0], 'EAMM-A-T46-60P', 500, 'floor', { elgtMounting: 'profile' })
     expect(elgt.held).toMatchObject({ model: 'EAHF-L2-45-P', spacing: 103 })
     expect(elgt.combo.parts.filter((p) => p.name === 'EAHF-L2-45-P')).toHaveLength(2)
     const jaws = elgt.jaws.filter((j) => /EAHF-L2-45-P/.test(j.name))

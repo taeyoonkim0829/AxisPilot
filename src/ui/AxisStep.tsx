@@ -229,16 +229,6 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             </Row>
           </div>
         )}
-        {elgt && (
-          <Row label={t('ELGT 취부')}>
-            <RadioGroup
-              options={['floor', 'profile'] as const}
-              value={settings.elgtMounting === 'floor' ? 'floor' : 'profile'}
-              label={(v) => (v === 'floor' ? t('바닥') : t('프로파일'))}
-              onChange={(v) => onSettings({ ...settings, elgtMounting: v })}
-            />
-          </Row>
-        )}
         {egc && (
           <Row
             label={
@@ -511,6 +501,16 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               value={settings.egcMounting ?? 'MUE'}
               label={(v) => v}
               onChange={(v) => onSettings({ ...settings, egcMounting: v })}
+            />
+          </Row>
+        )}
+        {elgt && (
+          <Row label={t('ELGT 취부')}>
+            <RadioGroup
+              options={['floor', 'profile'] as const}
+              value={settings.elgtMounting === 'floor' ? 'floor' : 'profile'}
+              label={(v) => (v === 'floor' ? t('바닥') : t('프로파일'))}
+              onChange={(v) => onSettings({ ...settings, elgtMounting: v })}
             />
           </Row>
         )}

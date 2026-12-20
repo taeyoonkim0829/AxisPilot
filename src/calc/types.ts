@@ -254,7 +254,7 @@ export const defaultSettings: Settings = {
   beltMaterial: { ELGD: 'PU2', EGC: null },
   axisMounting: null,
   egcMounting: 'MUE',
-  elgtMounting: 'profile',
+  elgtMounting: 'floor',
   lubricationAdapter: false,
   protectedSlide: false,
   motorSide: 'ML',
