@@ -208,7 +208,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               <RadioGroup
                 options={['standard', 'protected'] as const}
                 value={settings.protectedSlide ? 'protected' : 'standard'}
-                label={(v) => (v === 'standard' ? t('표준') : t('보호형'))}
+                label={(v) => (v === 'standard' ? t('미적용') : t('적용'))}
                 onChange={(v) => onSettings({ ...settings, protectedSlide: v === 'protected', ...(v === 'protected' ? { lubricationAdapter: false } : {}) })}
               />
             </Row>
@@ -223,7 +223,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
               <RadioGroup
                 options={['standard', 'C'] as const}
                 value={settings.lubricationAdapter ? 'C' : 'standard'}
-                label={(v) => (v === 'standard' ? t('미사용') : t('사용'))}
+                label={(v) => (v === 'standard' ? t('미적용') : t('적용'))}
                 onChange={(v) => onSettings({ ...settings, lubricationAdapter: v === 'C', ...(v === 'C' ? { protectedSlide: false } : {}) })}
               />
             </Row>
@@ -269,7 +269,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             <RadioGroup
               options={['off', 'on'] as const}
               value={settings.pcCover ? 'on' : 'off'}
-              label={(v) => (v === 'off' ? t('미사용') : t('사용'))}
+              label={(v) => (v === 'off' ? t('미적용') : t('적용'))}
               onChange={(v) => pickSa({ pcCover: v === 'on' })}
             />
           </Row>
@@ -291,7 +291,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             <RadioGroup
               options={['off', 'on'] as const}
               value={settings.spindleSupport ? 'on' : 'off'}
-              label={(v) => (v === 'off' ? t('미사용') : t('사용'))}
+              label={(v) => (v === 'off' ? t('미적용') : t('적용'))}
               onChange={(v) => onSettings({ ...settings, spindleSupport: v === 'on', ...(v === 'on' && elgd ? { additionalSlide: 'none' as const } : {}) })}
             />
           </Row>
@@ -418,7 +418,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             <RadioGroup
               options={['standard', 'coated'] as const}
               value={settings.coating ? 'coated' : 'standard'}
-              label={(v) => (v === 'standard' ? t('표준') : 'AR')}
+              label={(v) => (v === 'standard' ? t('미적용') : t('적용'))}
               onChange={(v) => pickSa({ coating: v === 'coated' })}
             />
           </Row>
@@ -441,7 +441,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             <RadioGroup
               options={bsSa ? (['none', 'CP1', 'CP2'] as const) : (['none', 'CP1'] as const)}
               value={settings.saCoating === 'CP2' && !bsSa ? 'none' : (settings.saCoating ?? 'none')}
-              label={(v) => (v === 'none' ? t('표준') : v === 'CP1' ? 'LM' : 'LM + BS')}
+              label={(v) => (v === 'none' ? t('미적용') : v === 'CP1' ? 'LM' : 'LM + BS')}
               onChange={(saCoating) => pickSa({ saCoating })}
             />
           </Row>
@@ -522,7 +522,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
             <RadioGroup
               options={['none', ...sensorMakers] as ('none' | SensorMaker)[]}
               value={settings.sensors ? (sensorMakers.includes(settings.sensorMaker) ? settings.sensorMaker : 'Festo') : 'none'}
-              label={(v) => (v === 'none' ? t('미사용') : v === 'Festo M8' ? t('Festo 원형') : v)}
+              label={(v) => (v === 'none' ? t('미적용') : v === 'Festo M8' ? t('Festo 원형') : v)}
               onChange={(v) => onSettings(v === 'none' ? { ...settings, sensors: false } : { ...settings, sensors: true, sensorMaker: v })}
             />
           </Row>
@@ -550,7 +550,7 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
                   <RadioGroup
                     options={['none', 'NO', 'NC'] as const}
                     value={settings.homeContact ?? 'none'}
-                    label={(v) => (v === 'none' ? t('미사용') : v)}
+                    label={(v) => (v === 'none' ? t('미적용') : v)}
                     onChange={(v) => onSettings({ ...settings, homeContact: v === 'none' ? null : v })}
                   />
                 </Row>
