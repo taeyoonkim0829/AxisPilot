@@ -649,6 +649,7 @@ export const en: Record<string, string> = {
   '두 번째 {base}축 키트에서는 {axis}축 프로파일을 {model} {n}개(고정대 2개들이, 고정대 {jaws}개)로 클램프합니다(키트 벽의 M5 구멍, 프로파일 홈 어디서나). {base}축 간격을 나사 구멍 간격(100 mm)에 맞출 필요가 없어, 키트 벽의 볼트 구멍과 프로파일의 나사 구멍은 맞지 않습니다. 이 키트의 프로파일 쪽 볼트와 핀은 쓰지 않습니다.':
     "On the second {base} axis kit the {axis} profile is clamped with {n} × {model} (pairs, {jaws} jaws, in the kit wall's M5 holes, anywhere along the profile slot). The {base} axis spacing need not match the threaded hole pitch (100 mm), so the kit wall's screw holes do not meet the profile's threaded holes. This kit's screws and pins on the profile side are not used.",
   '프로파일 마운팅': 'Profile mounting',
+  '프로파일': 'Profile',
   '{axis}축이 두 번째 {base}축 브래킷의 슬롯 너트 나사를 모두 지나 벽 뒤까지 닿지 않습니다. {base}축 간격을 {spacing} mm로 하면 맞습니다.':
     "The {axis} axis does not reach past all the slot nut screws of the second {base} axis bracket to behind its wall. A {base} axis spacing of {spacing} mm fits.",
   '{axis}축은 플레이트 앞면에 프로파일 아랫면 홈의 슬롯 너트({nut})로 클램프하고(받침턱으로 직각 맞춤), 위쪽 끝 헤드를 플레이트 위에 둡니다.':

@@ -232,9 +232,9 @@ function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'sett
         {elgt && (
           <Row label={t('ELGT 취부')}>
             <RadioGroup
-              options={['EAHF-L2-45-P', 'EAHF-L2-45-P-S'] as const}
-              value={settings.elgtMounting ?? 'EAHF-L2-45-P'}
-              label={(v) => v}
+              options={['floor', 'profile'] as const}
+              value={settings.elgtMounting === 'floor' ? 'floor' : 'profile'}
+              label={(v) => (v === 'floor' ? t('바닥') : t('프로파일'))}
               onChange={(v) => onSettings({ ...settings, elgtMounting: v })}
             />
           </Row>
