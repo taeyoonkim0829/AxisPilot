@@ -651,6 +651,7 @@ export const en: Record<string, string> = {
   '프로파일 마운팅': 'Profile mounting',
   '프로파일': 'Profile',
   '미적용': 'None',
+  '축 옵션': 'Axis options',
   '적용': 'Applied',
   '{axis}축이 두 번째 {base}축 브래킷의 슬롯 너트 나사를 모두 지나 벽 뒤까지 닿지 않습니다. {base}축 간격을 {spacing} mm로 하면 맞습니다.':
     "The {axis} axis does not reach past all the slot nut screws of the second {base} axis bracket to behind its wall. A {base} axis spacing of {spacing} mm fits.",

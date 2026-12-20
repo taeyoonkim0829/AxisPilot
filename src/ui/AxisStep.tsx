@@ -108,7 +108,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
  * PU1/PU2, EGC-TB-KF chloroprene/PU2; mounting type: ELGD; EGC GP / GQ, ML / MR, M1 / M2, clamping unit) and the position
  * sensing, as rows of the option sheet, shown while such axes are in the list.
  */
-function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'settings' | 'onSettings'> & { selected: AxisEvaluation | null }) {
+export function AxisOptionFilters({ settings, onSettings, selected }: Pick<Props, 'settings' | 'onSettings'> & { selected: AxisEvaluation | null }) {
   const t = useT()
   // the spacing cannot go below the slides' own lengths: 0 (the default) shows the selected axis's minimum, a value
   // below it is marked (the calculation takes the minimum)
