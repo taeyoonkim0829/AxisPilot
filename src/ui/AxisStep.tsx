@@ -53,7 +53,7 @@ const beltOptions = { ELGD: ['PU2', 'PU1'], EGC: ['CR', 'PU2'] } as const
 /** EGC-HD shares the EGC family's belt choice */
 const beltKey = (series: 'ELGD' | 'EGC' | 'EGC-HD') => (series === 'EGC-HD' ? 'EGC' : series)
 const beltLabel: Record<string, string> = { PU2: 'PU2', PU1: 'PU1 FDA', CR: '클로로프렌' }
-const mountingLabel: Record<'standard' | AxisMounting, string> = { standard: '표준', M: '직접 체결 M', M7: '전면 사용 M7' }
+const mountingLabel: Record<'standard' | AxisMounting, string> = { standard: '프로파일', M: '바닥', M7: '앵글' }
 
 /** Pictures side by side in a help, each with its caption */
 function HelpFigures({ figures }: { figures: { src: string; caption: string }[] }) {
@@ -109,7 +109,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
  * sensing, as rows of the option sheet, shown while such axes are in the list.
  */
 /** `quick` (퀵 드로잉): only the options the drawing shows by choice: additional slide, central lubrication, lubrication
- *  nipple, mounting and sensors */
+ *  nipple, lubrication adapter, mounting and sensors */
 export function AxisOptionFilters({ settings, onSettings, selected, quick = false }: Pick<Props, 'settings' | 'onSettings'> & { selected: AxisEvaluation | null; quick?: boolean }) {
   const t = useT()
   const full = !quick
@@ -193,28 +193,30 @@ export function AxisOptionFilters({ settings, onSettings, selected, quick = fals
             )}
           </Row>
         )}
-        {full && (egc || hd) && (
+        {(egc || hd) && (
           <div className="opt-pair">
-            <Row
-              label={
-                <>
-                  {t('슬라이드 보호')}
-                  <HelpTip title={t('슬라이드 보호')}>
-                    <img className="help-image" src={protectedImage} alt="" />
-                    <ul className="help-list">
-                      <li>{t('GP / GQ: 와이퍼 씰로 가이드 레일 청소')}</li>
-                    </ul>
-                  </HelpTip>
-                </>
-              }
-            >
-              <RadioGroup
-                options={['standard', 'protected'] as const}
-                value={settings.protectedSlide ? 'protected' : 'standard'}
-                label={(v) => (v === 'standard' ? t('미적용') : t('적용'))}
-                onChange={(v) => onSettings({ ...settings, protectedSlide: v === 'protected', ...(v === 'protected' ? { lubricationAdapter: false } : {}) })}
-              />
-            </Row>
+            {full && (
+              <Row
+                label={
+                  <>
+                    {t('슬라이드 보호')}
+                    <HelpTip title={t('슬라이드 보호')}>
+                      <img className="help-image" src={protectedImage} alt="" />
+                      <ul className="help-list">
+                        <li>{t('GP / GQ: 와이퍼 씰로 가이드 레일 청소')}</li>
+                      </ul>
+                    </HelpTip>
+                  </>
+                }
+              >
+                <RadioGroup
+                  options={['standard', 'protected'] as const}
+                  value={settings.protectedSlide ? 'protected' : 'standard'}
+                  label={(v) => (v === 'standard' ? t('미적용') : t('적용'))}
+                  onChange={(v) => onSettings({ ...settings, protectedSlide: v === 'protected', ...(v === 'protected' ? { lubricationAdapter: false } : {}) })}
+                />
+              </Row>
+            )}
             <Row
               label={
                 <>
@@ -467,9 +469,9 @@ export function AxisOptionFilters({ settings, onSettings, selected, quick = fals
                 <HelpTip title={t('ELGD 취부')}>
                   <img className="help-image" src={mountingImage} alt="" />
                   <ul className="help-list">
-                    <li>{t('표준: 프로파일 슬롯 + 클램핑 조 (프로파일 마운팅 EAHF)')}</li>
-                    <li>{t('M: 프로파일 아랫면 나사 · 센터링 구멍에 직접 체결')}</li>
-                    <li>{t('M7: 모터 반대쪽 아랫면 + 앵글 키트 EAHM-E24-AK로 축 앞쪽에 부착')}</li>
+                    <li>{t('프로파일: 프로파일 슬롯 + 클램핑 조 (프로파일 마운팅 EAHF)')}</li>
+                    <li>{t('바닥 (M): 프로파일 아랫면 나사 · 센터링 구멍에 직접 체결')}</li>
+                    <li>{t('앵글 (M7): 모터 반대쪽 아랫면 + 앵글 키트 EAHM-E24-AK로 축 앞쪽에 부착')}</li>
                   </ul>
                 </HelpTip>
               </>

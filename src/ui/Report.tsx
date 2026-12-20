@@ -339,7 +339,7 @@ export function Report({ req, settings, axis, drive, kitMatch, kit: kitEval, pro
               : []),
             ...(axis.options?.belt ? ([['벨트 재질', axis.options.belt.code ?? t('클로로프렌')]] as Row[]) : []),
             ...(axis.options?.mounting
-              ? ([['취부 방식', t(axis.options.mounting === 'M' ? '직접 체결 M' : '전면 사용 M7')]] as Row[])
+              ? ([['취부 방식', axis.options.mounting === 'M' ? `${t('바닥')} (M)` : `${t('앵글')} (M7)`]] as Row[])
               : []),
             ['구동 방식', t(driveLabel[a.drive])],
             ['최대 스트로크', q(maxStrokeOf(a, axis.options), 'mm')],
