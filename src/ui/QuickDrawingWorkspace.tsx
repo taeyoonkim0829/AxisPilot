@@ -4,7 +4,7 @@ import { findKits, orderKits } from '../calc/kitSelection'
 import { evaluateDrive, gearboxOptionsFor } from '../calc/motorSelection'
 import { defaultPress, defaultSettings, type Mounting, type Requirements } from '../calc/types'
 import { defaultComboOptions, type ComboOptions } from '../cad/combo'
-import { axes, kits, motors } from '../data'
+import { axes, kits, motorFamilies, motors } from '../data'
 import { axisSeries, type Axis, type Gearbox, type Motor } from '../data/types'
 import { useT } from '../i18n'
 import { NumberField, RadioGroup } from './common'
@@ -69,7 +69,9 @@ export function QuickDrawingWorkspace() {
   const fitting = motors.filter((m) => trainsFor(codes, m).length)
   const makers = unique(fitting.map((m) => m.maker as string))
   const makerNow = keep(maker, makers)
-  const families = unique(fitting.filter((m) => m.maker === makerNow).map((m) => m.family)).sort(byName)
+  // the motor step's series order (Festo: EMMT-AS first, so it is the default)
+  const fittingFamilies = new Set(fitting.filter((m) => m.maker === makerNow).map((m) => m.family))
+  const families = (motorFamilies[makerNow as Motor['maker']] ?? []).filter((f) => fittingFamilies.has(f))
   const familyNow = keep(family, families)
   const motorList = fitting.filter((m) => m.maker === makerNow && m.family === familyNow).toSorted((a, b) => byName(a.model, b.model))
   const motor = motorList.find((m) => m.id === motorId) ?? motorList[0] ?? null
